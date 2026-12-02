@@ -15,7 +15,7 @@ test('built sandbox loads an example offline and exports a 1x PNG', async () => 
     await page.route(/^https?:/, (route) => route.abort());
     await page.goto(pathToFileURL(fileURLToPath(new URL('../../out/sandbox.html', import.meta.url))).href);
     await page.locator('#example').selectOption({ index: 1 });
-    await page.waitForFunction(() => document.querySelector('#s-fit')?.textContent?.includes('fits'));
+    await page.waitForFunction(() => document.querySelector('#s-fit')?.textContent?.includes('Fits'));
     assert.equal(await page.locator('#overflow').isHidden(), true);
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#export-1').click();
@@ -24,6 +24,53 @@ test('built sandbox loads an example offline and exports a 1x PNG', async () => 
     assert.equal(png.toString('ascii', 1, 4), 'PNG');
     assert.equal(png.readUInt32BE(16), 1080);
     assert.equal(png.readUInt32BE(20), 1350);
+
+    // Line numbers and front-matter fold leave the source text untouched.
+    const before = await page.locator('#source').inputValue();
+    const gutterLines = await page.locator('#gutter div').count();
+    assert.equal(gutterLines, before.split('\n').length);
+    const foldBtn = page.locator('#fold-fm');
+    if (await foldBtn.isEnabled()) {
+      await foldBtn.click();
+      assert.equal(await foldBtn.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.evaluate(() => (document.getElementById('source') as HTMLTextAreaElement).value), before);
+      await foldBtn.click();
+      assert.equal(await page.locator('#source').inputValue(), before);
+    }
+
+    // Ctrl+E exports the 2x PNG.
+    const shortcutDownload = page.waitForEvent('download');
+    await page.keyboard.press('Control+e');
+    const png2 = await readFile(await (await shortcutDownload).path());
+    assert.equal(png2.readUInt32BE(16), 2160);
+
+    // Dropping a wrong file type names the accepted types; a .md replaces the source.
+    const drop = async (name: string, text: string) =>
+      page.evaluate(
+        ([n, t]) => {
+          const dt = new DataTransfer();
+          dt.items.add(new File([t], n));
+          document
+            .getElementById('editor')!
+            .dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+        },
+        [name, text],
+      );
+    await drop('notes.txt', 'x');
+    assert.match(await page.locator('#error').innerText(), /\.md or \.json/);
+    page.once('dialog', (d) => void d.accept());
+    await drop('card.md', '# Dropped\n\n```ts\nconst a = 1;\n```\n');
+    await page.waitForFunction(() =>
+      (document.getElementById('source') as HTMLTextAreaElement).value.startsWith('# Dropped'),
+    );
+
+    // Every button and select is at least 44px tall.
+    const short = await page.evaluate(() =>
+      [...document.querySelectorAll('button, select')]
+        .filter((e) => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 43.5)
+        .map((e) => e.id || e.textContent),
+    );
+    assert.deepEqual(short, []);
   } finally {
     await browser.close();
   }

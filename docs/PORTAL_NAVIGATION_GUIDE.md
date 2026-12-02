@@ -32,9 +32,9 @@ Click **"Branding"** to expand a small form — name, website, LinkedIn/X handle
 
 ## 5. Export the image
 
-When you're happy with the result, use the **Export PNG** buttons at the bottom of the preview panel. This saves the card as a real image file to your computer, ready to attach to an email or post directly.
+When you're happy with the result, use the gold **Export PNG 2160 × 2700** button under the preview (or **PNG 1080 × 1350** for a smaller file). This saves the card as a real image file to your computer, ready to attach to an email or post directly.
 
-![The Export PNG buttons below the finished card preview](images/guide/05-export-buttons.png)
+![The Export buttons under the finished card preview](images/guide/05-export-buttons.png)
 
 ## 6. Everything you export is kept in History
 
@@ -46,9 +46,9 @@ Scroll down and you'll find a **History** section — every card you've exported
 
 ## 7. Starting over
 
-Click **"New"** at any time to clear the editor and start from a blank card — your exported history is untouched.
+Click **"New card"** at any time to clear the editor and start from a blank card — your exported history is untouched.
 
-![The editor reset to a blank new card after clicking New](images/guide/07-new-card.png)
+![The editor reset to a blank new card after clicking New card](images/guide/07-new-card.png)
 
 ---
 

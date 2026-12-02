@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <title>Social Card Studio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,6 +59,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand h1 .accent { display: inline; color: var(--accent); }
 .brand #version-tag { font: 14px var(--mono); color: var(--faint); }
 .top .links { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
+@media (max-width: 600px) { .top .links { flex-wrap: wrap; row-gap: 0; } }
 .top a { color: var(--muted); text-decoration: none; transition: color .15s; }
 .top a:hover, .top .links button:hover { color: var(--accent); }
 .top .links button { display: inline-flex; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); transition: color .15s; }
@@ -67,25 +70,43 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .work { flex: 1; display: grid; grid-template-columns: minmax(380px, 540px) minmax(0, 1fr); gap: 20px; padding: 22px; align-items: start; }
 @media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
+/* Tall enough for two columns: the page is one screen, the editor and the preview scroll on their own, and the
+   card is fitted into whatever height the stage gets (see fitScale), so the Export bar never leaves the screen. */
+@media (min-width: 901px) and (min-height: 700px) {
+  .app { height: 100vh; min-height: 0; }
+  .work { min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .pane { min-height: 0; overflow-y: auto; }
+  .stagewrap.main { flex: 0 0 100%; min-height: 0; }
+  .site-foot { display: none; }
+}
 
 .pane { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.toolbar .pair { display: flex; align-items: center; gap: 10px; }
-.toolbar .pair select { min-width: 0; }
-@media (max-width: 600px) { .toolbar .pair { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; } }
+.toolbar .pair { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .toolbar label { font-size: 13px; color: var(--faint); text-transform: uppercase; letter-spacing: .7px; font-weight: 500; }
 select, input[type="text"] {
   background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; min-width: 0;
   transition: border-color .15s, box-shadow .15s;
 }
 select { padding-right: 28px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface-2); }
+.seg button { border: 0; background: none; border-radius: 8px; padding: 5px 11px; cursor: pointer; font-size: 15px; color: var(--muted); transition: background .15s, color .15s; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--rule); }
 select:hover, input[type="text"]:hover { border-color: var(--rule-strong); }
 select:focus-visible, input[type="text"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
-.pill { font: 500 13px var(--mono); padding: 4px 9px; border-radius: 999px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--rule); }
 
 .editor { position: relative; background: var(--editor-bg); border-radius: 12px; border: 1px solid var(--rule-strong); overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
+.editor-bar { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--surface-2); }
+.editor-bar .btn { padding: 4px 12px; font-size: 14px; }
+.editor-bar .hint { margin-left: auto; }
+.editor-body { display: flex; }
+.gutter { flex: none; overflow: hidden; height: 520px; padding: 16px 0; text-align: right; user-select: none; color: var(--faint); border-right: 1px solid var(--rule); font: 15px/1.6 var(--mono); }
+.gutter div { padding: 0 10px 0 12px; white-space: pre; }
+.gutter .fold-row { color: var(--accent); }
+.editor.drop { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .editor textarea {
-  display: block; width: 100%; height: 520px; resize: vertical; padding: 16px 18px; background: transparent;
+  display: block; flex: 1; min-width: 0; width: 100%; height: 520px; resize: vertical; padding: 16px 18px; background: transparent;
   color: var(--editor-ink); border: 0; font: 15px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
   /* This is a card source, not prose: every "#" the user types must render as its own glyph, never
      merged into a font ligature (some monospace webfonts substitute a narrower glyph for "##" at
@@ -94,6 +115,11 @@ select:focus-visible, input[type="text"]:focus-visible { border-color: var(--acc
   font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
 }
 .editor textarea:focus-visible { outline-offset: -2px; }
+.editor textarea { resize: none; }
+button, select, input[type="text"], summary, .btn { min-height: 44px; }
+.top .links button { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+.top .links .theme-switch button { padding: 3px; }
+.palette-fields input[type="color"] { min-height: 44px; }
 .banner { border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.45; border: 1px solid; }
 .banner[hidden] { display: none; }
 .banner.error { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); color: var(--ink); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
@@ -118,13 +144,29 @@ details.brandbox[open] summary::after { content: '−'; }
 .fields input { width: 100%; }
 
 .stagewrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.stagebox { width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 1080 / 1350; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 48px color-mix(in srgb, #000 55%, transparent); background: var(--surface-2); }
+/* The stage is its own surface (bg-subtle) so the card and its hairline stand apart from the page in light mode. */
+.stagearea { display: flex; justify-content: center; align-items: flex-start; background: var(--mk-color-bg-subtle); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; min-height: 0; }
+.stagebox { position: relative; flex: none; overflow: hidden; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--mk-color-border-strong), 0 12px 32px color-mix(in srgb, #000 22%, transparent); }
 #stage { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; transform-origin: top left; }
+@media (min-width: 901px) and (min-height: 700px) {
+  .stagearea { flex: 1; overflow: auto; align-items: safe center; justify-content: safe center; }
+}
+.status .seg { margin-left: auto; font-family: var(--sans); }
 .status { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; font: 500 14px var(--mono); color: var(--faint); }
 .status b { color: var(--ink); font-weight: 500; }
-.status .fit-ok { color: var(--good); }
-.status .fit-bad { color: var(--bad); }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.status-details { display: flex; gap: 8px 18px; flex-wrap: wrap; width: 100%; }
+.status-details[hidden] { display: none; }
+.chip { font: 500 13px var(--mono); padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.chip.fit-ok { color: var(--good); }
+.chip.fit-bad { color: var(--bad); }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--accent); }
+.tabs { display: none; }
+.helpbody { padding: 0 14px 14px; }
+.helpbody ul { margin: 0; padding-left: 20px; }
+.helpbody li + li { margin-top: 4px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.actions .hint { flex: 1 1 100%; text-align: right; }
 .btn {
   border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--ink);
   border-radius: 9px; padding: 8px 15px; cursor: pointer; font-weight: 500;
@@ -132,13 +174,10 @@ details.brandbox[open] summary::after { content: '−'; }
 }
 .btn:hover { border-color: var(--faint); background: var(--surface-3); }
 .btn:active { transform: translateY(1px); }
-.btn.primary {
-  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); border-color: color-mix(in srgb, var(--accent) 88%, white); }
-.btn.outline { background: transparent; color: var(--accent); border-color: var(--accent); font-weight: 600; }
-.btn.outline:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+.btn.highlight { background: var(--mk-color-highlight); color: var(--mk-color-on-highlight); border-color: var(--mk-color-highlight); font-weight: 600; }
+.btn.highlight:hover { background: color-mix(in srgb, var(--mk-color-highlight) 88%, white); border-color: color-mix(in srgb, var(--mk-color-highlight) 88%, white); }
+.btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.quiet:hover { background: var(--surface-3); border-color: transparent; color: var(--ink); }
 .btn:disabled { opacity: .5; cursor: default; box-shadow: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 .hint { font-size: 14px; color: var(--faint); }
@@ -147,6 +186,28 @@ details.brandbox[open] summary::after { content: '−'; }
 .site-foot a:hover { opacity: .75; }
 .notes { font-size: 15px; color: var(--muted); line-height: 1.55; }
 .notes code { font: 14px var(--mono); color: var(--ink); }
+
+/* Phone layout: Edit / Preview tabs, with Export pinned to the bottom edge. */
+@media (max-width: 600px) {
+  .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .work { padding: 14px; gap: 14px; }
+  .tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
+  .tabs button { flex: 1; border: 0; border-radius: 999px; padding: 7px 0; background: none; color: var(--muted); cursor: pointer; font-weight: 500; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  /* Off-screen rather than display:none: the card must stay laid out so the fit check can measure it. */
+  .work[data-tab="edit"] #preview-pane .preview-only { position: absolute; left: -9999px; top: 0; width: 360px; visibility: hidden; pointer-events: none; }
+  .work[data-tab="preview"] #edit-pane { display: none; }
+  #export-wrap { padding: 0; border: 0; background: none; }
+  .work[data-tab="edit"] #export-wrap { gap: 0; }
+  #export-wrap .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-wrap: nowrap; gap: 6px; justify-content: stretch;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--rule-strong);
+  }
+  #export-wrap .actions .btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 13px; line-height: 1.25; white-space: normal; }
+  #export-hint { display: none; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
 
 dialog {
   border: 1px solid var(--rule-strong); border-radius: 16px; padding: 18px;
@@ -173,10 +234,12 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 .history-item img { display: block; width: 100%; aspect-ratio: 1080 / 1350; object-fit: cover; background: var(--surface-3); }
 .history-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px 3px; font-size: 12px; line-height: 1.3; color: #fff; background: linear-gradient(to top, rgb(0 0 0 / .75), transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-del {
-  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
-  background: rgb(0 0 0 / .55); color: #fff; font-size: 13px; line-height: 24px; text-align: center; cursor: pointer; padding: 0;
+  position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer;
+  --del-bg: rgb(0 0 0 / .55); background: radial-gradient(circle 12px at center, var(--del-bg) 98%, transparent 100%);
+  color: #fff; font-size: 13px; line-height: 44px; text-align: center;
 }
-.history-del:hover { background: var(--bad); }
+/* The button is 44px for touch; only a 24px circle is drawn, centred where the old 24px button sat. */
+.history-del:hover { --del-bg: var(--bad); }
 </style>
 
 <div class="app">
@@ -194,23 +257,23 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     </nav>
   </header>
 
-  <main class="work">
-    <section class="pane" aria-label="Card source">
+  <main class="work" id="work" data-tab="edit">
+    <div class="tabs" role="tablist" aria-label="Edit or preview">
+      <button type="button" role="tab" id="tab-edit" aria-selected="true" aria-controls="edit-pane">Edit</button>
+      <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="preview-pane">Preview</button>
+    </div>
+    <section class="pane" id="edit-pane" aria-label="Card source">
       <div class="toolbar">
-        <button class="btn primary" id="new-card" type="button">New</button>
+        <button class="btn" id="new-card" type="button">New card</button>
       </div>
       <div class="toolbar">
         <select id="example" aria-label="Load from Example">
           <option value="" selected disabled hidden>Load from Example</option>
         </select>
-        <span class="pill" id="format-pill">Markdown</span>
-        <span class="pill" id="langs-pill" title="Languages bundled in this sandbox">15 languages</span>
       </div>
       <div class="toolbar">
-        <span class="pair"><label for="layout-sel">Layout</label>
-        <select id="layout-sel"><option value="">from source</option><option value="stack">stack</option><option value="columns">columns</option><option value="grid">grid</option></select></span>
-        <span class="pair"><label for="theme-sel">Theme</label>
-        <select id="theme-sel"><option value="">from source</option><option value="custom">custom…</option></select></span>
+        <div class="pair"><label id="layout-label">Layout</label><div class="seg" id="layout-sel" role="radiogroup" aria-labelledby="layout-label"></div></div>
+        <div class="pair"><label id="theme-label">Theme</label><div class="seg" id="theme-sel" role="radiogroup" aria-labelledby="theme-label"></div></div>
       </div>
       <p class="hint" id="editing-hint" hidden></p>
       <div class="palette" id="palette" hidden>
@@ -226,7 +289,16 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <span class="hint">Rules, muted text, header and highlight colours are mixed from these four; light and dark panels are detected automatically.</span>
         </div>
       </div>
-      <div class="editor"><textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea></div>
+      <div class="editor" id="editor">
+        <div class="editor-bar">
+          <button class="btn" id="fold-fm" type="button" aria-pressed="false" aria-label="Fold front matter" disabled>Fold front matter</button>
+          <span class="hint">Drop a .md or .json file here</span>
+        </div>
+        <div class="editor-body">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea>
+        </div>
+      </div>
       <div class="banner error" id="error" hidden></div>
       <details class="brandbox" id="brandbox">
         <summary>Branding</summary>
@@ -241,35 +313,52 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <label><span>Credit line</span><select id="b-credit"><option value="">Off</option><option value="true">“make yours: …” in footer</option></select></label>
         </div>
       </details>
-      <p class="notes">Edit the source and the card re-renders. The Layout and Theme pickers override the front matter; “from source” uses whatever the file says. Themes: light, dark. Choose “custom…” to shape a palette and copy it out as a theme file for the repo. A ✅ or ❌ heading prefix sets the verdict, <code>{2,4-6}</code> after the language highlights lines, and bullets after a fence become notes. JSON sources are detected automatically and also accept <code>underline</code>.</p>
+      <details class="brandbox" id="help">
+        <summary>Syntax help</summary>
+        <div class="helpbody notes">
+          <ul>
+            <li>Edit the source and the card re-renders. Markdown or JSON is detected automatically; JSON also accepts <code>underline</code>.</li>
+            <li>The Layout and Theme pickers override the front matter; “Use card setting” uses whatever the file says. Choose “custom…” to shape a palette and copy it out as a theme file for the repo.</li>
+            <li>Start a heading with a green check-mark emoji to mark it as the good verdict, or a red cross-mark emoji for the bad one.</li>
+            <li><code>{2,4-6}</code> after the language name highlights those lines.</li>
+            <li>Bullets after a code fence become notes.</li>
+            <li>Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</li>
+            <li>Shortcuts: <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> re-renders, <kbd>Ctrl/Cmd</kbd>+<kbd>E</kbd> exports the 2160 × 2700 PNG, <kbd>Tab</kbd> indents.</li>
+            <li>Drop a <code>.md</code> or <code>.json</code> file on the editor to load it.</li>
+          </ul>
+        </div>
+      </details>
     </section>
 
-    <section class="pane" aria-label="Preview and export">
-      <div class="stagewrap">
-        <div class="stagebox" id="stagebox"><div id="stage"><div id="card-host"></div></div></div>
-        <div class="status" id="status">
-          <span>Layout <b id="s-layout">—</b></span>
-          <span>Theme <b id="s-theme">—</b></span>
-          <span>Panels <b id="s-panels">—</b></span>
-          <span>Code <b id="s-font">—</b></span>
-          <span id="s-fit">—</span>
+    <section class="pane" id="preview-pane" aria-label="Preview and export">
+      <div class="stagewrap main" id="export-wrap">
+        <div class="stagearea preview-only" id="stagearea"><div class="stagebox" id="stagebox" role="img" aria-label="Card preview"><div id="stage"><div id="card-host"></div></div></div></div>
+        <div class="status preview-only" id="status">
+          <span class="chip" id="s-fit">—</span>
+          <button type="button" class="linkbtn" id="status-toggle" aria-expanded="false" aria-controls="status-details">Details</button>
           <span id="s-warnings" role="status"></span>
+          <span class="seg" id="zoom" role="group" aria-label="Preview size"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="100" aria-pressed="false">100%</button></span>
+          <div class="status-details" id="status-details" hidden>
+            <span>Layout <b id="s-layout">—</b></span>
+            <span>Theme <b id="s-theme">—</b></span>
+            <span>Panels <b id="s-panels">—</b></span>
+            <span>Code <b id="s-font">—</b></span>
+          </div>
         </div>
-        <div class="banner warn" id="overflow" hidden></div>
+        <div class="banner warn preview-only" id="overflow" hidden></div>
         <div class="actions">
-          <button class="btn outline" id="export-1">Export PNG 1×</button>
-          <button class="btn" id="export-2">Export PNG 2×</button>
-          <button class="btn" id="copy">Copy image</button>
-          <span class="hint" id="export-hint">Exports are rasterised by your browser; the CLI's Chromium render is the canonical output.</span>
+          <button class="btn quiet" id="copy">Copy image</button>
+          <button class="btn" id="export-1">PNG 1080 × 1350</button>
+          <button class="btn highlight" id="export-2">Export PNG 2160 × 2700</button>
+          <span class="hint" id="export-hint">Browser exports can differ slightly from the CLI render.</span>
         </div>
       </div>
-      <p class="notes">Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</p>
 
-      <div class="stagewrap">
+      <div class="stagewrap preview-only">
         <div class="history-head"><h2>History</h2><span class="hint" id="history-count">0 saved</span></div>
-        <p class="hint" id="history-empty">Exported cards appear here — nothing yet.</p>
+        <p class="hint" id="history-empty">No exports yet.</p>
         <div class="history-grid" id="history-list" hidden></div>
-        <p class="hint">Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
+        <p class="hint" id="history-note" hidden>Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
       </div>
     </section>
   </main>
@@ -288,6 +377,65 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const SC = window.SocialCard;
   const $ = (id) => document.getElementById(id);
   const source = $('source'), example = $('example'), errorBox = $('error'), overflowBox = $('overflow');
+  // Editor extras: line numbers, front-matter fold, drag-and-drop. The textarea stays the single
+  // source of truth; folding keeps the hidden front matter in `folded` and `source.value` always
+  // returns the full text, so nothing downstream (render, export, history) sees the fold.
+  const gutter = $('gutter'), foldBtn = $('fold-fm'), editorEl = $('editor');
+  const nativeValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  let folded = '';
+  Object.defineProperty(source, 'value', {
+    get() { return folded + nativeValue.get.call(source); },
+    set(v) { folded = ''; nativeValue.set.call(source, v); syncEditor(); },
+  });
+  const FRONT_MATTER = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
+  const lineCount = (t) => t === '' ? 0 : t.split('\n').length - (t.endsWith('\n') ? 1 : 0);
+  function syncEditor() {
+    const offset = lineCount(folded);
+    const total = Math.max(1, nativeValue.get.call(source).split('\n').length);
+    const rows = [];
+    if (folded) rows.push('<div class="fold-row">⋯</div>');
+    for (let i = 1; i <= total; i++) rows.push('<div>' + (offset + i) + '</div>');
+    gutter.innerHTML = rows.join('');
+    gutter.style.minWidth = (String(offset + total).length + 3) + 'ch';
+    gutter.scrollTop = source.scrollTop;
+    const can = folded !== '' || FRONT_MATTER.test(source.value);
+    foldBtn.disabled = !can;
+    foldBtn.textContent = folded ? 'Unfold front matter (' + offset + ' lines)' : 'Fold front matter';
+    foldBtn.setAttribute('aria-label', folded ? 'Unfold front matter' : 'Fold front matter');
+    foldBtn.setAttribute('aria-pressed', folded ? 'true' : 'false');
+  }
+  foldBtn.addEventListener('click', () => {
+    if (folded) { const full = source.value; folded = ''; nativeValue.set.call(source, full); }
+    else {
+      const m = FRONT_MATTER.exec(source.value);
+      if (!m) return;
+      const full = source.value; folded = m[0]; nativeValue.set.call(source, full.slice(folded.length));
+    }
+    syncEditor();
+  });
+  source.addEventListener('input', syncEditor);
+  source.addEventListener('scroll', () => { gutter.scrollTop = source.scrollTop; });
+  new ResizeObserver(() => { gutter.style.height = source.offsetHeight + 'px'; }).observe(source);
+  const ACCEPTED = /\.(md|json)$/i;
+  const confirmReplace = () => {
+    const v = source.value;
+    return v.trim() === '' || v === NEW_CARD_TEMPLATE || v === cleanSource || confirm('Replace the current source? Unsaved edits will be lost.');
+  };
+  editorEl.addEventListener('dragover', (e) => { e.preventDefault(); editorEl.classList.add('drop'); });
+  editorEl.addEventListener('dragleave', (e) => { if (!editorEl.contains(e.relatedTarget)) editorEl.classList.remove('drop'); });
+  editorEl.addEventListener('drop', async (e) => {
+    e.preventDefault(); editorEl.classList.remove('drop');
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (!file) return;
+    if (!ACCEPTED.test(file.name)) {
+      errorBox.textContent = '“' + file.name + '” can’t be loaded: drop a .md or .json file.'; errorBox.hidden = false; return;
+    }
+    if (!confirmReplace()) return;
+    source.value = cleanSource = await file.text();
+    example.value = ''; loadedExample = '';
+    editingHint.hidden = true; editingHint.textContent = '';
+    render();
+  });
   const stage = $('stage'), stagebox = $('stagebox'), host = $('card-host');
   const brandIds = { author: 'b-author', website: 'b-website', series: 'b-series', footer: 'b-footer', issue: 'b-issue', linkedin: 'b-linkedin', twitter: 'b-twitter', credit: 'b-credit' };
   const envKeys = { author: 'CARD_AUTHOR', website: 'CARD_WEBSITE', series: 'CARD_SERIES', footer: 'CARD_FOOTER_MARK', issue: 'CARD_ISSUE_LABEL', linkedin: 'CARD_LINKEDIN', twitter: 'CARD_TWITTER', credit: 'CARD_CREDIT' };
@@ -298,6 +446,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   ].join('\n');
   let downloads = null;
   let lastCard = null;
+  // The source as last loaded or exported; "New card" asks before discarding anything that differs from it.
+  let cleanSource = NEW_CARD_TEMPLATE;
 
   // Card CSS: fonts + layout + every theme, once.
   // The card CSS is written for a document that is nothing but cards, so its
@@ -308,26 +458,18 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const FONT_CSS = SC.FONT_CSS;
   style.textContent = FONT_CSS + '\n' + cardOnlyCss + '\n' + SC.THEME_NAMES.map((n) => SC.getTheme(n).css).join('\n') + '\n#stage .card{break-after:auto}';
 
-  // Themes shipped in the core, then the sandbox-only custom option.
-  const themeSelEl = $('theme-sel');
-  for (const name of SC.THEME_NAMES) {
-    const opt = document.createElement('option'); opt.value = name; opt.textContent = name;
-    themeSelEl.insertBefore(opt, themeSelEl.lastElementChild);
-  }
-
   // Examples.
   for (const name of Object.keys(SC.examples)) {
     const opt = document.createElement('option'); opt.value = name; opt.textContent = SC.examples[name].label; example.appendChild(opt);
   }
   $('langs-list').textContent = SC.SANDBOX_LANGUAGES.join(', ');
-  $('langs-pill').textContent = SC.SANDBOX_LANGUAGES.length + ' languages';
 
   // Persistence (per-browser convenience only).
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   // The app theme switch in the header needs no code here: controls.js, inlined in <head>, handles it.
 
   const savedSource = store.get('scs:source');
-  source.value = savedSource ?? NEW_CARD_TEMPLATE;
+  source.value = cleanSource = savedSource ?? NEW_CARD_TEMPLATE;
   try { const b = JSON.parse(store.get('scs:branding') || '{}'); for (const k in brandIds) if (b[k]) $(brandIds[k]).value = b[k]; } catch {}
 
   function brandingValues() {
@@ -367,11 +509,38 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 
   // Layout and theme overrides, applied to the raw object before validation so
   // layout rules (panel counts, line limits) are checked against the override.
-  const layoutSel = $('layout-sel'), themeSel = $('theme-sel'), palette = $('palette');
+  // A labelled segmented control (radio group): value get/set like a <select>; onChange fires for user picks only.
+  function segmented(root, options, onChange) {
+    let current = '';
+    const buttons = options.map(([value, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = label; b.dataset.value = value;
+      b.addEventListener('click', () => { if (control.value !== value) { control.value = value; onChange(); } });
+      b.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = buttons[(buttons.indexOf(b) + step + buttons.length) % buttons.length];
+        control.value = next.dataset.value; next.focus(); onChange();
+      });
+      root.appendChild(b);
+      return b;
+    });
+    const control = {
+      get value() { return current; },
+      set value(v) {
+        current = buttons.some((b) => b.dataset.value === v) ? v : '';
+        for (const b of buttons) { const on = b.dataset.value === current; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+      },
+    };
+    control.value = '';
+    return control;
+  }
+  const palette = $('palette');
+  const layoutSel = segmented($('layout-sel'), [['', 'Use card setting'], ['stack', 'Stack'], ['columns', 'Columns'], ['grid', 'Grid']], () => { store.set('scs:layout', layoutSel.value); render(); });
+  const themeSel = segmented($('theme-sel'), [['', 'Use card setting'], ...SC.THEME_NAMES.map((n) => [n, n[0].toUpperCase() + n.slice(1)]), ['custom', 'Custom…']], () => { store.set('scs:theme', themeSel.value); palette.hidden = themeSel.value !== 'custom'; render(); });
   layoutSel.value = store.get('scs:layout') || '';
   themeSel.value = store.get('scs:theme') || '';
-  layoutSel.addEventListener('change', () => { store.set('scs:layout', layoutSel.value); render(); });
-  themeSel.addEventListener('change', () => { store.set('scs:theme', themeSel.value); palette.hidden = themeSel.value !== 'custom'; render(); });
   palette.hidden = themeSel.value !== 'custom';
 
   // Custom theme: four colours plus the code palette, expanded into the full
@@ -465,6 +634,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     try { records = await HistoryStore.list(); } catch (e) { toast(e.message); return; }
     const list = $('history-list'), empty = $('history-empty');
     $('history-count').textContent = records.length + (records.length === 1 ? ' saved' : ' saved');
+    $('history-note').hidden = !records.length;
     if (!records.length) { list.hidden = true; empty.hidden = false; return; }
     empty.hidden = true; list.hidden = false;
     list.replaceChildren();
@@ -486,7 +656,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   async function openHistory(id) {
     const record = await HistoryStore.get(id);
     if (!record) { toast('That card is no longer available.'); refreshHistory(); return; }
-    source.value = record.source;
+    source.value = cleanSource = record.source;
     store.set('scs:source', record.source);
     layoutSel.value = record.layout || ''; themeSel.value = record.theme || '';
     store.set('scs:layout', layoutSel.value); store.set('scs:theme', themeSel.value);
@@ -524,9 +694,11 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   }
 
   $('new-card').addEventListener('click', () => {
+    if (source.value !== cleanSource && !confirm('Start a new card? Your unsaved edits to this one will be lost.')) return;
+    cleanSource = NEW_CARD_TEMPLATE;
     source.value = NEW_CARD_TEMPLATE;
     store.set('scs:source', NEW_CARD_TEMPLATE);
-    // A custom theme the user chose stays the app's theme; every other choice resets to "from source".
+    // A custom theme the user chose stays the app's theme; every other choice resets to "Use card setting".
     layoutSel.value = ''; store.set('scs:layout', '');
     if (themeSel.value !== 'custom') { themeSel.value = ''; store.set('scs:theme', ''); }
     palette.hidden = themeSel.value !== 'custom';
@@ -536,11 +708,28 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     source.focus();
   });
 
+  // "Fit" scales the card to the stage: by height as well as width where the page is one screen
+  // (the same media query as the CSS), by width alone when the page scrolls. "100%" shows it unscaled.
+  const stagearea = $('stagearea'), oneScreen = matchMedia('(min-width: 901px) and (min-height: 700px)');
+  let zoom = 'fit';
   function fitScale() {
-    const s = stagebox.clientWidth / 1080;
+    const cs = getComputedStyle(stagearea);
+    const w = stagearea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = stagearea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let s = 1;
+    if (zoom === 'fit') s = Math.min(1, w / 1080, oneScreen.matches ? h / 1350 : Infinity);
+    s = Math.max(s, 0.05);
+    stagebox.style.width = 1080 * s + 'px'; stagebox.style.height = 1350 * s + 'px';
     stage.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fitScale).observe(stagebox);
+  new ResizeObserver(fitScale).observe(stagearea);
+  for (const b of document.querySelectorAll('#zoom button')) {
+    b.addEventListener('click', () => {
+      zoom = b.dataset.zoom;
+      for (const o of document.querySelectorAll('#zoom button')) o.setAttribute('aria-pressed', String(o === b));
+      fitScale();
+    });
+  }
 
   let timer; let renderToken = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(render, 250); }
@@ -550,7 +739,6 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     const text = source.value;
     store.set('scs:source', text);
     const format = detectFormat(text);
-    $('format-pill').textContent = format === 'json' ? 'JSON' : 'Markdown';
     let card;
     const warnings = [];
     try {
@@ -566,6 +754,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     if (token !== renderToken) return;
     errorBox.hidden = true;
     lastCard = card;
+    stagebox.setAttribute('aria-label', 'Card preview: ' + card.title);
     host.innerHTML = html;
     stage.style.transform = 'none';
     let fit;
@@ -574,15 +763,35 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     $('s-font').textContent = fit.fontSize + 'px';
     $('s-warnings').textContent = warnings.join(' · ');
     const fitEl = $('s-fit');
-    if (fit.ok) { fitEl.textContent = '✓ fits'; fitEl.className = 'fit-ok'; overflowBox.hidden = true; }
-    else { fitEl.textContent = '✕ overflows'; fitEl.className = 'fit-bad'; overflowBox.textContent = 'The CLI would refuse this card: ' + fit.reason + '.'; overflowBox.hidden = false; }
+    if (fit.ok) { fitEl.textContent = 'Fits'; fitEl.className = 'chip fit-ok'; overflowBox.hidden = true; }
+    else { fitEl.textContent = 'Overflow'; fitEl.className = 'chip fit-bad'; overflowBox.textContent = 'The CLI would refuse this card: ' + fit.reason + '.'; overflowBox.hidden = false; }
     for (const b of ['export-1', 'export-2', 'copy']) $(b).disabled = !fit.ok;
   }
+
+  // Phone layout: Edit / Preview tabs (the CSS only acts on them under 600px).
+  const work = $('work');
+  function setTab(name) {
+    work.dataset.tab = name;
+    for (const t of ['edit', 'preview']) $('tab-' + t).setAttribute('aria-selected', String(t === name));
+  }
+  $('tab-edit').addEventListener('click', () => setTab('edit'));
+  $('tab-preview').addEventListener('click', () => setTab('preview'));
+  $('status-toggle').addEventListener('click', () => {
+    const details = $('status-details'), open = details.hidden;
+    details.hidden = !open;
+    $('status-toggle').setAttribute('aria-expanded', String(open));
+  });
 
   source.addEventListener('input', schedule);
   source.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') { e.preventDefault(); const s = source.selectionStart, t = source.selectionEnd; source.setRangeText('  ', s, t, 'end'); schedule(); }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); render(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'e') return;
+    e.preventDefault();
+    if ($('export-2').disabled) { toast('Nothing to export yet: the card does not fit.'); return; }
+    exportPng(2);
   });
   // Blanking the value on open (rather than after load) is what lets picking
   // the *same* example twice in a row still fire "change" both times, while
@@ -593,7 +802,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     const name = example.value;
     if (!name) return;
     loadedExample = name;
-    source.value = SC.examples[name].content;
+    source.value = cleanSource = SC.examples[name].content;
     editingHint.hidden = true; editingHint.textContent = '';
     render();
     example.value = name; // reflect the loaded example instead of resetting to the placeholder
@@ -621,6 +830,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     try {
       const blob = await rasterise(scale);
       if (!blob) throw new Error('The browser could not rasterise the card.');
+      cleanSource = source.value;
       void saveToHistory(scale, blob);
       if (downloads) {
         try { await downloads.save({ filename: filename(scale), data: blob }); toast('Saved ' + filename(scale)); return; }
@@ -650,7 +860,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   $('preview-close').addEventListener('click', () => $('preview').close());
 
   if (window.claude && typeof window.claude.use === 'function') {
-    window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. They are rasterised by your browser; the CLI\'s Chromium render is the canonical output.'; }).catch(() => {});
+    window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. Browser exports can differ slightly from the CLI render.'; }).catch(() => {});
   }
 
   applyServerBranding().finally(() => { render(); refreshHistory(); });
