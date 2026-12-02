@@ -175,10 +175,10 @@ In YAML front matter, quote zero-padded issue values such as `issue: "03"`; with
 
 ### Themes
 
-| Theme   | Ground and ink                             | Code panels                              | Type                                    |
-| ------- | ------------------------------------------ | ---------------------------------------- | --------------------------------------- |
-| `light` | Shared design tokens, light, drafting grid | Surface, `github-light`, hairline border | Inter, JetBrains Mono (from the tokens) |
-| `dark`  | Shared design tokens, dark, drafting grid  | Surface, `github-dark`, hairline border  | Inter, JetBrains Mono (from the tokens) |
+| Theme   | Ground and ink                             | Code panels                              | Type                                           |
+| ------- | ------------------------------------------ | ---------------------------------------- | ---------------------------------------------- |
+| `light` | Shared design tokens, light, drafting grid | Surface, `github-light`, hairline border | MK Display, MK Sans, MK Mono (from the tokens) |
+| `dark`  | Shared design tokens, dark, drafting grid  | Surface, `github-dark`, hairline border  | MK Display, MK Sans, MK Mono (from the tokens) |
 
 `print`, `vesper`, `denim` and `denim-dark` were removed in 3.0.0; a card that names one is rejected with the list of valid themes.
 
@@ -496,4 +496,4 @@ Snappify is the nearest match on carousels, but it's closed SaaS with no self-ho
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Embedded typefaces (Inter and JetBrains Mono) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE). Embedded typefaces (Familjen Grotesk, Figtree and Spline Sans Mono) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

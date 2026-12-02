@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.0.0] - 2026-12-03
+
+### Changed
+
+- **Breaking: the `light` and `dark` themes take the clay and pine palette from `@manjunathhk/design-tokens` 2.0.0** (was 1.x, amber on stone), so every card's colours change. Cards are now set in MK Display (Familjen Grotesk), MK Sans (Figtree) and MK Mono (Spline Sans Mono) instead of Inter and JetBrains Mono. Card source is unchanged. Heading letter-spacing is `-0.01em`, looser than the tokens' display value, which is too tight for the new display face. The sample images, README gallery, font notices and docs are updated to match. (#99)
+
 ## [4.0.0] - 2026-12-02
 
 ### Changed

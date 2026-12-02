@@ -2,7 +2,7 @@ import { dark, light, shared, type ColorTokens } from '@manjunathhk/design-token
 import type { BundledTheme } from 'shiki';
 import type { FontStylesheet, Theme } from './types.js';
 
-/** Primary family of a CSS font stack token, e.g. `Inter, system-ui, sans-serif` gives `Inter`. */
+/** Primary family of a CSS font stack token, e.g. `MK Sans, system-ui, sans-serif` gives `MK Sans`. */
 const primaryFamily = (stack: string): string => (stack.split(',')[0] ?? '').trim().replace(/^['"]|['"]$/g, '');
 
 /**
@@ -31,7 +31,8 @@ export const DESIGN_TOKEN_FONTS: FontStylesheet = {
  * the nearest token: --muted-2 to border-strong (decorative separators),
  * --panel-header-bg to bg-subtle, --notes-fg to text-secondary, --underline
  * to danger, --badge-fg to on-accent. The drafting grid is the tokens'
- * .mk-grid-bg pattern, drawn on the card.
+ * .mk-grid-bg pattern, drawn on the card. Heading tracking is -0.01em rather
+ * than the tokens' display value (-0.028em), which is too tight for MK Display at card sizes.
  */
 function fromTokens(name: string, description: string, color: ColorTokens, shikiTheme: BundledTheme): Theme {
   return {
@@ -48,7 +49,7 @@ function fromTokens(name: string, description: string, color: ColorTokens, shiki
   --line-highlight: ${color['color.accent-subtle']}; --underline: ${color['color.danger']}; --notes-fg: ${color['color.text-secondary']};
   --good: ${color['color.success']}; --bad: ${color['color.danger']}; --badge-fg: ${color['color.on-accent']};
   --font-display: ${shared['font.family.display']}; --font-sans: ${shared['font.family.sans']}; --font-mono: ${shared['font.family.mono']};
-  --h1-weight: ${shared['font.weight.semibold']}; --h1-tracking: ${shared['font.letter-spacing.display']}; --panel-radius: ${shared['radius.md']};
+  --h1-weight: ${shared['font.weight.semibold']}; --h1-tracking: -0.01em; --panel-radius: ${shared['radius.md']};
   background-image:
     linear-gradient(${color['color.grid-line']} 1px, transparent 1px),
     linear-gradient(90deg, ${color['color.grid-line']} 1px, transparent 1px);
