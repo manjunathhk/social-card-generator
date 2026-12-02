@@ -94,7 +94,6 @@ select { padding-right: 28px; }
 .seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--rule); }
 select:hover, input[type="text"]:hover { border-color: var(--rule-strong); }
 select:focus-visible, input[type="text"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
-.pill { font: 500 13px var(--mono); padding: 4px 9px; border-radius: 999px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--rule); }
 
 .editor { position: relative; background: var(--editor-bg); border-radius: 12px; border: 1px solid var(--rule-strong); overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
 .editor textarea {
@@ -141,8 +140,17 @@ details.brandbox[open] summary::after { content: '−'; }
 .status .seg { margin-left: auto; font-family: var(--sans); }
 .status { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; font: 500 14px var(--mono); color: var(--faint); }
 .status b { color: var(--ink); font-weight: 500; }
-.status .fit-ok { color: var(--good); }
-.status .fit-bad { color: var(--bad); }
+.status-details { display: flex; gap: 8px 18px; flex-wrap: wrap; width: 100%; }
+.status-details[hidden] { display: none; }
+.chip { font: 500 13px var(--mono); padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.chip.fit-ok { color: var(--good); }
+.chip.fit-bad { color: var(--bad); }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--accent); }
+.tabs { display: none; }
+.helpbody { padding: 0 14px 14px; }
+.helpbody ul { margin: 0; padding-left: 20px; }
+.helpbody li + li { margin-top: 4px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .actions .hint { flex: 1 1 100%; text-align: right; }
 .btn {
@@ -164,6 +172,28 @@ details.brandbox[open] summary::after { content: '−'; }
 .site-foot a:hover { opacity: .75; }
 .notes { font-size: 15px; color: var(--muted); line-height: 1.55; }
 .notes code { font: 14px var(--mono); color: var(--ink); }
+
+/* Phone layout: Edit / Preview tabs, with Export pinned to the bottom edge. */
+@media (max-width: 600px) {
+  .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .work { padding: 14px; gap: 14px; }
+  .tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
+  .tabs button { flex: 1; border: 0; border-radius: 999px; padding: 7px 0; background: none; color: var(--muted); cursor: pointer; font-weight: 500; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  /* Off-screen rather than display:none: the card must stay laid out so the fit check can measure it. */
+  .work[data-tab="edit"] #preview-pane .preview-only { position: absolute; left: -9999px; top: 0; width: 360px; visibility: hidden; pointer-events: none; }
+  .work[data-tab="preview"] #edit-pane { display: none; }
+  #export-wrap { padding: 0; border: 0; background: none; }
+  .work[data-tab="edit"] #export-wrap { gap: 0; }
+  #export-wrap .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-wrap: nowrap; gap: 8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--rule-strong);
+  }
+  #export-wrap .actions .btn { flex: 1; padding: 10px 6px; white-space: nowrap; }
+  #export-hint { display: none; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
 
 dialog {
   border: 1px solid var(--rule-strong); border-radius: 16px; padding: 18px;
@@ -211,8 +241,12 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     </nav>
   </header>
 
-  <main class="work">
-    <section class="pane" aria-label="Card source">
+  <main class="work" id="work" data-tab="edit">
+    <div class="tabs" role="tablist" aria-label="Edit or preview">
+      <button type="button" role="tab" id="tab-edit" aria-selected="true" aria-controls="edit-pane">Edit</button>
+      <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="preview-pane">Preview</button>
+    </div>
+    <section class="pane" id="edit-pane" aria-label="Card source">
       <div class="toolbar">
         <button class="btn" id="new-card" type="button">New card</button>
       </div>
@@ -220,8 +254,6 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
         <select id="example" aria-label="Load from Example">
           <option value="" selected disabled hidden>Load from Example</option>
         </select>
-        <span class="pill" id="format-pill">Markdown</span>
-        <span class="pill" id="langs-pill" title="Languages bundled in this sandbox">15 languages</span>
       </div>
       <div class="toolbar">
         <div class="pair"><label id="layout-label">Layout</label><div class="seg" id="layout-sel" role="radiogroup" aria-labelledby="layout-label"></div></div>
@@ -256,36 +288,50 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <label><span>Credit line</span><select id="b-credit"><option value="">Off</option><option value="true">“make yours: …” in footer</option></select></label>
         </div>
       </details>
-      <p class="notes">Edit the source and the card re-renders. The Layout and Theme pickers override the front matter; “Use card setting” uses whatever the file says. Themes: light, dark. Choose “custom…” to shape a palette and copy it out as a theme file for the repo. A ✅ or ❌ heading prefix sets the verdict, <code>{2,4-6}</code> after the language highlights lines, and bullets after a fence become notes. JSON sources are detected automatically and also accept <code>underline</code>.</p>
+      <details class="brandbox" id="help">
+        <summary>Syntax help</summary>
+        <div class="helpbody notes">
+          <ul>
+            <li>Edit the source and the card re-renders. Markdown or JSON is detected automatically; JSON also accepts <code>underline</code>.</li>
+            <li>The Layout and Theme pickers override the front matter; “Use card setting” uses whatever the file says. Choose “custom…” to shape a palette and copy it out as a theme file for the repo.</li>
+            <li>Start a heading with a green check-mark emoji to mark it as the good verdict, or a red cross-mark emoji for the bad one.</li>
+            <li><code>{2,4-6}</code> after the language name highlights those lines.</li>
+            <li>Bullets after a code fence become notes.</li>
+            <li>Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</li>
+          </ul>
+        </div>
+      </details>
     </section>
 
-    <section class="pane" aria-label="Preview and export">
-      <div class="stagewrap main">
-        <div class="stagearea" id="stagearea"><div class="stagebox" id="stagebox" role="img" aria-label="Card preview"><div id="stage"><div id="card-host"></div></div></div></div>
-        <div class="status" id="status">
-          <span>Layout <b id="s-layout">—</b></span>
-          <span>Theme <b id="s-theme">—</b></span>
-          <span>Panels <b id="s-panels">—</b></span>
-          <span>Code <b id="s-font">—</b></span>
-          <span id="s-fit">—</span>
+    <section class="pane" id="preview-pane" aria-label="Preview and export">
+      <div class="stagewrap main" id="export-wrap">
+        <div class="stagearea preview-only" id="stagearea"><div class="stagebox" id="stagebox" role="img" aria-label="Card preview"><div id="stage"><div id="card-host"></div></div></div></div>
+        <div class="status preview-only" id="status">
+          <span class="chip" id="s-fit">—</span>
+          <button type="button" class="linkbtn" id="status-toggle" aria-expanded="false" aria-controls="status-details">Details</button>
           <span id="s-warnings" role="status"></span>
           <span class="seg" id="zoom" role="group" aria-label="Preview size"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="100" aria-pressed="false">100%</button></span>
+          <div class="status-details" id="status-details" hidden>
+            <span>Layout <b id="s-layout">—</b></span>
+            <span>Theme <b id="s-theme">—</b></span>
+            <span>Panels <b id="s-panels">—</b></span>
+            <span>Code <b id="s-font">—</b></span>
+          </div>
         </div>
-        <div class="banner warn" id="overflow" hidden></div>
+        <div class="banner warn preview-only" id="overflow" hidden></div>
         <div class="actions">
           <button class="btn quiet" id="copy">Copy image</button>
           <button class="btn" id="export-1">PNG 1080 × 1350</button>
           <button class="btn highlight" id="export-2">Export PNG 2160 × 2700</button>
-          <span class="hint" id="export-hint">Exports are rasterised by your browser; the CLI's Chromium render is the canonical output.</span>
+          <span class="hint" id="export-hint">Browser exports can differ slightly from the CLI render.</span>
         </div>
       </div>
-      <p class="notes">Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</p>
 
-      <div class="stagewrap">
+      <div class="stagewrap preview-only">
         <div class="history-head"><h2>History</h2><span class="hint" id="history-count">0 saved</span></div>
-        <p class="hint" id="history-empty">Exported cards appear here — nothing yet.</p>
+        <p class="hint" id="history-empty">No exports yet.</p>
         <div class="history-grid" id="history-list" hidden></div>
-        <p class="hint">Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
+        <p class="hint" id="history-note" hidden>Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
       </div>
     </section>
   </main>
@@ -331,7 +377,6 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     const opt = document.createElement('option'); opt.value = name; opt.textContent = SC.examples[name].label; example.appendChild(opt);
   }
   $('langs-list').textContent = SC.SANDBOX_LANGUAGES.join(', ');
-  $('langs-pill').textContent = SC.SANDBOX_LANGUAGES.length + ' languages';
 
   // Persistence (per-browser convenience only).
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -503,6 +548,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     try { records = await HistoryStore.list(); } catch (e) { toast(e.message); return; }
     const list = $('history-list'), empty = $('history-empty');
     $('history-count').textContent = records.length + (records.length === 1 ? ' saved' : ' saved');
+    $('history-note').hidden = !records.length;
     if (!records.length) { list.hidden = true; empty.hidden = false; return; }
     empty.hidden = true; list.hidden = false;
     list.replaceChildren();
@@ -607,7 +653,6 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     const text = source.value;
     store.set('scs:source', text);
     const format = detectFormat(text);
-    $('format-pill').textContent = format === 'json' ? 'JSON' : 'Markdown';
     let card;
     const warnings = [];
     try {
@@ -632,10 +677,24 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     $('s-font').textContent = fit.fontSize + 'px';
     $('s-warnings').textContent = warnings.join(' · ');
     const fitEl = $('s-fit');
-    if (fit.ok) { fitEl.textContent = '✓ fits'; fitEl.className = 'fit-ok'; overflowBox.hidden = true; }
-    else { fitEl.textContent = '✕ overflows'; fitEl.className = 'fit-bad'; overflowBox.textContent = 'The CLI would refuse this card: ' + fit.reason + '.'; overflowBox.hidden = false; }
+    if (fit.ok) { fitEl.textContent = 'Fits'; fitEl.className = 'chip fit-ok'; overflowBox.hidden = true; }
+    else { fitEl.textContent = 'Overflow'; fitEl.className = 'chip fit-bad'; overflowBox.textContent = 'The CLI would refuse this card: ' + fit.reason + '.'; overflowBox.hidden = false; }
     for (const b of ['export-1', 'export-2', 'copy']) $(b).disabled = !fit.ok;
   }
+
+  // Phone layout: Edit / Preview tabs (the CSS only acts on them under 600px).
+  const work = $('work');
+  function setTab(name) {
+    work.dataset.tab = name;
+    for (const t of ['edit', 'preview']) $('tab-' + t).setAttribute('aria-selected', String(t === name));
+  }
+  $('tab-edit').addEventListener('click', () => setTab('edit'));
+  $('tab-preview').addEventListener('click', () => setTab('preview'));
+  $('status-toggle').addEventListener('click', () => {
+    const details = $('status-details'), open = details.hidden;
+    details.hidden = !open;
+    $('status-toggle').setAttribute('aria-expanded', String(open));
+  });
 
   source.addEventListener('input', schedule);
   source.addEventListener('keydown', (e) => {
@@ -709,7 +768,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   $('preview-close').addEventListener('click', () => $('preview').close());
 
   if (window.claude && typeof window.claude.use === 'function') {
-    window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. They are rasterised by your browser; the CLI\'s Chromium render is the canonical output.'; }).catch(() => {});
+    window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. Browser exports can differ slightly from the CLI render.'; }).catch(() => {});
   }
 
   applyServerBranding().finally(() => { render(); refreshHistory(); });

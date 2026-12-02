@@ -15,7 +15,7 @@ test('built sandbox loads an example offline and exports a 1x PNG', async () => 
     await page.route(/^https?:/, (route) => route.abort());
     await page.goto(pathToFileURL(fileURLToPath(new URL('../../out/sandbox.html', import.meta.url))).href);
     await page.locator('#example').selectOption({ index: 1 });
-    await page.waitForFunction(() => document.querySelector('#s-fit')?.textContent?.includes('fits'));
+    await page.waitForFunction(() => document.querySelector('#s-fit')?.textContent?.includes('Fits'));
     assert.equal(await page.locator('#overflow').isHidden(), true);
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#export-1').click();
