@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/manjunathhk/social-card-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/manjunathhk/social-card-generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node 24+](https://img.shields.io/badge/node-%3E%3D24-brightgreen.svg)](.nvmrc)
+[![Node 26+](https://img.shields.io/badge/node-%3E%3D26-brightgreen.svg)](.nvmrc)
 
 Turn a Markdown file into a polished 1080 × 1350 technical social card, or a whole folder of them into a LinkedIn carousel PDF. Syntax highlighting comes from [Shiki](https://shiki.style) (the same grammars VS Code uses); layout and capture come from headless Chromium via [Playwright](https://playwright.dev). Nothing touches the network at render time, and a card that would overflow fails loudly instead of clipping.
 
@@ -39,7 +39,7 @@ All eight, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf)
 
 ## Quick start
 
-Requires Node.js 24 or newer.
+Requires Node.js 26 or newer.
 
 ```sh
 git clone https://github.com/manjunathhk/social-card-generator.git
