@@ -2,7 +2,7 @@
 # ---- build: compiles the client bundle and the server; needs the full ----
 # ---- dependency tree, but never launches a browser and skips Playwright's
 # ---- own Chromium download since this image never renders anything itself.
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package.json package-lock.json ./
@@ -12,7 +12,7 @@ RUN npm run sandbox && npm run build:server
 
 # ---- runtime: no node_modules at all — the sandbox bundle is a single ----
 # ---- self-contained HTML file and the server uses only Node built-ins.
-FROM node:24-slim AS runtime
+FROM node:26-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production PORT=8787 SANDBOX_HTML_PATH=/app/out/sandbox.html
 COPY --from=build /app/out/sandbox.html ./out/sandbox.html

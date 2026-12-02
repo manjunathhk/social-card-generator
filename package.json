@@ -1,6 +1,6 @@
 {
   "name": "@manjunathhk/social-card-generator",
-  "version": "3.4.0",
+  "version": "4.0.0",
   "description": "Render technical social cards (1080 × 1350 PNG or multi-page PDF carousels) from Markdown or JSON with Shiki syntax highlighting and Playwright.",
   "keywords": [
     "social-card",
@@ -33,7 +33,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "card": "tsx src/cli.ts",
@@ -59,7 +59,7 @@
     "yaml": "2.9.0"
   },
   "devDependencies": {
-    "@types/node": "24.13.4",
+    "@types/node": "26.6.11",
     "esbuild": "^0.28.2",
     "html-to-image": "^1.11.11",
     "prettier": "^3.6.2",

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [4.0.0] - 2026-12-02
+
+### Changed
+
+- **Breaking: Node 26 or newer is required.** `engines.node` is now `>=26` (was `>=24`), and installing on Node 24 prints an engine warning. Development (`.nvmrc`), CI and both Docker stages (`node:26-slim`) run Node 26 LTS, and `@types/node` follows the 26.x line. No card source, CLI or server behaviour changes. (#93)
+
 ## [3.4.0] - 2026-10-31
 
 ### Added
