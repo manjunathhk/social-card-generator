@@ -59,6 +59,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand h1 .accent { display: inline; color: var(--accent); }
 .brand #version-tag { font: 14px var(--mono); color: var(--faint); }
 .top .links { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
+@media (max-width: 600px) { .top .links { flex-wrap: wrap; row-gap: 0; } }
 .top a { color: var(--muted); text-decoration: none; transition: color .15s; }
 .top a:hover, .top .links button:hover { color: var(--accent); }
 .top .links button { display: inline-flex; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); transition: color .15s; }
