@@ -186,11 +186,11 @@ details.brandbox[open] summary::after { content: '−'; }
   #export-wrap { padding: 0; border: 0; background: none; }
   .work[data-tab="edit"] #export-wrap { gap: 0; }
   #export-wrap .actions {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-wrap: nowrap; gap: 8px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-wrap: nowrap; gap: 6px; justify-content: stretch;
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
     background: var(--surface); border-top: 1px solid var(--rule-strong);
   }
-  #export-wrap .actions .btn { flex: 1; padding: 10px 6px; white-space: nowrap; }
+  #export-wrap .actions .btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 13px; line-height: 1.25; white-space: normal; }
   #export-hint { display: none; }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 }
