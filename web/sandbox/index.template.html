@@ -96,8 +96,16 @@ select:hover, input[type="text"]:hover { border-color: var(--rule-strong); }
 select:focus-visible, input[type="text"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
 
 .editor { position: relative; background: var(--editor-bg); border-radius: 12px; border: 1px solid var(--rule-strong); overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
+.editor-bar { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--surface-2); }
+.editor-bar .btn { padding: 4px 12px; font-size: 14px; }
+.editor-bar .hint { margin-left: auto; }
+.editor-body { display: flex; }
+.gutter { flex: none; overflow: hidden; height: 520px; padding: 16px 0; text-align: right; user-select: none; color: var(--faint); border-right: 1px solid var(--rule); font: 15px/1.6 var(--mono); }
+.gutter div { padding: 0 10px 0 12px; white-space: pre; }
+.gutter .fold-row { color: var(--accent); }
+.editor.drop { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .editor textarea {
-  display: block; width: 100%; height: 520px; resize: vertical; padding: 16px 18px; background: transparent;
+  display: block; flex: 1; min-width: 0; width: 100%; height: 520px; resize: vertical; padding: 16px 18px; background: transparent;
   color: var(--editor-ink); border: 0; font: 15px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
   /* This is a card source, not prose: every "#" the user types must render as its own glyph, never
      merged into a font ligature (some monospace webfonts substitute a narrower glyph for "##" at
@@ -106,6 +114,11 @@ select:focus-visible, input[type="text"]:focus-visible { border-color: var(--acc
   font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
 }
 .editor textarea:focus-visible { outline-offset: -2px; }
+.editor textarea { resize: none; }
+button, select, input[type="text"], summary, .btn { min-height: 44px; }
+.top .links button { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+.top .links .theme-switch button { padding: 3px; }
+.palette-fields input[type="color"] { min-height: 44px; }
 .banner { border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.45; border: 1px solid; }
 .banner[hidden] { display: none; }
 .banner.error { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); color: var(--ink); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
@@ -273,7 +286,16 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <span class="hint">Rules, muted text, header and highlight colours are mixed from these four; light and dark panels are detected automatically.</span>
         </div>
       </div>
-      <div class="editor"><textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea></div>
+      <div class="editor" id="editor">
+        <div class="editor-bar">
+          <button class="btn" id="fold-fm" type="button" aria-pressed="false" aria-label="Fold front matter" disabled>Fold front matter</button>
+          <span class="hint">Drop a .md or .json file here</span>
+        </div>
+        <div class="editor-body">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea>
+        </div>
+      </div>
       <div class="banner error" id="error" hidden></div>
       <details class="brandbox" id="brandbox">
         <summary>Branding</summary>
@@ -298,6 +320,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
             <li><code>{2,4-6}</code> after the language name highlights those lines.</li>
             <li>Bullets after a code fence become notes.</li>
             <li>Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</li>
+            <li>Shortcuts: <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> re-renders, <kbd>Ctrl/Cmd</kbd>+<kbd>E</kbd> exports the 2160 × 2700 PNG, <kbd>Tab</kbd> indents.</li>
+            <li>Drop a <code>.md</code> or <code>.json</code> file on the editor to load it.</li>
           </ul>
         </div>
       </details>
@@ -350,6 +374,65 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const SC = window.SocialCard;
   const $ = (id) => document.getElementById(id);
   const source = $('source'), example = $('example'), errorBox = $('error'), overflowBox = $('overflow');
+  // Editor extras: line numbers, front-matter fold, drag-and-drop. The textarea stays the single
+  // source of truth; folding keeps the hidden front matter in `folded` and `source.value` always
+  // returns the full text, so nothing downstream (render, export, history) sees the fold.
+  const gutter = $('gutter'), foldBtn = $('fold-fm'), editorEl = $('editor');
+  const nativeValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  let folded = '';
+  Object.defineProperty(source, 'value', {
+    get() { return folded + nativeValue.get.call(source); },
+    set(v) { folded = ''; nativeValue.set.call(source, v); syncEditor(); },
+  });
+  const FRONT_MATTER = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
+  const lineCount = (t) => t === '' ? 0 : t.split('\n').length - (t.endsWith('\n') ? 1 : 0);
+  function syncEditor() {
+    const offset = lineCount(folded);
+    const total = Math.max(1, nativeValue.get.call(source).split('\n').length);
+    const rows = [];
+    if (folded) rows.push('<div class="fold-row">⋯</div>');
+    for (let i = 1; i <= total; i++) rows.push('<div>' + (offset + i) + '</div>');
+    gutter.innerHTML = rows.join('');
+    gutter.style.minWidth = (String(offset + total).length + 3) + 'ch';
+    gutter.scrollTop = source.scrollTop;
+    const can = folded !== '' || FRONT_MATTER.test(source.value);
+    foldBtn.disabled = !can;
+    foldBtn.textContent = folded ? 'Unfold front matter (' + offset + ' lines)' : 'Fold front matter';
+    foldBtn.setAttribute('aria-label', folded ? 'Unfold front matter' : 'Fold front matter');
+    foldBtn.setAttribute('aria-pressed', folded ? 'true' : 'false');
+  }
+  foldBtn.addEventListener('click', () => {
+    if (folded) { const full = source.value; folded = ''; nativeValue.set.call(source, full); }
+    else {
+      const m = FRONT_MATTER.exec(source.value);
+      if (!m) return;
+      const full = source.value; folded = m[0]; nativeValue.set.call(source, full.slice(folded.length));
+    }
+    syncEditor();
+  });
+  source.addEventListener('input', syncEditor);
+  source.addEventListener('scroll', () => { gutter.scrollTop = source.scrollTop; });
+  new ResizeObserver(() => { gutter.style.height = source.offsetHeight + 'px'; }).observe(source);
+  const ACCEPTED = /\.(md|json)$/i;
+  const confirmReplace = () => {
+    const v = source.value;
+    return v.trim() === '' || v === NEW_CARD_TEMPLATE || v === cleanSource || confirm('Replace the current source? Unsaved edits will be lost.');
+  };
+  editorEl.addEventListener('dragover', (e) => { e.preventDefault(); editorEl.classList.add('drop'); });
+  editorEl.addEventListener('dragleave', (e) => { if (!editorEl.contains(e.relatedTarget)) editorEl.classList.remove('drop'); });
+  editorEl.addEventListener('drop', async (e) => {
+    e.preventDefault(); editorEl.classList.remove('drop');
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (!file) return;
+    if (!ACCEPTED.test(file.name)) {
+      errorBox.textContent = '“' + file.name + '” can’t be loaded: drop a .md or .json file.'; errorBox.hidden = false; return;
+    }
+    if (!confirmReplace()) return;
+    source.value = cleanSource = await file.text();
+    example.value = ''; loadedExample = '';
+    editingHint.hidden = true; editingHint.textContent = '';
+    render();
+  });
   const stage = $('stage'), stagebox = $('stagebox'), host = $('card-host');
   const brandIds = { author: 'b-author', website: 'b-website', series: 'b-series', footer: 'b-footer', issue: 'b-issue', linkedin: 'b-linkedin', twitter: 'b-twitter', credit: 'b-credit' };
   const envKeys = { author: 'CARD_AUTHOR', website: 'CARD_WEBSITE', series: 'CARD_SERIES', footer: 'CARD_FOOTER_MARK', issue: 'CARD_ISSUE_LABEL', linkedin: 'CARD_LINKEDIN', twitter: 'CARD_TWITTER', credit: 'CARD_CREDIT' };
@@ -383,7 +466,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   // The app theme switch in the header needs no code here: controls.js, inlined in <head>, handles it.
 
   const savedSource = store.get('scs:source');
-  source.value = savedSource ?? NEW_CARD_TEMPLATE;
+  source.value = cleanSource = savedSource ?? NEW_CARD_TEMPLATE;
   try { const b = JSON.parse(store.get('scs:branding') || '{}'); for (const k in brandIds) if (b[k]) $(brandIds[k]).value = b[k]; } catch {}
 
   function brandingValues() {
@@ -700,6 +783,12 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   source.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') { e.preventDefault(); const s = source.selectionStart, t = source.selectionEnd; source.setRangeText('  ', s, t, 'end'); schedule(); }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); render(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'e') return;
+    e.preventDefault();
+    if ($('export-2').disabled) { toast('Nothing to export yet: the card does not fit.'); return; }
+    exportPng(2);
   });
   // Blanking the value on open (rather than after load) is what lets picking
   // the *same* example twice in a row still fire "change" both times, while
