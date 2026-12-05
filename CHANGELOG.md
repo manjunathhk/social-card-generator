@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.2.0] - 2026-12-06
+
+### Changed
+
+- Fetch `@manjunathhk/design-tokens` `/v2/` from `design.manjunathhk.in` at runtime by default with silent fallback to the bundled npm package when offline, slow, or invalid. Both the CLI (`v2/tokens.json` before rendering, keeping zero external URLs in generated card HTML) and the sandbox (`v2/tokens.css` after the inlined fallback stylesheet plus `v2/tokens.json` for live card previews and PNG exports) pick up `2.x` palette updates immediately without a code change or redeploy. (#108)
+
 ## [5.1.0] - 2026-12-06
 
 ### Changed

@@ -184,7 +184,7 @@ In YAML front matter, quote zero-padded issue values such as `issue: "03"`; with
 
 A theme sets colours, typefaces and panel shape through custom properties; layouts set sizes and spacing through their own tokens. The two never overlap, so any theme works with any layout. Only the fonts of the themes a document uses are embedded.
 
-The `light` and `dark` themes take every colour, font family, weight and radius from the [`@manjunathhk/design-tokens`](https://github.com/manjunathhk/design-tokens) npm package at build time, so a palette release reaches them with a dependency bump. The tokens are inlined rather than linked from `design.manjunathhk.in`, because a card is rendered with no network. A card is a fixed image, so light and dark are two themes rather than one that follows the viewer's OS.
+The `light` and `dark` themes fetch the live `/v2/tokens.json` from `design.manjunathhk.in` at runtime (in both the CLI and the sandbox) and fall back silently to the [`@manjunathhk/design-tokens`](https://github.com/manjunathhk/design-tokens) npm package when offline or unreachable. Resolved values and fonts are inlined into the generated HTML before Chromium renders, so the rendered document itself never touches the network. A card is a fixed image, so light and dark are two themes rather than one that follows the viewer's OS.
 
 ### Layouts
 
