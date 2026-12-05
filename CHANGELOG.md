@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.1.0] - 2026-12-06
+
+### Changed
+
+- `@manjunathhk/design-tokens` updated to 2.1.0. The `light` and `dark` themes and the sandbox UI now use the Steel and orange (light) and Warm black and gold (dark) palettes, light `danger` moves to `#9F1239`, and the sandbox theme switch picks up the `controls.js` `MutationObserver` `addedNodes` fix. Fonts and token names are unchanged; `sample/*` and `docs/images/guide/*` are regenerated. (#107)
+
 ## [5.0.0] - 2026-12-03
 
 ### Changed
