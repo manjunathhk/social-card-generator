@@ -1,9 +1,11 @@
+import { dark, light, shared } from '@manjunathhk/design-tokens';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { chromium } from 'playwright';
+import { DESIGN_TOKENS_CDN_CSS_URL, DESIGN_TOKENS_CDN_JSON_URL } from '../themes/index.js';
 
 test('built sandbox loads an example offline and exports a 1x PNG', async () => {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/build-sandbox.ts'], {
@@ -71,6 +73,35 @@ test('built sandbox loads an example offline and exports a 1x PNG', async () => 
         .map((e) => e.id || e.textContent),
     );
     assert.deepEqual(short, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('built sandbox applies CDN tokens.css and tokens.json when reachable', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage();
+    await page.route(DESIGN_TOKENS_CDN_CSS_URL, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/css', body: ':root { --mk-color-bg: rgb(1, 2, 3); }' }),
+    );
+    await page.route(DESIGN_TOKENS_CDN_JSON_URL, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          light: { ...light, 'color.bg': '#abcdef' },
+          dark: { ...dark, 'color.bg': '#123456' },
+          shared,
+        }),
+      }),
+    );
+    await page.goto(pathToFileURL(fileURLToPath(new URL('../../out/sandbox.html', import.meta.url))).href);
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.body).backgroundColor === 'rgb(1, 2, 3)' &&
+        getComputedStyle(document.querySelector('.card.theme-light')!).backgroundColor === 'rgb(171, 205, 239)',
+    );
   } finally {
     await browser.close();
   }

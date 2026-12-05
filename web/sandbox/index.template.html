@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/*__FAVICON__*/">
 <script>/*__CONTROLS__*/</script>
 <style>/*__DESIGN_TOKENS__*/</style>
+<link rel="stylesheet" href="https://design.manjunathhk.in/v2/tokens.css">
 <style>
 /*
  * Chrome for the sandbox tool itself — the toolbar, editor and controls
@@ -14,7 +15,8 @@
  * exports carries a trace of it.
  *
  * Colours and type come from the shared design system
- * (@manjunathhk/design-tokens): the build inlines its tokens.css above,
+ * (@manjunathhk/design-tokens): the build inlines its tokens.css above as an
+ * offline fallback and loads the CDN /v2/tokens.css after it when reachable,
  * which follows the OS light/dark preference and honours data-theme on
  * <html>, and the design-system faces arrive with the card fonts. The
  * header's System/Light/Dark switch is the package's controls.js, inlined
@@ -456,7 +458,11 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const style = document.createElement('style');
   document.head.appendChild(style);
   const FONT_CSS = SC.FONT_CSS;
-  style.textContent = FONT_CSS + '\n' + cardOnlyCss + '\n' + SC.THEME_NAMES.map((n) => SC.getTheme(n).css).join('\n') + '\n#stage .card{break-after:auto}';
+  function syncCardStylesheet() {
+    const themeCss = SC.THEME_NAMES.filter((n) => n !== 'custom').map((n) => SC.getTheme(n).css).join('\n');
+    style.textContent = FONT_CSS + '\n' + cardOnlyCss + '\n' + themeCss + '\n#stage .card{break-after:auto}';
+  }
+  syncCardStylesheet();
 
   // Examples.
   for (const name of Object.keys(SC.examples)) {
@@ -863,6 +869,15 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. Browser exports can differ slightly from the CLI render.'; }).catch(() => {});
   }
 
+  async function applyCdnThemes() {
+    const { source } = await SC.refreshDesignTokenThemes();
+    if (source !== 'cdn') return;
+    syncCardStylesheet();
+    applyCustomTheme();
+    render();
+  }
+
+  void applyCdnThemes();
   applyServerBranding().finally(() => { render(); refreshHistory(); });
 })();
 </script>

@@ -9,6 +9,7 @@ import { formatFromPath, parseContent } from './content.js';
 import { capturePdf, capturePng, layoutDocument, openPage, withBrowser } from './renderer.js';
 import type { Card } from './schema.js';
 import { renderDocument } from './template.js';
+import { refreshDesignTokenThemes } from './themes/index.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json') as { version: string };
@@ -91,7 +92,7 @@ export async function main(argv: string[]): Promise<void> {
   const options = readOptions(values, inputs.length);
   if (!options.out && !options.pdfOnly) rejectDuplicateStems(inputs);
   const branding = loadBranding(options.env);
-  const cards = await loadCards(inputs);
+  const [cards] = await Promise.all([loadCards(inputs), refreshDesignTokenThemes()]);
 
   await withBrowser({ executablePath: process.env.CARD_BROWSER_PATH }, async (browser) => {
     const page = await openPage(browser, options.scale);
