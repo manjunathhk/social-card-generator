@@ -190,25 +190,62 @@ details.brandbox[open] summary::after { content: '−'; }
 .notes code { font: 14px var(--mono); color: var(--ink); }
 
 /* Phone layout: Edit / Preview tabs, with Export pinned to the bottom edge. */
-.mobile-tool.btn { display: none; }
+.phone-actions, .mobile-tool.btn { display: none; }
 @media (max-width: 600px) {
   body { background-image: none; }
   .top { padding: 6px 14px; gap: 6px; justify-content: space-between; }
   .brand #version-tag, .editor-bar .hint { display: none; }
   .mobile-tool.btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .mobile-tool[aria-expanded]::after { content: '+'; }
-  .mobile-tool[aria-expanded="true"]::after { content: '−'; }
-  .top .links { width: 100%; flex-wrap: wrap; gap: 0 14px; }
-  .top .links a { display: flex; align-items: center; min-height: 44px; }
-  .mobile-tool[aria-expanded="false"] + #studio-links,
-  .mobile-tool[aria-expanded="false"] + #card-options { display: none; }
+  #studio-links, #card-options { display: none; }
+  .phone-actions { display: flex; gap: 4px; }
+  .sheet-trigger, #sheet-close {
+    display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    color: var(--ink); background: transparent; border: none; border-radius: 10px; cursor: pointer;
+  }
+  .sheet-trigger:active, #sheet-close:active { color: var(--accent); background: var(--surface-2); }
+  .phone-actions svg, #sheet-close svg, #phone-sheet svg {
+    width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  #edit-pane .phone-actions { gap: 10px; }
+  #edit-pane .sheet-trigger {
+    flex: 1; gap: 10px; justify-content: flex-start; text-align: left; padding: 9px 12px;
+    background: var(--surface-2); font-size: 13px; color: var(--muted);
+  }
+  .sheet-trigger strong { display: block; font-size: 15px; color: var(--ink); font-weight: 500; }
+  #phone-sheet {
+    margin: auto auto 0; width: 100%; max-width: 100%; max-height: 85dvh; background: var(--surface);
+    border-radius: 20px 20px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain;
+  }
+  body:has(#phone-sheet[open]) { overflow: hidden; }
+  #phone-sheet h2 { font-size: 19px; }
+  #phone-sheet header, .pref, #phone-sheet a {
+    display: flex; align-items: center; justify-content: space-between; min-height: 48px;
+  }
+  #phone-sheet header { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  #phone-sheet a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  #phone-sheet a::after { content: '↗'; color: var(--accent); }
+  #phone-sheet .theme-switch { display: flex; margin: 8px 0 14px; }
+  #phone-sheet .theme-switch button { flex: 1; border: none; border-radius: 999px; background: transparent; color: var(--muted); }
+  #phone-sheet .theme-switch button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
+  #phone-sheet .seg { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #phone-sheet .seg button { min-height: 64px; }
+  #phone-sheet .seg button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  #phone-sheet .seg button::before { content: ''; display: block; width: 34px; height: 20px; margin: 0 auto 5px; border-radius: 4px; background: var(--sample,transparent); border: 1px solid var(--rule-strong); }
+  [data-value="stack"] { --sample: linear-gradient(currentColor 44%,transparent 44% 56%,currentColor 56%); }
+  [data-value="columns"] { --sample: linear-gradient(90deg,currentColor 45%,transparent 45% 55%,currentColor 55%); }
+  [data-value="grid"] { --sample: linear-gradient(transparent 44%,var(--surface-2) 44% 56%,transparent 56%),linear-gradient(90deg,currentColor 45%,transparent 45% 55%,currentColor 55%); }
+  [data-value="dark"] { --sample: #242220; }
+  [data-value="light"] { --sample: #faf8ef; }
+  [data-value="custom"] { --sample: linear-gradient(120deg,var(--accent) 50%,var(--ink) 50%); }
+  #phone-sheet details, #phone-sheet .palette { margin-top: 12px; }
+  #sheet-body > button { width: 100%; margin-top: 8px; }
+  .pref input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .editor.wrap textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .editor.wrap .gutter, .editor.no-lines .gutter { display: none; }
   #edit-pane { gap: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); }
   #edit-pane > :not(.card-start, .example-picker) { grid-column: 1 / -1; }
   .example-picker { min-width: 0; }
   #example { min-width: 0; flex: 1; font-size: 16px; }
-  #card-options .pair { width: 100%; }
-  #card-options .seg { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-  #card-options button { padding: 4px; }
   .editor-bar { gap: 4px; padding: 4px; }
   .editor-bar .btn { padding: 4px 8px; font-size: 13px; min-width: 44px; }
   #fold-fm { flex: 1; white-space: normal; }
@@ -278,7 +315,10 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 <div class="app">
   <header class="top">
     <div class="brand"><h1>Social Card <span class="accent">Studio</span></h1><span id="version-tag">/*__VERSION__*/</span></div>
-    <button type="button" class="btn mobile-tool" aria-expanded="false" aria-controls="studio-links">Menu</button>
+    <div class="phone-actions">
+      <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Help" aria-label="Help" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></svg></button>
+      <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Settings" aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.6 2 .9L19 4.3l2.7 4.5-2 1.9v2.6l2 1.9-2.7 4.5-2.3-1.2-2 .9L14 22h-4l-.7-2.6-2-.9L5 19.7l-2.7-4.5 2-1.9v-2.6l-2-1.9L5 4.3l2.3 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+    </div>
     <nav class="links" id="studio-links">
       <span class="theme-switch" role="group" aria-label="App theme">
         <button type="button" data-mk-theme-choice="system" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
@@ -305,7 +345,10 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <option value="" selected disabled hidden>Load from Example</option>
         </select>
       </div>
-      <button type="button" class="btn mobile-tool" aria-expanded="false" aria-controls="card-options">Layout and theme</button>
+      <div class="phone-actions">
+        <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Layout" ><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M10 10v11"/></svg><span>Layout<strong id="layout-value">From card</strong></span></button>
+        <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Theme" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0-2-6 4-6h2c6 0 4-12-6-12Z"/><path stroke-width="3" d="M7 12h.01M10 8h.01M15 8h.01"/></svg><span>Theme<strong id="theme-value">From card</strong></span></button>
+      </div>
       <div class="toolbar" id="card-options">
         <div class="pair"><label id="layout-label">Layout</label><div class="seg" id="layout-sel" role="radiogroup" aria-labelledby="layout-label"></div></div>
         <div class="pair"><label id="theme-label">Theme</label><div class="seg" id="theme-sel" role="radiogroup" aria-labelledby="theme-label"></div></div>
@@ -403,6 +446,10 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   <div class="site-foot">Crafted with <a href="https://www.typescriptlang.org" target="_blank" rel="noopener">TypeScript</a>, <a href="https://shiki.style" target="_blank" rel="noopener">Shiki</a> and <a href="https://playwright.dev" target="_blank" rel="noopener">Playwright</a></div>
 </div>
 
+<dialog id="phone-sheet" aria-labelledby="sheet-title">
+  <header><h2 id="sheet-title"></h2><button id="sheet-close" type="button" aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+  <div id="sheet-body"></div>
+</dialog>
 <dialog id="preview">
   <img id="preview-img" alt="Exported card">
   <div class="row"><span class="hint" id="preview-hint">Right-click or long-press the image to save it.</span><button class="btn" id="preview-close">Close</button></div>
@@ -434,11 +481,6 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && editor.classList.contains('focused')) setFocusMode(false);
   });
-  for (const button of document.querySelectorAll('.mobile-tool[aria-expanded]')) {
-    button.addEventListener('click', () => {
-      button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
-    });
-  }
 })();
 </script>
 <script>/*__BUNDLE__*/</script>
@@ -615,6 +657,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
       get value() { return current; },
       set value(v) {
         current = buttons.some((b) => b.dataset.value === v) ? v : '';
+        const summary = $(root.id.replace('-sel', '-value'));
+        if (summary) summary.textContent = current ? options.find(([key]) => key === current)[1] : 'From card';
         for (const b of buttons) { const on = b.dataset.value === current; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
       },
     };
@@ -624,6 +668,87 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const palette = $('palette');
   const layoutSel = segmented($('layout-sel'), [['', 'Use card setting'], ['stack', 'Stack'], ['columns', 'Columns'], ['grid', 'Grid']], () => { store.set('scs:layout', layoutSel.value); render(); });
   const themeSel = segmented($('theme-sel'), [['', 'Use card setting'], ...SC.THEME_NAMES.map((n) => [n, n[0].toUpperCase() + n.slice(1)]), ['custom', 'Custom…']], () => { store.set('scs:theme', themeSel.value); palette.hidden = themeSel.value !== 'custom'; render(); });
+  // Reuse the live controls, restoring their original positions on dismissal.
+  const sheet = $('phone-sheet'), panel = $('sheet-body');
+  const restoreControls = [];
+  function moveControl(node) {
+    const marker = document.createComment('mobile control');
+    node.replaceWith(marker);
+    panel.append(node);
+    restoreControls.push(() => marker.replaceWith(node));
+  }
+  function dismissSheet() {
+    sheet.close();
+    for (const restore of restoreControls.splice(0)) restore();
+    panel.replaceChildren();
+  }
+  $('sheet-close').onclick = dismissSheet;
+  sheet.addEventListener('cancel', (event) => { event.preventDefault(); dismissSheet(); });
+  sheet.addEventListener('click', (event) => {
+    if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) dismissSheet();
+  });
+  matchMedia('(max-width: 600px)').addEventListener('change', dismissSheet);
+  const prefs = document.createElement('div');
+  prefs.innerHTML = '<label class="pref">Wrap long lines<input type="checkbox"></label>' +
+    '<label class="pref">Line numbers<input type="checkbox"></label>' +
+    '<p class="hint">Line numbers are available when wrapping is off.</p>';
+  const [wrap, lines] = prefs.querySelectorAll('input');
+  wrap.checked = store.get('scs:wrap') === 'true';
+  lines.checked = store.get('scs:lines') !== 'false';
+  function applyEditorPrefs() {
+    lines.disabled = wrap.checked;
+    editorEl.classList.toggle('wrap', wrap.checked);
+    editorEl.classList.toggle('no-lines', !lines.checked);
+    gutter.scrollTop = source.scrollTop;
+  }
+  applyEditorPrefs();
+  prefs.onchange = () => {
+    store.set('scs:wrap', String(wrap.checked));
+    store.set('scs:lines', String(lines.checked));
+    applyEditorPrefs();
+  };
+  for (const trigger of document.querySelectorAll('[data-sheet]')) {
+    trigger.onclick = () => {
+      const name = trigger.dataset.sheet;
+      $('sheet-title').textContent = name;
+      if (name === 'Help') {
+        const links = $('studio-links').querySelectorAll('a');
+        for (const link of Array.from(links).reverse()) moveControl(link);
+        const report = document.createElement('a');
+        report.href = 'https://github.com/manjunathhk/social-card-generator/issues/new/choose';
+        report.target = '_blank'; report.rel = 'noopener'; report.textContent = 'Report an issue';
+        panel.append(report);
+        moveControl($('help'));
+        const version = document.createElement('p');
+        version.className = 'hint';
+        version.textContent = 'Social Card Studio ' + $('version-tag').textContent;
+        panel.append(version);
+      } else if (name === 'Settings') {
+        panel.append('App appearance');
+        moveControl(document.querySelector('.theme-switch'));
+        panel.append(prefs);
+        for (const option of ['Layout', 'Theme']) {
+          const shortcut = document.createElement('button');
+          shortcut.type = 'button'; shortcut.className = 'btn';
+          shortcut.textContent = option + ' · ' + $(option.toLowerCase() + '-value').textContent;
+          shortcut.onclick = () => {
+            dismissSheet();
+            document.querySelector('[data-sheet="' + option + '"]').click();
+          };
+          panel.append(shortcut);
+        }
+        moveControl($('brandbox'));
+      } else {
+        const selector = $(name.toLowerCase() + '-sel');
+        selector.setAttribute('aria-label', name);
+        moveControl(selector);
+        if (name === 'Theme') moveControl(palette);
+      }
+      sheet.showModal();
+      sheet.scrollTop = 0;
+    };
+  }
+
   layoutSel.value = store.get('scs:layout') || '';
   themeSel.value = store.get('scs:theme') || '';
   palette.hidden = themeSel.value !== 'custom';
