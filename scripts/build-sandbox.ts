@@ -147,6 +147,16 @@ const result = await build({
 });
 
 const bundle = result.outputFiles[0].text;
+// Bundle the imperative UI separately so the core API is installed before UI modules run.
+const studio = await build({
+  entryPoints: [resolve(WEB, 'app.js')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: 'es2022',
+  minify: true,
+  write: false,
+});
 const template = await readFile(resolve(WEB, 'index.template.html'), 'utf8');
 const require = createRequire(import.meta.url);
 const designTokens = await readFile(require.resolve('@manjunathhk/design-tokens/tokens.css'), 'utf8');
@@ -172,6 +182,7 @@ const page = template
   .replace('/*__FAVICON__*/', () => favicon)
   .replace('/*__CONTROLS__*/', () => controls)
   .replace('/*__DESIGN_TOKENS__*/', () => designTokens)
+  .replace('/*__STUDIO__*/', () => studio.outputFiles[0].text)
   .replace('/*__BUNDLE__*/', () => bundle)
   .replace('/*__VERSION__*/', `v${version}`);
 await mkdir(dirname(OUT), { recursive: true });
