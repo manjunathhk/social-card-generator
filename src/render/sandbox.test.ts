@@ -2,20 +2,23 @@ import { dark, light, shared } from '@manjunathhk/design-tokens';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import test, { before } from 'node:test';
 import { chromium } from 'playwright';
 import { DESIGN_TOKENS_CDN_CSS_URL, DESIGN_TOKENS_CDN_JSON_URL } from '../themes/index.js';
 
-test('built sandbox loads an example offline and exports a 1x PNG', async () => {
+const sandboxUrl = new URL('../../out/sandbox.html', import.meta.url);
+before(() => {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/build-sandbox.ts'], {
     cwd: fileURLToPath(new URL('../..', import.meta.url)),
   });
+});
+test('built sandbox loads an example offline and exports a 1x PNG', async () => {
   const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
   try {
     const page = await browser.newPage({ acceptDownloads: true });
     await page.route(/^https?:/, (route) => route.abort());
-    await page.goto(pathToFileURL(fileURLToPath(new URL('../../out/sandbox.html', import.meta.url))).href);
+    await page.goto(sandboxUrl.href);
     await page.locator('#example').selectOption({ index: 1 });
     await page.waitForFunction(() => document.querySelector('#s-fit')?.textContent?.includes('Fits'));
     assert.equal(await page.locator('#overflow').isHidden(), true);
@@ -28,6 +31,7 @@ test('built sandbox loads an example offline and exports a 1x PNG', async () => 
     assert.equal(png.readUInt32BE(20), 1350);
 
     // Line numbers and front-matter fold leave the source text untouched.
+    await page.locator('#source-mode').click();
     const before = await page.locator('#source').inputValue();
     const gutterLines = await page.locator('#gutter div').count();
     assert.equal(gutterLines, before.split('\n').length);
@@ -96,12 +100,86 @@ test('built sandbox applies CDN tokens.css and tokens.json when reachable', asyn
         }),
       }),
     );
-    await page.goto(pathToFileURL(fileURLToPath(new URL('../../out/sandbox.html', import.meta.url))).href);
+    await page.goto(sandboxUrl.href);
     await page.waitForFunction(
       () =>
         getComputedStyle(document.body).backgroundColor === 'rgb(1, 2, 3)' &&
         getComputedStyle(document.querySelector('.card.theme-light')!).backgroundColor === 'rgb(171, 205, 239)',
     );
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Studio keeps mobile and desktop edits in one offline document', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 820 }, acceptDownloads: true });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const remote = new Set<string>();
+    await page.route(/^https?:/, (route) => {
+      remote.add(route.request().url());
+      return route.abort();
+    });
+    await page.goto(sandboxUrl.href);
+    assert.equal(await page.locator('script[src],link[rel="modulepreload"]').count(), 0);
+    assert.deepEqual(
+      await page.locator('link[rel=stylesheet]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href'))),
+      [DESIGN_TOKENS_CDN_CSS_URL],
+    );
+    const content = page.locator('[data-sheet="Content"]');
+    const close = page.locator('#sheet-close');
+    const title = page.getByRole('textbox', { name: 'Title', exact: true });
+    await page.locator('#stagebox').click();
+    await title.fill('Mobile draft');
+    await page.getByRole('img', { name: 'Card preview: Mobile draft' }).waitFor();
+    await page.locator('#undo-source').click();
+    assert.equal(await title.inputValue(), 'New card');
+    await page.locator('#redo-source').click();
+    assert.equal(await title.inputValue(), 'Mobile draft');
+    await page.locator('#source-mode').click();
+    const source = page.locator('#source');
+    const markdown = await source.inputValue();
+    assert.match(markdown, /Mobile draft/);
+    await source.fill('{');
+    await page.keyboard.press('Escape');
+    await page.locator('#preview-error').waitFor();
+    const openExport = page.locator('[data-sheet="Export"]');
+    await openExport.click();
+    assert.equal(await page.locator('#export-1').isDisabled(), true);
+    await close.click();
+    await content.click();
+    await source.fill(markdown);
+    await page.locator('#visual-mode').click();
+    await close.click();
+    await page.reload();
+    await page.getByRole('img', { name: 'Card preview: Mobile draft' }).waitFor();
+    for (const name of ['Layout', 'Style', 'Preview']) {
+      await page.locator('[data-sheet="' + name + '"]').click();
+      await page.getByRole('dialog', { name }).waitFor();
+      await page.keyboard.press('Escape');
+    }
+    await openExport.click();
+    const pending = page.waitForEvent('download');
+    await page.locator('#export-1').click();
+    const file = await readFile(await (await pending).path());
+    assert.equal(file.readUInt32BE(16), 1080);
+    assert.equal(file.readUInt32BE(20), 1350);
+    await close.click();
+    await page.locator('[data-sheet="History"]').click();
+    await page.locator('.history-item').first().waitFor();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator('#phone-sheet').waitFor({ state: 'hidden' });
+    assert.equal(await title.inputValue(), 'Mobile draft');
+    assert.equal(await content.isVisible(), false);
+    assert.equal(await page.locator('#export-1').isVisible(), true);
+    assert.equal(await page.locator('#history-list .history-item').count(), 1);
+    assert.deepEqual(
+      [...remote].filter((url) => ![DESIGN_TOKENS_CDN_CSS_URL, DESIGN_TOKENS_CDN_JSON_URL].includes(url)),
+      [],
+    );
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }

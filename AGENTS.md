@@ -78,7 +78,7 @@ Before opening a PR to `main`, also:
 
 ## Sandbox UI specifics
 
-`web/sandbox/index.template.html` has an inline `<script>` at the bottom that wires up the whole UI (no framework). It's plain, imperative DOM code — match that style rather than introducing a component pattern. Two behaviors worth knowing before touching it:
+`web/sandbox/index.template.html` contains the markup. `web/sandbox/app.js` wires the editor, mobile controls and browser services together. The sandbox build inlines those modules and the styles into one file. It's plain, imperative DOM code — match that style rather than introducing a component pattern. Two behaviors worth knowing before touching it:
 
 - The `#example` `<select>` blanks itself on `mousedown` and is re-set to the loaded example's name after `change`, so picking the same example twice in a row still reloads it (a plain `<select>` won't fire `change` for a no-op re-selection otherwise). The **New** button resets both `example.value` and the `loadedExample` tracking variable — if you add another "start fresh" action, do the same or the picker will misreport what's loaded.
 - Branding fields in the UI (`#b-author` etc.) are a per-browser override only; they never write back to the server's `CARD_*` env defaults. See [docs/TECHNIQUES.md](docs/TECHNIQUES.md#branding-one-server-default-read-only-from-the-ui) if that distinction matters to a change you're making.
