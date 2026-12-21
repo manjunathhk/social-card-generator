@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Social Card Studio</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <link rel="icon" type="image/svg+xml" href="/*__FAVICON__*/">
 <script>/*__CONTROLS__*/</script>
 <style>/*__DESIGN_TOKENS__*/</style>
@@ -215,6 +215,12 @@ details.brandbox[open] summary::after { content: '−'; }
   #phone-sheet header, .pref, #phone-sheet a {
     display: flex; align-items: center; justify-content: space-between; min-height: 48px;
   }
+  #phone-sheet header { touch-action: none; user-select: none; padding-top: 6px; }
+  #phone-sheet header::before { content: ''; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 42px; height: 4px; border-radius: 4px; background: var(--rule-strong); }
+  #revisions { display: none; }
+  #phone-sheet[data-view="Content"] #revisions { display: flex; margin-left: auto; }
+  #revisions button { min-width: 44px; font-size: 24px; background: transparent; border: none; color: var(--accent); }
+  #revisions button:disabled { color: var(--faint); opacity: .45; }
   #phone-sheet header { position: sticky; top: 0; background: var(--surface); z-index: 1; }
   #phone-sheet a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
   #phone-sheet a::after { content: '↗'; color: var(--accent); }
@@ -278,10 +284,42 @@ details.brandbox[open] summary::after { content: '−'; }
   #phone-sheet #past-cards { padding: 0; border: 0; }
   #phone-sheet .history-head h2 { display: none; }
   #phone-sheet .editor textarea, #phone-sheet .gutter { height: 40dvh; }
-  #phone-sheet:has(.focused) { max-height: 100dvh; height: 100dvh; padding: 0; overflow: hidden; }
-  #phone-sheet .editor.focused { height: 100dvh; }
+  #phone-sheet:has(.focused) { max-height: var(--screen-height, 100dvh); height: var(--screen-height, 100dvh); padding: 0; overflow: hidden; }
+  #phone-sheet .editor.focused { height: var(--screen-height, 100dvh); }
   #phone-sheet .editor.focused .editor-body > * { height: 100%; }
   #phone-sheet #edit-pane > details { display: none; }
+  #phone-sheet[data-view="Content"]:not(:has(.focused)) {
+    height: var(--edit-height); max-height: var(--edit-height); padding-inline: 12px;
+  }
+  #phone-sheet[data-view="Content"]::backdrop { background: transparent; }
+  body:has(#phone-sheet[open][data-view="Content"]) #export-wrap #stagearea {
+    visibility: visible; position: fixed; z-index: 8; inset: 0 0 auto;
+    height: calc(var(--screen-height) - var(--edit-height)); padding: 6px;
+    background: var(--bg); border: 0; border-radius: 0; overflow: hidden;
+  }
+  #preview-error:not([hidden]) ~ #status [data-sheet="Preview"] { display: none; }
+  body:has(#phone-sheet[open][data-view="Content"]) #preview-error:not([hidden]) ~ #stagearea #stagebox { visibility: hidden; }
+  body:has(#phone-sheet[open][data-view="Content"]) #preview-error:not([hidden]) ~ #stagearea::after {
+    content: 'Fix the source to resume preview'; position: absolute; color: var(--muted); font-size: 14px;
+  }
+  #phone-sheet[data-view="Content"] #edit-pane { gap: 6px; }
+  #phone-sheet[data-view="Content"] header h2 { margin-block: 6px; }
+  #phone-sheet[data-view="Content"] #editor:not(.focused) textarea { height: max(115px, calc(var(--edit-height) - 204px)); }
+  #phone-sheet[data-view="Content"] #error { grid-row: 2; max-height: 62px; overflow: auto; }
+
+
+  #phone-sheet[data-view="Preview"] { height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; padding: 0 10px; }
+  #phone-sheet[data-view="Preview"] #stagearea { height: calc(100dvh - 150px - env(safe-area-inset-bottom,0px)); touch-action: pan-x pan-y; }
+  #phone-sheet[data-view="Preview"] #zoom { margin: 10px auto; display: flex; width: fit-content; }
+  #phone-sheet #zoom button { min-height: 44px; min-width: 68px; }
+  #phone-sheet #zoom button::before { display: none; }
+  #stagebox { cursor: pointer; }
+  #stagearea { touch-action: pan-x pan-y; }
+  @media (prefers-reduced-motion: no-preference) {
+    #phone-sheet[open] { animation: rise .16s ease-out; }
+    #mobile-dock button { transition: background-color .15s, opacity .15s; }
+    @keyframes rise { from { opacity: .6; transform: translateY(18px); } }
+  }
   #sheet-feedback { color: var(--muted); margin-top: 12px; }
   #preview-error:not([hidden]) ~ #stagearea { visibility: hidden; height: 0; padding: 0; }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
@@ -421,6 +459,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <span class="chip" id="s-fit">—</span>
           <button type="button" class="linkbtn" id="status-toggle" aria-expanded="false" aria-controls="status-details">Details</button>
           <span id="s-warnings" role="status"></span>
+          <button class="btn mobile-tool" type="button" data-sheet="Preview" aria-label="Full screen preview"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
           <span class="seg" id="zoom" role="group" aria-label="Preview size"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="100" aria-pressed="false">100%</button></span>
           <div class="status-details" id="status-details" hidden>
             <span>Layout <b id="s-layout">—</b></span>
@@ -458,7 +497,10 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 </div>
 
 <dialog id="phone-sheet" aria-labelledby="sheet-title">
-  <header><h2 id="sheet-title"></h2><button id="sheet-close" type="button" aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+  <header><h2 id="sheet-title"></h2><div id="revisions">
+    <button type="button" id="undo-source" aria-label="Undo source edit" disabled>↶</button>
+    <button type="button" id="redo-source" aria-label="Redo source edit" disabled>↷</button>
+  </div><button id="sheet-close" type="button" aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
   <div id="sheet-body"></div>
 </dialog>
 <dialog id="preview">
@@ -490,7 +532,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     if (editor.classList.contains('focused')) setFocusMode(false);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && editor.classList.contains('focused')) setFocusMode(false);
+    if (event.key === 'Escape' && editor.classList.contains('focused')) { event.preventDefault(); setFocusMode(false); }
   });
 })();
 </script>
@@ -506,9 +548,51 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   const gutter = $('gutter'), foldBtn = $('fold-fm'), editorEl = $('editor');
   const nativeValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   let folded = '';
+  const undo = [], redo = [];
+  let previous, lastInput = 0;
+  function updateRevisions() {
+    $('undo-source').disabled = !undo.length;
+    $('redo-source').disabled = !redo.length;
+  }
+  function snapshot() {
+    return { text: source.value, cursor: folded.length + source.selectionStart };
+  }
+  function recordEdit(event) {
+    const now = performance.now();
+    if (!lastInput || now - lastInput > 650 || event.inputType !== 'insertText') {
+      undo.push(previous);
+      if (undo.length > 50) undo.shift();
+    }
+    lastInput = event.inputType === 'insertText' ? now : 0;
+    previous = snapshot();
+    redo.length = 0;
+    updateRevisions();
+  }
+  function restoreEdit(from, to) {
+    if (!from.length) return;
+    to.push(snapshot());
+    previous = from.pop();
+    folded = '';
+    nativeValue.set.call(source, previous.text);
+    source.setSelectionRange(previous.cursor, previous.cursor);
+    lastInput = 0;
+    syncEditor();
+    updateRevisions();
+    render();
+  }
+  $('undo-source').onclick = () => restoreEdit(undo, redo);
+  $('redo-source').onclick = () => restoreEdit(redo, undo);
+  source.addEventListener('beforeinput', () => {
+    previous = snapshot();
+  });
+  source.addEventListener('input', recordEdit);
+  source.addEventListener('blur', () => { lastInput = 0; });
   Object.defineProperty(source, 'value', {
     get() { return folded + nativeValue.get.call(source); },
-    set(v) { folded = ''; nativeValue.set.call(source, v); syncEditor(); },
+    set(v) { folded = ''; nativeValue.set.call(source, v); syncEditor();
+      undo.length = redo.length = lastInput = 0;
+      previous = snapshot();
+      updateRevisions(); },
   });
   const FRONT_MATTER = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
   const lineCount = (t) => t === '' ? 0 : t.split('\n').length - (t.endsWith('\n') ? 1 : 0);
@@ -686,11 +770,43 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     panel.append(node);
     restoreControls.push(() => marker.replaceWith(node));
   }
+  const phone = matchMedia('(max-width: 600px)');
+  function sizeWorkspace() {
+    const height = Math.round(window.visualViewport?.height || innerHeight);
+    const root = document.documentElement.style;
+    root.setProperty('--screen-height', height + 'px');
+    root.setProperty('--edit-height', Math.min(height - 94, Math.max(280, Math.round(height * .56))) + 'px');
+    sheet.style.bottom = Math.max(0, innerHeight - height - (window.visualViewport?.offsetTop || 0)) + 'px';
+  }
+  window.visualViewport?.addEventListener('resize', sizeWorkspace);
+  window.addEventListener('resize', sizeWorkspace);
+  const handle = sheet.querySelector('header');
+  let drag = null;
+  handle.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.target.closest('button')) return;
+    handle.setPointerCapture(event.pointerId);
+    drag = { y: event.clientY, id: event.pointerId };
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    sheet.style.translate = '0 ' + Math.max(0, event.clientY - drag.y) + 'px';
+  });
+  handle.addEventListener('lostpointercapture', () => {
+    sheet.style.translate = '';
+    drag = null;
+  });
+  handle.addEventListener('pointerup', (event) => {
+    if (drag?.id === event.pointerId && event.clientY - drag.y > 68) dismissSheet();
+  });
   function dismissSheet() {
+    sheet.style.translate = '';
+    drag = null;
     if (editorEl.classList.contains('focused')) $('focus-editor').click();
     sheet.close();
     for (const restore of restoreControls.splice(0)) restore();
     panel.replaceChildren();
+    delete sheet.dataset.view;
+    if (phone.matches) selectZoom('fit');
   }
   $('sheet-close').onclick = dismissSheet;
   sheet.addEventListener('cancel', (event) => { event.preventDefault(); dismissSheet(); });
@@ -721,8 +837,14 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     trigger.onclick = () => {
       const name = trigger.dataset.sheet;
       $('sheet-title').textContent = name;
+      sheet.dataset.view = name;
+      sizeWorkspace();
       if (name === 'Content') {
+        selectZoom('fit');
         moveControl($('edit-pane'));
+      } else if (name === 'Preview') {
+        moveControl(stagearea);
+        moveControl($('zoom'));
       } else if (name === 'History') {
         moveControl($('past-cards'));
         refreshHistory();
@@ -946,13 +1068,50 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   // "Fit" scales the card to the stage: by height as well as width where the page is one screen
   // (the same media query as the CSS), by width alone when the page scrolls. "100%" shows it unscaled.
   const stagearea = $('stagearea'), oneScreen = matchMedia('(min-width: 901px) and (min-height: 700px)');
-  let zoom = 'fit';
+  let zoom = 'fit', pinchScale = 1;
+  function selectZoom(value) {
+    zoom = value;
+    for (const button of $('zoom').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.zoom === value));
+    }
+    fitScale();
+  }
+  let pinch = null, ignoreTapUntil = 0;
+  const distance = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  stagearea.addEventListener('touchstart', event => {
+    if (!phone.matches || event.touches.length !== 2) return;
+    event.preventDefault();
+    pinch = { distance: Math.max(1, distance(event.touches)), scale: stagebox.offsetWidth / 1080 };
+  }, { passive: false });
+  stagearea.addEventListener('touchmove', event => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const oldWidth = stagebox.offsetWidth;
+    pinchScale = Math.min(2, pinch.scale * distance(event.touches) / pinch.distance);
+    selectZoom('pinch');
+    const ratio = stagebox.offsetWidth / Math.max(1, oldWidth);
+    stagearea.scrollLeft = (stagearea.scrollLeft + stagearea.clientWidth / 2) * ratio - stagearea.clientWidth / 2;
+    stagearea.scrollTop = (stagearea.scrollTop + stagearea.clientHeight / 2) * ratio - stagearea.clientHeight / 2;
+  }, { passive: false });
+  function endPinch() {
+    if (pinch) ignoreTapUntil = performance.now() + 400;
+    pinch = null;
+  }
+  stagearea.addEventListener('touchend', endPinch);
+  stagearea.addEventListener('touchcancel', endPinch);
+  stagebox.addEventListener('click', event => {
+    if (!phone.matches || sheet.open || performance.now() < ignoreTapUntil || event.target.closest('a')) return;
+    document.querySelector('[data-sheet="Content"]').click();
+  });
+  phone.addEventListener('change', () => selectZoom('fit'));
   function fitScale() {
     const cs = getComputedStyle(stagearea);
     const w = stagearea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const h = stagearea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     let s = 1;
-    if (zoom === 'fit') s = Math.min(1, w / 1080, (oneScreen.matches || matchMedia("(max-width: 600px)").matches) ? h / 1350 : Infinity);
+    const fit = Math.min(1, w / 1080, (oneScreen.matches || phone.matches) ? h / 1350 : Infinity);
+    if (zoom === 'fit') s = fit;
+    if (zoom === 'pinch') s = Math.max(fit, pinchScale);
     s = Math.max(s, 0.05);
     stagebox.style.width = 1080 * s + 'px'; stagebox.style.height = 1350 * s + 'px';
     stage.style.transform = 'scale(' + s + ')';
@@ -960,9 +1119,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   new ResizeObserver(fitScale).observe(stagearea);
   for (const b of document.querySelectorAll('#zoom button')) {
     b.addEventListener('click', () => {
-      zoom = b.dataset.zoom;
-      for (const o of document.querySelectorAll('#zoom button')) o.setAttribute('aria-pressed', String(o === b));
-      fitScale();
+      selectZoom(b.dataset.zoom);
     });
   }
 
@@ -971,6 +1128,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   function allowExport(ready) {
     exportReady = ready;
     for (const id of ['export-1', 'export-2', 'copy', 'share-card']) $(id).disabled = !ready;
+    const expand = document.querySelector('[data-sheet="Preview"]');
+    expand.disabled = !ready;
     if (ready && sheet.open && $('sheet-title').textContent === 'Export') $('sheet-feedback').textContent = '';
   }
   function schedule() {
@@ -1050,7 +1209,13 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 
   source.addEventListener('input', schedule);
   source.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); const s = source.selectionStart, t = source.selectionEnd; source.setRangeText('  ', s, t, 'end'); schedule(); }
+    if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase()) && sheet.open) {
+      e.preventDefault();
+      if (e.shiftKey || e.key.toLowerCase() === 'y') restoreEdit(redo, undo);
+      else restoreEdit(undo, redo);
+      return;
+    }
+    if (e.key === 'Tab' && !sheet.open) { e.preventDefault(); const s = source.selectionStart, t = source.selectionEnd; source.setRangeText('  ', s, t, 'end'); schedule(); }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); render(); }
   });
   document.addEventListener('keydown', (e) => {
