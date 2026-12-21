@@ -61,7 +61,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand h1 .accent { display: inline; color: var(--accent); }
 .brand #version-tag { font: 14px var(--mono); color: var(--faint); }
 .top .links { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
-@media (max-width: 600px) { .top .links { flex-wrap: wrap; row-gap: 0; } }
+
 .top a { color: var(--muted); text-decoration: none; transition: color .15s; }
 .top a:hover, .top .links button:hover { color: var(--accent); }
 .top .links button { display: inline-flex; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); transition: color .15s; }
@@ -190,7 +190,38 @@ details.brandbox[open] summary::after { content: '−'; }
 .notes code { font: 14px var(--mono); color: var(--ink); }
 
 /* Phone layout: Edit / Preview tabs, with Export pinned to the bottom edge. */
+.mobile-tool.btn { display: none; }
 @media (max-width: 600px) {
+  body { background-image: none; }
+  .top { padding: 6px 14px; gap: 6px; justify-content: space-between; }
+  .brand #version-tag, .editor-bar .hint { display: none; }
+  .mobile-tool.btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mobile-tool[aria-expanded]::after { content: '+'; }
+  .mobile-tool[aria-expanded="true"]::after { content: '−'; }
+  .top .links { width: 100%; flex-wrap: wrap; gap: 0 14px; }
+  .top .links a { display: flex; align-items: center; min-height: 44px; }
+  .mobile-tool[aria-expanded="false"] + #studio-links,
+  .mobile-tool[aria-expanded="false"] + #card-options { display: none; }
+  #edit-pane { gap: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  #edit-pane > :not(.card-start, .example-picker) { grid-column: 1 / -1; }
+  .example-picker { min-width: 0; }
+  #example { min-width: 0; flex: 1; font-size: 16px; }
+  #card-options .pair { width: 100%; }
+  #card-options .seg { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #card-options button { padding: 4px; }
+  .editor-bar { gap: 4px; padding: 4px; }
+  .editor-bar .btn { padding: 4px 8px; font-size: 13px; min-width: 44px; }
+  #fold-fm { flex: 1; white-space: normal; }
+  .editor textarea, .editor .gutter { font-size: 16px; height: 55dvh; }
+  .editor textarea { padding-inline: 10px; }
+  body:has(.editor.focused) { overflow: hidden; }
+  .editor.focused {
+    position: fixed; inset: 0; z-index: 10; border-radius: 0;
+    display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+  }
+  .focused #import-card { display: none; }
+  .focused .editor-body { flex: 1; min-height: 0; }
+  .editor.focused .editor-body > * { height: 100%; }
   .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
   .work { padding: 14px; gap: 14px; }
   .tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
@@ -247,7 +278,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 <div class="app">
   <header class="top">
     <div class="brand"><h1>Social Card <span class="accent">Studio</span></h1><span id="version-tag">/*__VERSION__*/</span></div>
-    <nav class="links">
+    <button type="button" class="btn mobile-tool" aria-expanded="false" aria-controls="studio-links">Menu</button>
+    <nav class="links" id="studio-links">
       <span class="theme-switch" role="group" aria-label="App theme">
         <button type="button" data-mk-theme-choice="system" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
         <button type="button" data-mk-theme-choice="light" aria-label="Light theme" title="Light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -265,15 +297,16 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
       <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="preview-pane">Preview</button>
     </div>
     <section class="pane" id="edit-pane" aria-label="Card source">
-      <div class="toolbar">
+      <div class="toolbar card-start">
         <button class="btn" id="new-card" type="button">New card</button>
       </div>
-      <div class="toolbar">
+      <div class="toolbar example-picker">
         <select id="example" aria-label="Load from Example">
           <option value="" selected disabled hidden>Load from Example</option>
         </select>
       </div>
-      <div class="toolbar">
+      <button type="button" class="btn mobile-tool" aria-expanded="false" aria-controls="card-options">Layout and theme</button>
+      <div class="toolbar" id="card-options">
         <div class="pair"><label id="layout-label">Layout</label><div class="seg" id="layout-sel" role="radiogroup" aria-labelledby="layout-label"></div></div>
         <div class="pair"><label id="theme-label">Theme</label><div class="seg" id="theme-sel" role="radiogroup" aria-labelledby="theme-label"></div></div>
       </div>
@@ -294,6 +327,9 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
       <div class="editor" id="editor">
         <div class="editor-bar">
           <button class="btn" id="fold-fm" type="button" aria-pressed="false" aria-label="Fold front matter" disabled>Fold front matter</button>
+          <button class="btn mobile-tool" type="button" id="import-card">Import</button>
+          <input type="file" id="card-file" accept=".md,.json" hidden>
+          <button class="btn mobile-tool" type="button" id="focus-editor" aria-pressed="false">Focus</button>
           <span class="hint">Drop a .md or .json file here</span>
         </div>
         <div class="editor-body">
@@ -373,6 +409,38 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+(() => {
+  const editor = document.getElementById('editor');
+  const focus = document.getElementById('focus-editor');
+  const mobile = matchMedia('(max-width: 600px)');
+  function setFocusMode(active) {
+    editor.classList.toggle('focused', active);
+    focus.setAttribute('aria-pressed', String(active));
+    focus.textContent = active ? 'Done' : 'Focus';
+    // Keep keyboard navigation inside the editor while it covers the workspace.
+    for (let node = editor; node.parentElement && node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && !sibling.matches('script, [role="status"]')) sibling.inert = active;
+      }
+    }
+    if (active) document.getElementById('source').focus();
+    else focus.focus();
+  }
+  focus.addEventListener('click', () => setFocusMode(!editor.classList.contains('focused')));
+  mobile.addEventListener('change', () => {
+    if (editor.classList.contains('focused')) setFocusMode(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && editor.classList.contains('focused')) setFocusMode(false);
+  });
+  for (const button of document.querySelectorAll('.mobile-tool[aria-expanded]')) {
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+    });
+  }
+})();
+</script>
 <script>/*__BUNDLE__*/</script>
 <script>
 (() => {
@@ -427,17 +495,28 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   editorEl.addEventListener('dragleave', (e) => { if (!editorEl.contains(e.relatedTarget)) editorEl.classList.remove('drop'); });
   editorEl.addEventListener('drop', async (e) => {
     e.preventDefault(); editorEl.classList.remove('drop');
-    const file = e.dataTransfer && e.dataTransfer.files[0];
+    await loadCardFile(e.dataTransfer?.files[0]);
+  });
+  $('import-card').addEventListener('click', () => $('card-file').click());
+  $('card-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    void loadCardFile(file);
+  });
+  async function loadCardFile(file) {
     if (!file) return;
     if (!ACCEPTED.test(file.name)) {
-      errorBox.textContent = '“' + file.name + '” can’t be loaded: drop a .md or .json file.'; errorBox.hidden = false; return;
+      errorBox.textContent = '“' + file.name + '” can’t be loaded: choose a .md or .json file.'; errorBox.hidden = false; return;
     }
     if (!confirmReplace()) return;
-    source.value = cleanSource = await file.text();
+    let contents;
+    try { contents = await file.text(); }
+    catch { errorBox.textContent = 'Unable to read the selected file.'; errorBox.hidden = false; return; }
+    source.value = cleanSource = contents;
     example.value = ''; loadedExample = '';
     editingHint.hidden = true; editingHint.textContent = '';
     render();
-  });
+  }
   const stage = $('stage'), stagebox = $('stagebox'), host = $('card-host');
   const brandIds = { author: 'b-author', website: 'b-website', series: 'b-series', footer: 'b-footer', issue: 'b-issue', linkedin: 'b-linkedin', twitter: 'b-twitter', credit: 'b-credit' };
   const envKeys = { author: 'CARD_AUTHOR', website: 'CARD_WEBSITE', series: 'CARD_SERIES', footer: 'CARD_FOOTER_MARK', issue: 'CARD_ISSUE_LABEL', linkedin: 'CARD_LINKEDIN', twitter: 'CARD_TWITTER', credit: 'CARD_CREDIT' };
