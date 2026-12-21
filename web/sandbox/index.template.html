@@ -98,6 +98,43 @@ select { padding-right: 28px; }
 select:hover, input[type="text"]:hover { border-color: var(--rule-strong); }
 select:focus-visible, input[type="text"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
 
+.mode-bar, .tag-row, .panel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mode-bar, .panel-row { justify-content: space-between; }
+.mode-bar .seg { display: flex; flex: 1; }
+.mode-bar .seg button { flex: 1; }
+#visual[hidden], #editor[hidden], #desktop-edits[hidden] { display: none; }
+.visual-fields, .panel-editor, .visual-fields label, .tag-editor { display: grid; min-width: 0; gap: 6px; }
+.visual-fields, .panel-editor { gap: 14px; grid-template-columns: minmax(0,1fr); }
+.visual-fields label span, .tag-editor > span { font-size: 14px; color: var(--muted); font-weight: 500; }
+.visual-fields :is(input,textarea,select) {
+  width: 100%; min-width: 0; border: 1px solid var(--rule-strong); border-radius: 9px;
+  padding: 10px 12px; font: 16px/1.4 var(--sans); color: var(--ink); background: var(--surface-2);
+}
+.visual-fields textarea { resize: vertical; min-height: 72px; }
+.visual-fields textarea.visual-code { font-family: var(--mono); min-height: 175px; tab-size: 2; }
+.visual-fields details label { margin-top: 10px; }
+.visual-fields summary { padding: 10px 0; cursor: pointer; color: var(--muted); }
+.tag-row input { flex: 1 1 110px; }
+.tag-row .btn, .panel-row .btn { padding: 7px 10px; font-size: 14px; overflow-wrap: anywhere; }
+.panel-editor { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.panel-tabs { justify-content: flex-start; }
+.panel-tabs button { min-width: 44px; touch-action: none; }
+.panel-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); }
+@media (max-width:600px) {
+  #desktop-edits { display: none; }
+  #phone-sheet .mode-bar .seg { display: flex; }
+  #phone-sheet .mode-bar .seg button { min-height: 44px; }
+  #phone-sheet .mode-bar .seg button::before { display: none; }
+  #phone-sheet[data-view="Content"] #edit-pane #error:not([hidden]),
+  #phone-sheet[data-view="Content"] #mode-notice:not([hidden]) {
+    grid-row: 2; position: sticky; top: 50px; z-index: 1; background: var(--surface-2);
+    margin: 0; max-height: 68px; overflow: auto;
+  }
+  #phone-sheet[data-view="Content"] #mode-notice:not([hidden]) { grid-row: 3; }
+  #phone-sheet .visual-fields textarea:not(.visual-code) { height: 72px; }
+  #phone-sheet #editor:not(.focused) textarea { height: max(110px, calc(var(--edit-height) - 238px)); }
+  #phone-sheet[data-view="Content"] #sheet-body { padding-bottom: 10px; }
+}
 .editor { position: relative; background: var(--editor-bg); border-radius: 12px; border: 1px solid var(--rule-strong); overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
 .editor-bar { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--surface-2); }
 .editor-bar .btn { padding: 4px 12px; font-size: 14px; }
@@ -406,6 +443,15 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <span class="hint">Rules, muted text, header and highlight colours are mixed from these four; light and dark panels are detected automatically.</span>
         </div>
       </div>
+      <div class="mode-bar">
+        <div class="seg" role="group" aria-label="Editing mode">
+          <button id="visual-mode" type="button">Visual</button>
+          <button id="source-mode" type="button">Source</button>
+        </div>
+        <span id="desktop-edits"><button id="desktop-undo" class="btn" aria-label="Undo edit">↶</button> <button id="desktop-redo" class="btn" aria-label="Redo edit">↷</button></span>
+      </div>
+      <p class="banner warn" role="status" id="mode-notice" hidden></p>
+      <div id="visual" hidden></div>
       <div class="editor" id="editor">
         <div class="editor-bar">
           <button class="btn" id="fold-fm" type="button" aria-pressed="false" aria-label="Fold front matter" disabled>Fold front matter</button>
@@ -552,7 +598,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   let previous, lastInput = 0;
   function updateRevisions() {
     $('undo-source').disabled = !undo.length;
-    $('redo-source').disabled = !redo.length;
+    $('redo-source').disabled = $('desktop-redo').disabled = !redo.length;
+    $('desktop-undo').disabled = !undo.length;
   }
   function snapshot() {
     return { text: source.value, cursor: folded.length + source.selectionStart };
@@ -578,8 +625,11 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     lastInput = 0;
     syncEditor();
     updateRevisions();
+    refreshVisual();
     render();
   }
+  $('undo-source').setAttribute('aria-label', 'Undo edit');
+  $('redo-source').setAttribute('aria-label', 'Redo edit');
   $('undo-source').onclick = () => restoreEdit(undo, redo);
   $('redo-source').onclick = () => restoreEdit(redo, undo);
   source.addEventListener('beforeinput', () => {
@@ -650,6 +700,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     try { contents = await file.text(); }
     catch { errorBox.textContent = 'Unable to read the selected file.'; errorBox.hidden = false; return; }
     source.value = cleanSource = contents;
+    activePanel = 0;
+    refreshVisual();
     example.value = ''; loadedExample = '';
     editingHint.hidden = true; editingHint.textContent = '';
     render();
@@ -1014,6 +1066,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     if (!confirmReplace()) return;
     if (sheet.open) dismissSheet();
     source.value = cleanSource = record.source;
+    activePanel = 0;
+    refreshVisual();
     saveDraft();
     layoutSel.value = record.layout || ''; themeSel.value = record.theme || '';
     store.set('scs:layout', layoutSel.value); store.set('scs:theme', themeSel.value);
@@ -1053,6 +1107,7 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   $('new-card').addEventListener('click', () => {
     if (source.value !== cleanSource && !confirm('Start a new card? Your unsaved edits to this one will be lost.')) return;
     cleanSource = NEW_CARD_TEMPLATE;
+    activePanel = 0;
     source.value = NEW_CARD_TEMPLATE;
     saveDraft();
     // A custom theme the user chose stays the app's theme; every other choice resets to "Use card setting".
@@ -1062,7 +1117,8 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     example.value = ''; loadedExample = ''; // New starts a blank card, not "still editing that example"
     editingHint.hidden = true; editingHint.textContent = '';
     render();
-    source.focus();
+    changeMode(true);
+    visual.querySelector('input')?.focus();
   });
 
   // "Fit" scales the card to the stage: by height as well as width where the page is one screen
@@ -1232,8 +1288,11 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
   example.addEventListener('change', () => {
     const name = example.value;
     if (!name) return;
+    if (!confirmReplace()) { example.value = loadedExample; return; }
     loadedExample = name;
     source.value = cleanSource = SC.examples[name].content;
+    activePanel = 0;
+    refreshVisual();
     editingHint.hidden = true; editingHint.textContent = '';
     render();
     example.value = name; // reflect the loaded example instead of resetting to the placeholder
@@ -1321,6 +1380,293 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     applyCustomTheme();
     render();
   }
+
+  // Visual edits operate on source ranges. Never serialize the validated card:
+  // validation normalizes values and drops fields owned by other tools.
+  function visualDocument(text) {
+    const format = detectFormat(text);
+    const raw = loadRaw(text, format, []);
+    if (!Array.isArray(raw.panels) || raw.panels.some(p => !p || typeof p !== 'object' || Array.isArray(p))) {
+      throw Error('Use Source to supply a panels array.');
+    }
+    if (raw.tags != null && (!Array.isArray(raw.tags) || raw.tags.some(t => typeof t !== 'string'))) {
+      throw Error('Use Source to correct the tags array.');
+    }
+    const replace = (start, end, value) => text.slice(0, start) + value + text.slice(end);
+    const manual = () => { throw Error('This field uses advanced syntax. Edit it in Source to keep its formatting.'); };
+    if (format === 'json') {
+      // JSON.parse above checks syntax. Index tokens to preserve whitespace, unknown
+      // keys and even integers that would lose precision on a stringify round trip.
+      const tokens = Array.from(text.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/g));
+      let i = 0;
+      function read() {
+        const token = tokens[i++], start = token.index, fields = new Map(), items = [];
+        if (token[0] === '{' || token[0] === '[') {
+          while (!['}', ']'].includes(tokens[i][0])) {
+            if (token[0] === '{') {
+              const key = JSON.parse(tokens[i++][0]);
+              if (fields.has(key)) manual();
+              i++;
+              fields.set(key, read());
+            } else items.push(read());
+            if (tokens[i][0] === ',') i++;
+          }
+          i++;
+        }
+        return { start, end: tokens[i - 1].index + tokens[i - 1][0].length, fields, items };
+      }
+      const root = read(), panels = root.fields.get('panels');
+      return { raw, format,
+        field(key, value, index) {
+          const owner = index == null ? root : panels.items[index];
+          const node = owner.fields.get(key), data = JSON.stringify(value);
+          return node ? replace(node.start, node.end, data)
+            : replace(owner.start + 1, owner.start + 1, JSON.stringify(key) + ': ' + data + (owner.fields.size ? ',' : ''));
+        },
+        order(indices) {
+          const blocks = indices.map(n => n === -1 ? JSON.stringify(newPanel()) : text.slice(panels.items[n].start, panels.items[n].end));
+          return replace(panels.start, panels.end, '[\n    ' + blocks.join(',\n    ') + '\n  ]');
+        }
+      };
+    }
+    const front = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+    if (!front) manual();
+    const lines = text.split('\n');
+    const originalLines = lines;
+    const base = front[0].split('\n').length - 1;
+    const blocks = [];
+    let heading = null;
+    for (let i = base; i < lines.length; i++) {
+      if (/^##\s/.test(lines[i])) heading = i;
+      if (!lines[i].startsWith('```')) continue;
+      let end = i + 1;
+      while (end < lines.length && !/^```\s*$/.test(lines[end])) end++;
+      if (end === lines.length) manual();
+      blocks.push({ start: heading ?? i, open: i, end });
+      heading = null;
+      i = end;
+    }
+    if (blocks.length !== raw.panels.length) manual();
+    return { raw, format,
+      field(key, value, index) {
+        const lines = originalLines.slice();
+        if (index == null) {
+          const line = lines.findIndex((l, n) => n > 0 && n < base - 1 && l.startsWith(key + ':'));
+          if (line < 0) {
+            if (Object.hasOwn(raw, key)) manual();
+            lines.splice(base - 1, 0, key + ': ' + JSON.stringify(value));
+          } else {
+            let next = line + 1;
+            while (next < base - 1 && /^\s+\S/.test(lines[next])) {
+              if (lines[next].includes('#')) manual();
+              next++;
+            }
+            const old = lines[line].slice(key.length + 1);
+            const comment = old.match(/(?:^\s*"(?:\\.|[^"\\])*"|^\s*'(?:''|[^'])*'|^[^#]*?)(\s+#.*)$/)?.[1] || '';
+            if (/\s#/.test(old) && !comment && !/^\s*".*"\s*$/.test(old)) manual();
+            lines.splice(line, next - line, key + ': ' + JSON.stringify(value) + comment);
+          }
+        } else {
+          const { start, open, end } = blocks[index];
+          if (key === 'code') {
+            if (/^```\s*$/m.test(value)) throw Error('Use Source for nested code fences.');
+            lines.splice(open + 1, end - open - 1, value);
+          } else if (key === 'language') {
+            lines[open] = lines[open].replace(/^```[^\s{]+/, '```' + value);
+          } else {
+            const badge = start === open ? '' : lines[start].match(/^##\s+((?:✅|✔️?|❌|✖|✗)\s*)/)?.[1] || '';
+            const label = value.trim() || (badge ? 'Panel' : '');
+            lines.splice(start, open - start, ...(label ? ['## ' + badge + label] : []));
+          }
+        }
+        return lines.join('\n');
+      },
+      order(indices) {
+        const prefix = lines.slice(0, blocks[0].start).join('\n');
+        return prefix + '\n' + indices.map(n => n === -1 ? '## Example\n```typescript\nconst example = true;\n```'
+          : lines.slice(blocks[n].start, blocks[n + 1]?.start ?? lines.length).join('\n').trimEnd()).join('\n\n') + '\n';
+      }
+    };
+  }
+  const newPanel = () => ({ label: 'Example', language: 'typescript', code: 'const example = true;' });
+  const visual = $('visual'), modeNotice = $('mode-notice');
+  let visualMode = store.get('scs:mode') !== 'source';
+  let activePanel = 0;
+  function showMode(enabled) {
+    visualMode = enabled;
+    visual.hidden = !enabled;
+    editorEl.hidden = enabled;
+    $('visual-mode').setAttribute('aria-pressed', String(enabled));
+    $('source-mode').setAttribute('aria-pressed', String(!enabled));
+    $('desktop-edits').hidden = !enabled;
+  }
+  function refreshVisual() {
+    modeNotice.hidden = true;
+    if (!visualMode) return;
+    try {
+      const doc = visualDocument(source.value);
+      drawForm(doc);
+      showMode(true);
+    } catch (error) {
+      showMode(false);
+      modeNotice.textContent = 'Source mode: ' + error.message;
+      modeNotice.hidden = false;
+    }
+  }
+  function changeMode(enabled) {
+    modeNotice.hidden = true;
+    showMode(enabled);
+    if (enabled) refreshVisual();
+    store.set('scs:mode', visualMode ? 'visual' : 'source');
+  }
+  $('source-mode').onclick = () => changeMode(false);
+  $('visual-mode').onclick = () => changeMode(true);
+  $('desktop-undo').onclick = () => restoreEdit(undo, redo);
+  $('desktop-redo').onclick = () => restoreEdit(redo, undo);
+  function applyVisual(next, rebuild = false) {
+    if (source.value === next) return;
+    previous = snapshot();
+    folded = '';
+    nativeValue.set.call(source, next);
+    syncEditor();
+    recordEdit({ inputType: 'visual' });
+    saveDraft();
+    schedule();
+    if (rebuild) refreshVisual();
+  }
+  function drawForm(doc) {
+    const { raw } = doc;
+    visual.replaceChildren();
+    activePanel = Math.max(0, Math.min(activePanel, raw.panels.length - 1));
+    const el = (parent, tag, text, cls) => {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      if (cls) node.className = cls;
+      parent.append(node);
+      return node;
+    };
+    function button(parent, label, action, title) {
+      const b = el(parent, 'button', label, 'btn');
+      b.type = 'button'; b.onclick = action;
+      if (title) { b.title = title; b.setAttribute('aria-label', title); }
+      return b;
+    }
+    function issue(error) {
+      modeNotice.textContent = error.message + ' The last valid source is preserved.';
+      modeNotice.hidden = false;
+    }
+    function fieldChange(key, value, index, rebuild = false) {
+      try {
+        const current = visualDocument(source.value);
+        const next = current.field(key, value, index);
+        const check = visualDocument(next);
+        // Refuse transformations that inadvertently change adjacent YAML or panels.
+        const a = current.raw, b = check.raw;
+        const left = index == null ? a : a.panels[index];
+        const right = index == null ? b : b.panels[index];
+        const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+        const expected = key === 'label' && current.format === 'markdown' ? value.trim() || (left.verdict ? 'Panel' : undefined) : value;
+        if (!same(right[key], expected)) throw Error('Use Source for this value.');
+        delete left[key]; delete right[key];
+        if (!same(a, b)) throw Error('This edit would alter other fields. Use Source.');
+        applyVisual(next, rebuild);
+        modeNotice.hidden = true;
+        return true;
+      } catch (error) { issue(error); return false; }
+    }
+    function field(parent, key, label, index, kind = 'input') {
+      const owner = index == null ? raw : raw.panels[index];
+      const wrap = el(parent, 'label');
+      el(wrap, 'span', label);
+      const input = el(wrap, kind);
+      input.value = owner[key] ?? '';
+      if (kind === 'select') {
+        for (const value of new Set([owner[key], ...SC.SANDBOX_LANGUAGES].filter(Boolean))) input.add(new Option(value, value));
+        input.value = owner[key] ?? '';
+      }
+      if (key === 'code') { input.spellcheck = false; input.className = 'visual-code'; }
+      let committed = input.value;
+      input.addEventListener('input', () => {
+        if (fieldChange(key, input.value, index)) committed = input.value;
+        else input.value = committed;
+      });
+      return input;
+    }
+    const overview = el(visual, 'div', null, 'visual-fields');
+    field(overview, 'title', 'Title');
+    field(overview, 'subtitle', 'Subtitle', null, 'textarea');
+    const tags = raw.tags || [];
+    const group = el(overview, 'div', null, 'tag-editor');
+    el(group, 'span', 'Tags · ' + tags.length + '/3');
+    const row = el(group, 'div', null, 'tag-row');
+    tags.forEach((tag, n) => button(row, tag + ' ×', () => fieldChange('tags', tags.filter((_, i) => i !== n), null, true), 'Remove tag ' + tag));
+    if (tags.length < 3) {
+      const entry = el(row, 'input');
+      entry.placeholder = 'Add a tag'; entry.maxLength = 22; entry.setAttribute('aria-label', 'New tag');
+      const add = () => {
+        const tag = entry.value.trim();
+        if (tag && !tags.includes(tag)) fieldChange('tags', [...tags, tag], null, true);
+      };
+      entry.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } };
+      button(row, 'Add', add, 'Add tag');
+    }
+    const extras = el(overview, 'details');
+    el(extras, 'summary', 'Highlight, insight and issue');
+    field(extras, 'highlight', 'Highlight');
+    field(extras, 'insight', 'Insight', null, 'textarea');
+    field(extras, 'issue', 'Issue');
+    const section = el(visual, 'div', null, 'panel-editor');
+    const bar = el(section, 'div', null, 'panel-row');
+    el(bar, 'strong', 'Code panels');
+    const list = raw.panels.map((_, i) => i);
+    function reorder(indices, selected) {
+      try {
+        const current = visualDocument(source.value);
+        const next = current.order(indices);
+        const parsed = visualDocument(next);
+        if (parsed.raw.panels.length !== indices.length || indices.some((n, i) => n !== -1 &&
+          JSON.stringify(parsed.raw.panels[i]) !== JSON.stringify(current.raw.panels[n]))) throw Error('Use Source to move these panels.');
+        activePanel = selected;
+        applyVisual(next, true);
+        visual.querySelector('.panel-editor')?.scrollIntoView({ block: 'nearest' });
+      } catch (error) { issue(error); }
+    }
+    button(bar, '+ Panel', () => reorder([...list, -1], list.length), 'Add code panel').disabled = list.length >= 4;
+    if (!list.length) return;
+    const tabs = el(section, 'div', null, 'panel-row panel-tabs');
+    const move = (from, to) => {
+      if (from === to || from < 0 || to < 0 || to >= list.length) return;
+      const order = list.slice();
+      order.splice(to, 0, order.splice(from, 1)[0]);
+      reorder(order, to);
+    };
+    raw.panels.forEach((p, n) => {
+      const tab = button(tabs, String(n + 1), () => { activePanel = n; refreshVisual(); }, 'Panel ' + (n + 1) + ' ' + (p.label || ''));
+      tab.setAttribute('aria-pressed', String(activePanel === n));
+      tab.dataset.index = n;
+      tab.onpointerdown = event => {
+        if (event.isPrimary) tab.setPointerCapture(event.pointerId);
+      };
+      tab.onpointerup = event => {
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-index]');
+        if (target && tabs.contains(target) && target !== tab) move(n, Number(target.dataset.index));
+      };
+    });
+    const n = activePanel;
+    const fields = el(section, 'div', null, 'visual-fields');
+    field(fields, 'label', 'Panel label', n);
+    field(fields, 'language', 'Language', n, 'select');
+    field(fields, 'code', 'Code', n, 'textarea');
+    const actions = el(section, 'div', null, 'panel-row');
+    button(actions, 'Earlier', () => move(n, n - 1)).disabled = !n;
+    button(actions, 'Later', () => move(n, n + 1)).disabled = n === list.length - 1;
+    button(actions, 'Remove', () => {
+      if (confirm('Remove panel ' + (n + 1) + ' and its notes?')) reorder(list.filter(i => i !== n), Math.max(0, n - 1));
+    }).disabled = list.length === 1;
+    if (list.length > 2) el(section, 'p', 'Choose Grid in Layout for three or four panels.', 'hint');
+  }
+  showMode(visualMode);
+  refreshVisual();
 
   void applyCdnThemes();
   applyServerBranding().finally(() => { render(); refreshHistory(); });
