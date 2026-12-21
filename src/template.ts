@@ -37,8 +37,7 @@ ${bodies.join('\n')}
 </html>`;
 }
 
-export async function renderCard(card: Card, branding: Branding): Promise<string> {
-  const theme = getTheme(card.theme);
+export async function renderCard(card: Card, branding: Branding, theme = getTheme(card.theme)): Promise<string> {
   const rule = LAYOUT_RULES[card.layout];
   const panels = await Promise.all(card.panels.map((panel) => renderPanel(panel, theme.shikiTheme)));
   const classes = ['card', `layout-${card.layout}`, `theme-${card.theme}`, `panels-${card.panels.length}`];
