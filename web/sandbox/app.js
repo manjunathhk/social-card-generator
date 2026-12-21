@@ -1,3 +1,4 @@
+import { setupGallery } from './gallery.js';
 import { element as $ } from './dom.js';
 import { detectFormat, loadRaw } from './editor/source-sync.js';
 import { setupVisual } from './editor/visual-editor.js';
@@ -9,7 +10,6 @@ import { HistoryStore } from './services/history.js';
 import { setupExport } from './services/export.js';
 const SC = window.SocialCard;
 const source = $('source'),
-  example = $('example'),
   errorBox = $('error'),
   overflowBox = $('overflow');
 
@@ -68,8 +68,6 @@ async function loadCardFile(file) {
   source.value = cleanSource = contents;
   visualEditor.resetPanel();
   visualEditor.refreshVisual();
-  example.value = '';
-  loadedExample = '';
   editingHint.hidden = true;
   editingHint.textContent = '';
   render();
@@ -139,13 +137,6 @@ function syncCardStylesheet() {
 }
 syncCardStylesheet();
 
-// Examples.
-for (const name of Object.keys(SC.examples)) {
-  const opt = document.createElement('option');
-  opt.value = name;
-  opt.textContent = SC.examples[name].label;
-  example.appendChild(opt);
-}
 $('langs-list').textContent = SC.SANDBOX_LANGUAGES.join(', ');
 
 // The app theme switch in the header needs no code here: controls.js, inlined in <head>, handles it.
@@ -323,19 +314,21 @@ function customThemeCss(p) {
   ${typeCss} --panel-radius: 8px;
 }`;
 }
-function applyCustomTheme() {
-  const p = paletteValues();
-  store.set('scs:palette', JSON.stringify(p));
-  const css = customThemeCss(p);
-  SC.THEMES.custom = {
+function customTheme(p) {
+  return {
     name: 'custom',
     description: 'Sandbox custom theme',
     shikiTheme: p.code,
     fonts: SC.THEMES.light.fonts,
-    css,
+    css: customThemeCss(p),
   };
+}
+function applyCustomTheme() {
+  const p = paletteValues();
+  store.set('scs:palette', JSON.stringify(p));
+  SC.THEMES.custom = customTheme(p);
   if (!SC.THEME_NAMES.includes('custom')) SC.THEME_NAMES.push('custom');
-  customStyle.textContent = css;
+  customStyle.textContent = SC.THEMES.custom.css;
 }
 applyCustomTheme();
 for (const k in pIds)
@@ -487,8 +480,6 @@ $('new-card').addEventListener('click', () => {
     store.set('scs:theme', '');
   }
   palette.hidden = themeSel.value !== 'custom';
-  example.value = '';
-  loadedExample = ''; // New starts a blank card, not "still editing that example"
   editingHint.hidden = true;
   editingHint.textContent = '';
   render();
@@ -592,31 +583,44 @@ $('status-toggle').addEventListener('click', () => {
   $('status-toggle').setAttribute('aria-expanded', String(open));
 });
 
-// Blanking the value on open (rather than after load) is what lets picking
-// the *same* example twice in a row still fire "change" both times, while
-// the closed control keeps showing which example is currently loaded.
-let loadedExample = '';
-example.addEventListener('mousedown', () => {
-  example.value = '';
-});
-example.addEventListener('change', () => {
-  const name = example.value;
-  if (!name) return;
-  if (!confirmReplace()) {
-    example.value = loadedExample;
-    return;
-  }
-  loadedExample = name;
-  source.value = cleanSource = SC.examples[name].content;
-  visualEditor.resetPanel();
-  visualEditor.refreshVisual();
-  editingHint.hidden = true;
-  editingHint.textContent = '';
-  render();
-  example.value = name; // reflect the loaded example instead of resetting to the placeholder
-});
-example.addEventListener('blur', () => {
-  if (!example.value) example.value = loadedExample; // dropdown opened, then dismissed without a pick
+setupGallery({
+  css: cardOnlyCss,
+  branding,
+  customTheme,
+  current: () =>
+    exportReady
+      ? {
+          source: source.value,
+          layout: layoutSel.value,
+          theme: themeSel.value,
+          palette: lastCard.theme === 'custom' ? paletteValues() : undefined,
+        }
+      : null,
+  load(item) {
+    const edited = source.value.trim() !== '' && source.value !== NEW_CARD_TEMPLATE;
+    if (
+      (edited || layoutSel.value || themeSel.value) &&
+      !confirm('Replace the current card and styling with this template?')
+    )
+      return false;
+    if (sheet.open) dismissSheet();
+    source.value = cleanSource = item.source;
+    visualEditor.resetPanel();
+    visualEditor.refreshVisual();
+    layoutSel.value = item.layout;
+    themeSel.value = item.theme;
+    store.set('scs:layout', layoutSel.value);
+    store.set('scs:theme', themeSel.value);
+    palette.hidden = themeSel.value !== 'custom';
+    if (item.palette) {
+      for (const key in pIds) $(pIds[key]).value = item.palette[key];
+      applyCustomTheme();
+    }
+    editingHint.hidden = true;
+    editingHint.textContent = '';
+    render();
+    return true;
+  },
 });
 for (const k in brandIds) $(brandIds[k]).addEventListener('input', schedule);
 

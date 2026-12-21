@@ -219,7 +219,7 @@
   .example-picker {
     min-width: 0;
   }
-  #example {
+  #templates {
     min-width: 0;
     flex: 1;
     font-size: 16px;
