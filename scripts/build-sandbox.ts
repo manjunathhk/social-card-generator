@@ -161,7 +161,14 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(
     .replace(/\s+/g, ' ')
     .trim(),
 )}`;
+// Keep the cascade order and ship the same single page to Pages and Docker.
+const styles = await Promise.all(
+  ['base', 'editor', 'workspace', 'mobile', 'overlays'].map((name) =>
+    readFile(resolve(WEB, 'styles', name + '.css'), 'utf8'),
+  ),
+);
 const page = template
+  .replace('/*__STUDIO_CSS__*/', () => styles.join('\n'))
   .replace('/*__FAVICON__*/', () => favicon)
   .replace('/*__CONTROLS__*/', () => controls)
   .replace('/*__DESIGN_TOKENS__*/', () => designTokens)
