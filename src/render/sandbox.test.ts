@@ -186,3 +186,63 @@ test('Studio keeps mobile and desktop edits in one offline document', async () =
     await browser.close();
   }
 });
+
+test('mobile gallery persists favourites and personal templates and guards draft replacement', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 820 }, acceptDownloads: true });
+    page.setDefaultTimeout(6000);
+    await page.route(/^https?:/, (route) => route.abort());
+    await page.goto(sandboxUrl.href);
+    const click = async (selector: string) => page.locator(selector).click();
+    const content = '[data-sheet="Content"]';
+    const saved = page.getByRole('img', { name: 'Card preview: Saved draft' });
+    await click(content);
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Saved draft');
+    await saved.waitFor();
+    await click('#templates');
+    await page.locator('.template-image .card').first().waitFor();
+    await page.locator('.template-star').first().click();
+    await click('#gallery-save');
+    await page.fill('#template-name', 'Weekly card');
+    await click('#template-form button[type=submit]');
+    const tiles = page.locator('.template-open:visible');
+    assert.match(await tiles.innerText(), /Weekly card/);
+    await page.reload();
+    await saved.waitFor();
+    await click(content);
+    await click('#templates');
+    await page.fill('#gallery-query', 'nginx');
+    await page.selectOption('#gallery-layout', 'stack');
+    assert.equal(await tiles.count(), 0);
+    await page.selectOption('#gallery-layout', 'columns');
+    assert.equal(await tiles.count(), 1);
+    await page.fill('#gallery-query', '');
+    await page.selectOption('#gallery-layout', '');
+    await click('[data-collection="favourites"]');
+    await tiles.click();
+    const replace = async (accept: boolean) => {
+      page.once('dialog', (d) => void (accept ? d.accept() : d.dismiss()));
+      await click('#use-template');
+    };
+    await replace(false);
+    assert.ok(await page.isVisible('#gallery-detail'));
+    assert.ok(await saved.isVisible());
+    await replace(true);
+    await saved.waitFor({ state: 'hidden' });
+    await click(content);
+    await click('#templates');
+    await click('[data-collection="mine"]');
+    await tiles.click();
+    await replace(true);
+    await saved.waitFor();
+    await click('[data-sheet="Export"]');
+    const pending = page.waitForEvent('download');
+    await click('#export-1');
+    const png = await readFile(await (await pending).path());
+    assert.equal(png.readUInt32BE(16), 1080);
+    assert.equal(png.readUInt32BE(20), 1350);
+  } finally {
+    await browser.close();
+  }
+});

@@ -70,7 +70,7 @@ Before opening a PR to `main`, also:
 | `web/sandbox/`                     | The single-file browser sandbox: `entry.ts` (browser build of the core), `index.template.html` (UI + inline page script), `browser-highlight.ts`                                       |
 | `scripts/build-sandbox.ts`         | Bundles `web/sandbox/` into `out/sandbox.html`, injecting examples/fonts as virtual modules                                                                                            |
 | `schema/card.schema.json`          | Generated JSON Schema for card source (`npm run schema`, from `src/card-schema.ts`); regenerate, don't hand-edit                                                                       |
-| `examples/`                        | Source cards used by `npm run samples` and the sandbox's "Load from Example" picker                                                                                                    |
+| `examples/`                        | Source cards used by `npm run samples` and the sandbox's Templates gallery                                                                                                             |
 | `sample/`                          | Generated output (PNGs, carousel PDF) — the README gallery; regenerate, don't hand-edit                                                                                                |
 | `docs/TECHNIQUES.md`               | The real architecture reference — module map, fit loop, theme contract, Docker image, branding model                                                                                   |
 | `docs/routines/`                   | Prompts of scheduled agent routines (card-author skill routines, the `ready-for-dev` coding agent); each file is the master copy of its routine's prompt                               |
@@ -80,7 +80,7 @@ Before opening a PR to `main`, also:
 
 `web/sandbox/index.template.html` contains the markup. `web/sandbox/app.js` wires the editor, mobile controls and browser services together. The sandbox build inlines those modules and the styles into one file. It's plain, imperative DOM code — match that style rather than introducing a component pattern. Two behaviors worth knowing before touching it:
 
-- The `#example` `<select>` blanks itself on `mousedown` and is re-set to the loaded example's name after `change`, so picking the same example twice in a row still reloads it (a plain `<select>` won't fire `change` for a no-op re-selection otherwise). The **New** button resets both `example.value` and the `loadedExample` tracking variable — if you add another "start fresh" action, do the same or the picker will misreport what's loaded.
+- The Templates gallery renders cards inside shadow roots to isolate theme styles and fit calculations. Browsing must leave the active draft untouched. Only Use template applies the selected source and style overrides.
 - Branding fields in the UI (`#b-author` etc.) are a per-browser override only; they never write back to the server's `CARD_*` env defaults. See [docs/TECHNIQUES.md](docs/TECHNIQUES.md#branding-one-server-default-read-only-from-the-ui) if that distinction matters to a change you're making.
 - The sandbox is served two ways: static on GitHub Pages (no `api/*`, no metrics) and from the Docker server. Usage of the Pages copy is deliberately not measured. Before answering a question about hosting, saved branding, or Prometheus, or proposing analytics, read [docs/TECHNIQUES.md](docs/TECHNIQUES.md#two-hosts-github-pages-and-the-docker-server).
 

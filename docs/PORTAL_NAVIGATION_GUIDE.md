@@ -12,13 +12,13 @@ When the page loads, you get a blank starting card on the left (the editor) and 
 
 ## 2. Load a ready-made example
 
-No need to write anything from scratch. Click the **"Load from Example"** dropdown near the top-left and pick any item from the list.
+Open **Templates** on desktop or **Content > Templates** on mobile. Search by title, tag or programming language, or filter by layout. Select a thumbnail to inspect it, then choose **Use template**. Confirm before replacing your draft.
 
-![The example dropdown open, showing a list of ready-made cards to choose from](images/guide/02-example-picker.png)
+Select a star to add a favourite. **Save current** stores the source and styling under **My templates**. Your branding stays separate. Personal templates and favourites stay in this browser and disappear if you clear site data.
 
 ## 3. Watch the preview update instantly
 
-The moment you pick an example, the panel on the right redraws itself — that's the card as it will actually look when exported. Everything on the left (the text box) is the "recipe"; everything on the right is the finished result.
+Once you apply a template, the panel on the right redraws itself — that's the card as it will actually look when exported. Everything on the left (the text box) is the "recipe"; everything on the right is the finished result.
 
 ![An example loaded, showing formatted title, code snippet and preview panel](images/guide/03-example-loaded.png)
 
@@ -56,7 +56,7 @@ Click **"New card"** at any time to clear the editor and start from a blank card
 
 Five things to remember:
 
-1. **Load from Example** → pick something to look at.
+1. Open **Templates**, preview a card and choose **Use template**.
 2. **Edit the text on the left** → the card on the right updates live.
 3. **Branding** → optional personal touches.
 4. **Export PNG** → save the image.
