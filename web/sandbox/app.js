@@ -2,48 +2,24 @@ import { element as $ } from './dom.js';
 import { detectFormat, loadRaw } from './editor/source-sync.js';
 import { setupVisual } from './editor/visual-editor.js';
 import { setupSource } from './editor/source-editor.js';
-(() => {
-  const editor = document.getElementById('editor');
-  const focus = document.getElementById('focus-editor');
-  const mobile = matchMedia('(max-width: 600px)');
-  function setFocusMode(active) {
-    editor.classList.toggle('focused', active);
-    focus.setAttribute('aria-pressed', String(active));
-    focus.textContent = active ? 'Done' : 'Focus';
-    // Keep keyboard navigation inside the editor while it covers the workspace.
-    for (let node = editor; node.parentElement && node !== document.body; node = node.parentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling !== node && !sibling.matches('script, [role="status"]')) sibling.inert = active;
-      }
-    }
-    if (active) document.getElementById('source').focus();
-    else focus.focus();
-  }
-  focus.addEventListener('click', () => setFocusMode(!editor.classList.contains('focused')));
-  mobile.addEventListener('change', () => {
-    if (editor.classList.contains('focused')) setFocusMode(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && editor.classList.contains('focused')) {
-      event.preventDefault();
-      setFocusMode(false);
-    }
-  });
-})();
+
+import { setupNavigation } from './mobile/navigation.js';
+import { store, watchDraft } from './services/drafts.js';
+import { HistoryStore } from './services/history.js';
+import { setupExport } from './services/export.js';
 const SC = window.SocialCard;
 const source = $('source'),
   example = $('example'),
   errorBox = $('error'),
   overflowBox = $('overflow');
 
-const editorEl = $('editor'),
-  gutter = $('gutter');
+const editorEl = $('editor');
 const { applyVisual } = setupSource({
   source,
   refreshVisual: () => visualEditor.refreshVisual(),
   render,
   schedule,
-  saveDraft,
+  saveDraft: () => saveDraft(),
 });
 const ACCEPTED = /\.(md|json)$/i;
 const confirmReplace = () => {
@@ -144,7 +120,6 @@ const NEW_CARD_TEMPLATE = [
   '```',
   '',
 ].join('\n');
-let downloads = null;
 let lastCard = null;
 // The source as last loaded or exported; "New card" asks before discarding anything that differs from it.
 let cleanSource = NEW_CARD_TEMPLATE;
@@ -173,25 +148,12 @@ for (const name of Object.keys(SC.examples)) {
 }
 $('langs-list').textContent = SC.SANDBOX_LANGUAGES.join(', ');
 
-// Persistence (per-browser convenience only).
-const store = {
-  get(k) {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set(k, v) {
-    try {
-      localStorage.setItem(k, v);
-    } catch {}
-  },
-};
 // The app theme switch in the header needs no code here: controls.js, inlined in <head>, handles it.
 
 const savedSource = store.get('scs:source');
 source.value = cleanSource = savedSource ?? NEW_CARD_TEMPLATE;
+
+const saveDraft = watchDraft(source);
 try {
   const b = JSON.parse(store.get('scs:branding') || '{}');
   for (const k in brandIds) if (b[k]) $(brandIds[k]).value = b[k];
@@ -297,147 +259,18 @@ const themeSel = segmented(
     render();
   },
 );
-// Reuse the live controls, restoring their original positions on dismissal.
-const sheet = $('phone-sheet'),
-  panel = $('sheet-body');
-const restoreControls = [];
-function moveControl(node) {
-  const marker = document.createComment('mobile control');
-  node.replaceWith(marker);
-  panel.append(node);
-  restoreControls.push(() => marker.replaceWith(node));
-}
-const phone = matchMedia('(max-width: 600px)');
-function sizeWorkspace() {
-  const height = Math.round(window.visualViewport?.height || innerHeight);
-  const root = document.documentElement.style;
-  root.setProperty('--screen-height', height + 'px');
-  root.setProperty('--edit-height', Math.min(height - 94, Math.max(280, Math.round(height * 0.56))) + 'px');
-  sheet.style.bottom = Math.max(0, innerHeight - height - (window.visualViewport?.offsetTop || 0)) + 'px';
-}
-window.visualViewport?.addEventListener('resize', sizeWorkspace);
-window.addEventListener('resize', sizeWorkspace);
-const handle = sheet.querySelector('header');
-let drag = null;
-handle.addEventListener('pointerdown', (event) => {
-  if (!event.isPrimary || event.target.closest('button')) return;
-  handle.setPointerCapture(event.pointerId);
-  drag = { y: event.clientY, id: event.pointerId };
+
+const { sheet, panel, dismissSheet, fitScale } = setupNavigation({
+  source,
+  editorEl,
+  stage,
+  stagebox,
+  layoutSel,
+  themeSel,
+  palette,
+  refreshHistory,
+  canExport: () => exportReady,
 });
-handle.addEventListener('pointermove', (event) => {
-  if (drag?.id !== event.pointerId) return;
-  sheet.style.translate = '0 ' + Math.max(0, event.clientY - drag.y) + 'px';
-});
-handle.addEventListener('lostpointercapture', () => {
-  sheet.style.translate = '';
-  drag = null;
-});
-handle.addEventListener('pointerup', (event) => {
-  if (drag?.id === event.pointerId && event.clientY - drag.y > 68) dismissSheet();
-});
-function dismissSheet() {
-  sheet.style.translate = '';
-  drag = null;
-  if (editorEl.classList.contains('focused')) $('focus-editor').click();
-  sheet.close();
-  for (const restore of restoreControls.splice(0)) restore();
-  panel.replaceChildren();
-  delete sheet.dataset.view;
-  if (phone.matches) selectZoom('fit');
-}
-$('sheet-close').onclick = dismissSheet;
-sheet.addEventListener('cancel', (event) => {
-  event.preventDefault();
-  dismissSheet();
-});
-sheet.addEventListener('click', (event) => {
-  if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) dismissSheet();
-});
-matchMedia('(max-width: 600px)').addEventListener('change', dismissSheet);
-const prefs = document.createElement('div');
-prefs.innerHTML =
-  '<label class="pref">Wrap long lines<input type="checkbox"></label>' +
-  '<label class="pref">Line numbers<input type="checkbox"></label>' +
-  '<p class="hint">Line numbers are available when wrapping is off.</p>';
-const [wrap, lines] = prefs.querySelectorAll('input');
-wrap.checked = store.get('scs:wrap') === 'true';
-lines.checked = store.get('scs:lines') !== 'false';
-function applyEditorPrefs() {
-  lines.disabled = wrap.checked;
-  editorEl.classList.toggle('wrap', wrap.checked);
-  editorEl.classList.toggle('no-lines', !lines.checked);
-  gutter.scrollTop = source.scrollTop;
-}
-applyEditorPrefs();
-prefs.onchange = () => {
-  store.set('scs:wrap', String(wrap.checked));
-  store.set('scs:lines', String(lines.checked));
-  applyEditorPrefs();
-};
-for (const trigger of document.querySelectorAll('[data-sheet]')) {
-  trigger.onclick = () => {
-    const name = trigger.dataset.sheet;
-    $('sheet-title').textContent = name;
-    sheet.dataset.view = name;
-    sizeWorkspace();
-    if (name === 'Content') {
-      selectZoom('fit');
-      moveControl($('edit-pane'));
-    } else if (name === 'Preview') {
-      moveControl(stagearea);
-      moveControl($('zoom'));
-    } else if (name === 'History') {
-      moveControl($('past-cards'));
-      refreshHistory();
-    } else if (name === 'Export') {
-      moveControl($('export-actions'));
-      $('share-card').hidden = !navigator.share || !navigator.canShare;
-    } else if (name === 'Help') {
-      const links = $('studio-links').querySelectorAll('a');
-      for (const link of Array.from(links).reverse()) moveControl(link);
-      const report = document.createElement('a');
-      report.href = 'https://github.com/manjunathhk/social-card-generator/issues/new/choose';
-      report.target = '_blank';
-      report.rel = 'noopener';
-      report.textContent = 'Report an issue';
-      panel.append(report);
-      moveControl($('help'));
-      const version = document.createElement('p');
-      version.className = 'hint';
-      version.textContent = 'Social Card Studio ' + $('version-tag').textContent;
-      panel.append(version);
-    } else if (name === 'Settings') {
-      panel.append('App appearance');
-      moveControl(document.querySelector('.theme-switch'));
-      panel.append(prefs);
-      for (const option of ['Layout', 'Style']) {
-        const shortcut = document.createElement('button');
-        shortcut.type = 'button';
-        shortcut.className = 'btn';
-        const value = option === 'Layout' ? layoutSel.value : themeSel.value;
-        shortcut.textContent = option + ' · ' + (value || 'From card');
-        shortcut.onclick = () => {
-          dismissSheet();
-          document.querySelector('[data-sheet="' + option + '"]').click();
-        };
-        panel.append(shortcut);
-      }
-      moveControl($('brandbox'));
-    } else {
-      const selector = $(name === 'Style' ? 'theme-sel' : 'layout-sel');
-      selector.setAttribute('aria-label', name);
-      moveControl(selector);
-      if (name === 'Style') moveControl(palette);
-    }
-    const feedback = document.createElement('div');
-    feedback.id = 'sheet-feedback';
-    feedback.setAttribute('role', 'status');
-    panel.append(feedback);
-    if (name === 'Export' && !exportReady) feedback.textContent = 'Wait for a valid card that fits before exporting.';
-    sheet.showModal();
-    sheet.scrollTop = 0;
-  };
-}
 
 layoutSel.value = store.get('scs:layout') || '';
 themeSel.value = store.get('scs:theme') || '';
@@ -520,55 +353,6 @@ $('p-copy').addEventListener('click', async () => {
     toast('Clipboard is not available here.');
   }
 });
-
-// History: exported cards, saved to this browser's own IndexedDB — never to
-// the server. Whoever else can reach this page (there's no auth) must not
-// be able to see what another visitor exported, so nothing here is shared.
-const HistoryStore = (() => {
-  let dbPromise;
-  function idb() {
-    dbPromise ??= new Promise((resolve, reject) => {
-      const req = indexedDB.open('social-card-sandbox', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('cards', { keyPath: 'id' });
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    return dbPromise;
-  }
-  function idbRun(mode, run) {
-    return idb().then(
-      (db) =>
-        new Promise((resolve, reject) => {
-          const tx = db.transaction('cards', mode);
-          const result = run(tx.objectStore('cards'));
-          tx.oncomplete = () => resolve(result && result.result);
-          tx.onerror = () => reject(tx.error);
-        }),
-    );
-  }
-
-  return {
-    async list() {
-      const all = await idbRun('readonly', (store) => store.getAll());
-      return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    },
-    async save(meta, blob) {
-      const record = { ...meta, id: crypto.randomUUID(), createdAt: new Date().toISOString(), blob };
-      await idbRun('readwrite', (store) => store.put(record));
-      return record;
-    },
-    async get(id) {
-      return idbRun('readonly', (store) => store.get(id));
-    },
-    async remove(id) {
-      await idbRun('readwrite', (store) => store.delete(id));
-    },
-    imageUrl(record) {
-      record._objectUrl ??= URL.createObjectURL(record.blob);
-      return record._objectUrl;
-    },
-  };
-})();
 
 const editingHint = $('editing-hint');
 
@@ -712,76 +496,6 @@ $('new-card').addEventListener('click', () => {
   visualEditor.newCard();
 });
 
-// "Fit" scales the card to the stage: by height as well as width where the page is one screen
-// (the same media query as the CSS), by width alone when the page scrolls. "100%" shows it unscaled.
-const stagearea = $('stagearea'),
-  oneScreen = matchMedia('(min-width: 901px) and (min-height: 700px)');
-let zoom = 'fit',
-  pinchScale = 1;
-function selectZoom(value) {
-  zoom = value;
-  for (const button of $('zoom').querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.zoom === value));
-  }
-  fitScale();
-}
-let pinch = null,
-  ignoreTapUntil = 0;
-const distance = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-stagearea.addEventListener(
-  'touchstart',
-  (event) => {
-    if (!phone.matches || event.touches.length !== 2) return;
-    event.preventDefault();
-    pinch = { distance: Math.max(1, distance(event.touches)), scale: stagebox.offsetWidth / 1080 };
-  },
-  { passive: false },
-);
-stagearea.addEventListener(
-  'touchmove',
-  (event) => {
-    if (!pinch || event.touches.length !== 2) return;
-    event.preventDefault();
-    const oldWidth = stagebox.offsetWidth;
-    pinchScale = Math.min(2, (pinch.scale * distance(event.touches)) / pinch.distance);
-    selectZoom('pinch');
-    const ratio = stagebox.offsetWidth / Math.max(1, oldWidth);
-    stagearea.scrollLeft = (stagearea.scrollLeft + stagearea.clientWidth / 2) * ratio - stagearea.clientWidth / 2;
-    stagearea.scrollTop = (stagearea.scrollTop + stagearea.clientHeight / 2) * ratio - stagearea.clientHeight / 2;
-  },
-  { passive: false },
-);
-function endPinch() {
-  if (pinch) ignoreTapUntil = performance.now() + 400;
-  pinch = null;
-}
-stagearea.addEventListener('touchend', endPinch);
-stagearea.addEventListener('touchcancel', endPinch);
-stagebox.addEventListener('click', (event) => {
-  if (!phone.matches || sheet.open || performance.now() < ignoreTapUntil || event.target.closest('a')) return;
-  document.querySelector('[data-sheet="Content"]').click();
-});
-phone.addEventListener('change', () => selectZoom('fit'));
-function fitScale() {
-  const cs = getComputedStyle(stagearea);
-  const w = stagearea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const h = stagearea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  let s = 1;
-  const fit = Math.min(1, w / 1080, oneScreen.matches || phone.matches ? h / 1350 : Infinity);
-  if (zoom === 'fit') s = fit;
-  if (zoom === 'pinch') s = Math.max(fit, pinchScale);
-  s = Math.max(s, 0.05);
-  stagebox.style.width = 1080 * s + 'px';
-  stagebox.style.height = 1350 * s + 'px';
-  stage.style.transform = 'scale(' + s + ')';
-}
-new ResizeObserver(fitScale).observe(stagearea);
-for (const b of document.querySelectorAll('#zoom button')) {
-  b.addEventListener('click', () => {
-    selectZoom(b.dataset.zoom);
-  });
-}
-
 let timer;
 let renderToken = 0;
 let exportReady = false;
@@ -798,18 +512,6 @@ function schedule() {
   clearTimeout(timer);
   timer = setTimeout(render, 250);
 }
-// An unchanged second tab must not overwrite another tab's edits on pagehide.
-let lastDraft = source.value;
-function saveDraft() {
-  const current = source.value;
-  if (current === lastDraft) return;
-  store.set('scs:source', current);
-  lastDraft = current;
-}
-window.addEventListener('pagehide', saveDraft);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveDraft();
-});
 function renderError(token, error) {
   if (token !== renderToken) return;
   errorBox.textContent = error.message;
@@ -890,15 +592,6 @@ $('status-toggle').addEventListener('click', () => {
   $('status-toggle').setAttribute('aria-expanded', String(open));
 });
 
-document.addEventListener('keydown', (e) => {
-  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'e') return;
-  e.preventDefault();
-  if ($('export-2').disabled) {
-    toast('Nothing to export yet: the card does not fit.');
-    return;
-  }
-  exportPng(2);
-});
 // Blanking the value on open (rather than after load) is what lets picking
 // the *same* example twice in a row still fire "change" both times, while
 // the closed control keeps showing which example is currently loaded.
@@ -939,120 +632,28 @@ function toast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove('show'), 2200);
 }
-async function rasterise(scale) {
-  const card = host.querySelector('.card');
-  stage.style.transform = 'none';
-  try {
-    return await SC.toBlob(card, {
-      width: 1080,
-      height: 1350,
-      pixelRatio: scale,
-      cacheBust: false,
-      skipAutoScale: true,
-      fontEmbedCSS: FONT_CSS,
-    });
-  } finally {
-    fitScale();
-  }
-}
-function filename(scale) {
-  const stem =
-    (lastCard?.title || 'card')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 40) || 'card';
-  return stem + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
-}
-$('share-card').addEventListener('click', () => exportPng(1, true));
-async function exportPng(scale, share = false) {
-  if (!exportReady) return;
-  const revision = renderToken;
-  const btn = $(share ? 'share-card' : 'export-' + scale);
-  const label = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'Rendering…';
-  try {
-    const blob = await rasterise(scale);
-    if (!blob) throw new Error('The browser could not rasterise the card.');
-    if (revision !== renderToken) {
-      toast('Card changed. Please export again.');
-      return;
-    }
-    if (share) {
-      const file = new File([blob], filename(scale), { type: 'image/png' });
-      try {
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: lastCard.title });
-          if (revision === renderToken) void saveToHistory(scale, blob);
-          toast('Shared PNG');
-          return;
-        }
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-      }
-      // Unsupported file sharing falls through to the standard PNG download.
-    }
-    cleanSource = source.value;
-    void saveToHistory(scale, blob);
-    if (downloads) {
-      try {
-        await downloads.save({ filename: filename(scale), data: blob });
-        toast('Saved ' + filename(scale));
-        return;
-      } catch (e) {
-        if (e && e.code === 'declined') return;
-      }
-    } else if (!window.claude) {
-      // Plain browser (npm run sandbox): a normal download link works.
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename(scale);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      toast('Downloaded ' + filename(scale));
-      return;
-    }
-    const img = $('preview-img');
-    if (img.src) URL.revokeObjectURL(img.src);
-    img.src = URL.createObjectURL(blob);
-    $('preview-hint').textContent =
-      'Right-click or long-press the image to save it (' + scale * 1080 + ' × ' + scale * 1350 + ').';
-    $('preview').showModal();
-  } catch (e) {
-    toast(e.message);
-  } finally {
-    btn.disabled = !exportReady;
-    btn.textContent = label;
-  }
-}
-async function copyPng() {
-  try {
-    const blob = await rasterise(1);
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('Copied 1080 × 1350 PNG');
-  } catch (e) {
-    toast('Copy is not available in this browser; use Export instead.');
-  }
-}
-$('export-1').addEventListener('click', () => exportPng(1));
-$('export-2').addEventListener('click', () => exportPng(2));
-$('copy').addEventListener('click', copyPng);
-$('preview-close').addEventListener('click', () => $('preview').close());
 
-if (window.claude && typeof window.claude.use === 'function') {
-  window.claude
-    .use('downloads')
-    .then((d) => {
-      downloads = d;
-      if (d)
-        $('export-hint').textContent =
-          'Exports save as PNG files. Browser exports can differ slightly from the CLI render.';
-    })
-    .catch(() => {});
-}
+setupExport({
+  stage,
+  host,
+  fitScale,
+  toast,
+  saveToHistory,
+  markClean: () => {
+    cleanSource = source.value;
+  },
+  state: {
+    get card() {
+      return lastCard;
+    },
+    get ready() {
+      return exportReady;
+    },
+    get revision() {
+      return renderToken;
+    },
+  },
+});
 
 async function applyCdnThemes() {
   const { source } = await SC.refreshDesignTokenThemes();

@@ -1,13 +1,19 @@
+interface JsonRange {
+  start: number;
+  end: number;
+  fields: Map<string, JsonRange>;
+  items: JsonRange[];
+}
 const SC = window.SocialCard;
-export function detectFormat(text) {
+export function detectFormat(text: string) {
   return /^\uFEFF?\s*\{/.test(text) ? 'json' : 'markdown';
 }
-export function loadRaw(text, format, warnings) {
+export function loadRaw(text: string, format: 'json' | 'markdown', warnings: string[]): Record<string, unknown> {
   return format === 'json' ? JSON.parse(text.replace(/^﻿/, '')) : SC.parseMarkdown(text, warnings);
 }
 // Visual edits operate on source ranges. Never serialize the validated card:
 // validation normalizes values and drops fields owned by other tools.
-export function visualDocument(text) {
+export function visualDocument(text: string) {
   const format = detectFormat(text);
   const raw = loadRaw(text, format, []);
   if (!Array.isArray(raw.panels) || raw.panels.some((p) => !p || typeof p !== 'object' || Array.isArray(p))) {
@@ -16,20 +22,20 @@ export function visualDocument(text) {
   if (raw.tags != null && (!Array.isArray(raw.tags) || raw.tags.some((t) => typeof t !== 'string'))) {
     throw Error('Use Source to correct the tags array.');
   }
-  const replace = (start, end, value) => text.slice(0, start) + value + text.slice(end);
-  const manual = () => {
+  const replace = (start: number, end: number, value: string) => text.slice(0, start) + value + text.slice(end);
+  function manual(): never {
     throw Error('This field uses advanced syntax. Edit it in Source to keep its formatting.');
-  };
+  }
   if (format === 'json') {
     // JSON.parse above checks syntax. Index tokens to preserve whitespace, unknown
     // keys and even integers that would lose precision on a stringify round trip.
     const tokens = Array.from(text.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/g));
     let i = 0;
-    function read() {
+    function read(): JsonRange {
       const token = tokens[i++],
         start = token.index,
-        fields = new Map(),
-        items = [];
+        fields = new Map<string, JsonRange>(),
+        items: JsonRange[] = [];
       if (token[0] === '{' || token[0] === '[') {
         while (!['}', ']'].includes(tokens[i][0])) {
           if (token[0] === '{') {
@@ -45,11 +51,11 @@ export function visualDocument(text) {
       return { start, end: tokens[i - 1].index + tokens[i - 1][0].length, fields, items };
     }
     const root = read(),
-      panels = root.fields.get('panels');
+      panels = root.fields.get('panels')!;
     return {
       raw,
       format,
-      field(key, value, index) {
+      field(key: string, value: string | string[], index?: number | null) {
         const owner = index == null ? root : panels.items[index];
         const node = owner.fields.get(key),
           data = JSON.stringify(value);
@@ -61,7 +67,7 @@ export function visualDocument(text) {
               JSON.stringify(key) + ': ' + data + (owner.fields.size ? ',' : ''),
             );
       },
-      order(indices) {
+      order(indices: number[]) {
         const blocks = indices.map((n) =>
           n === -1 ? JSON.stringify(newPanel()) : text.slice(panels.items[n].start, panels.items[n].end),
         );
@@ -74,7 +80,7 @@ export function visualDocument(text) {
   const lines = text.split('\n');
   const originalLines = lines;
   const base = front[0].split('\n').length - 1;
-  const blocks = [];
+  const blocks: { start: number; open: number; end: number }[] = [];
   let heading = null;
   for (let i = base; i < lines.length; i++) {
     if (/^##\s/.test(lines[i])) heading = i;
@@ -90,7 +96,7 @@ export function visualDocument(text) {
   return {
     raw,
     format,
-    field(key, value, index) {
+    field(key: string, value: string | string[], index?: number | null) {
       const lines = originalLines.slice();
       if (index == null) {
         const line = lines.findIndex((l, n) => n > 0 && n < base - 1 && l.startsWith(key + ':'));
@@ -109,6 +115,7 @@ export function visualDocument(text) {
           lines.splice(line, next - line, key + ': ' + JSON.stringify(value) + comment);
         }
       } else {
+        if (typeof value !== 'string') manual();
         const { start, open, end } = blocks[index];
         if (key === 'code') {
           if (/^```\s*$/m.test(value)) throw Error('Use Source for nested code fences.');
@@ -123,7 +130,7 @@ export function visualDocument(text) {
       }
       return lines.join('\n');
     },
-    order(indices) {
+    order(indices: number[]) {
       const prefix = lines.slice(0, blocks[0].start).join('\n');
       return (
         prefix +
