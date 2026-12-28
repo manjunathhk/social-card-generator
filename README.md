@@ -382,6 +382,8 @@ Browser storage is scoped to the browser, not to a person: the same visitor open
 
 ### Deploying a prebuilt image (VPS)
 
+For automated release deployments with Traefik, see the [production deployment guide](docs/DEPLOYMENT.md). The commands below cover manual hosting.
+
 CI publishes the image built from `main` to Docker Hub (`linux/amd64` and `linux/arm64`), so a VPS can pull it directly instead of building from source:
 
 ```sh

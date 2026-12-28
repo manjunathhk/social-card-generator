@@ -1,0 +1,20 @@
+services:
+  sandbox:
+    image: ${DEPLOY_IMAGE:?missing image}
+    restart: unless-stopped
+    env_file:
+      - path: ./branding.env
+        format: raw
+    networks: [local-network]
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: local-network
+      traefik.http.routers.social-card.rule: 'Host(`${DEPLOY_DOMAIN:?missing domain}`) && (Path(`/`) || Path(`/api/health`) || Path(`/api/branding`))'
+      traefik.http.routers.social-card.entrypoints: websecure
+      traefik.http.routers.social-card.tls: 'true'
+      traefik.http.routers.social-card.tls.certresolver: letsencrypt
+      traefik.http.services.social-card.loadbalancer.server.port: '8787'
+
+networks:
+  local-network:
+    external: true
