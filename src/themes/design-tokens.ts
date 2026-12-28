@@ -32,6 +32,7 @@ const REQUIRED_COLOR_KEYS: (keyof ColorTokens)[] = [
   'color.danger',
   'color.text-secondary',
   'color.success',
+  'color.info',
   'color.on-accent',
   'color.grid-line',
 ];
@@ -109,7 +110,7 @@ function fromTokens(
   --panel: ${color['color.surface']}; --panel-border: ${color['color.border']}; --panel-shadow: none;
   --panel-header-bg: ${color['color.bg-subtle']}; --panel-header-fg: ${color['color.text-muted']}; --panel-rule: ${color['color.border']};
   --line-highlight: ${color['color.accent-subtle']}; --underline: ${color['color.danger']}; --notes-fg: ${color['color.text-secondary']};
-  --good: ${color['color.success']}; --bad: ${color['color.danger']}; --badge-fg: ${color['color.on-accent']};
+  --info: ${color['color.info']}; --good: ${color['color.success']}; --bad: ${color['color.danger']}; --badge-fg: ${color['color.on-accent']};
   --font-display: ${sharedTokens['font.family.display']}; --font-sans: ${sharedTokens['font.family.sans']}; --font-mono: ${sharedTokens['font.family.mono']};
   --h1-weight: ${sharedTokens['font.weight.semibold']}; --h1-tracking: -0.01em; --panel-radius: ${sharedTokens['radius.md']};
   background-image:

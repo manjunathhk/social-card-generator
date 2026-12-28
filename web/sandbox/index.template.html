@@ -96,7 +96,8 @@
         <div class="helpbody notes">
           <ul>
             <li>Edit the source and the card re-renders. Markdown or JSON is detected automatically; JSON also accepts <code>underline</code>.</li>
-            <li>The Layout and Theme pickers override the front matter; “Use card setting” uses whatever the file says. Choose “custom…” to shape a palette and copy it out as a theme file for the repo.</li>
+            <li>For diagrams, open <strong>Templates</strong>, filter by <strong>Diagram</strong> and edit the JSON in <strong>Source</strong>. Layout only affects code cards.</li>
+            <li>Theme overrides the card’s colours and Layout arranges code panels. Choose “Use card setting” to follow the file again. Choose “custom…” to shape a palette and copy it out as a theme file for the repo.</li>
             <li>Start a heading with a green check-mark emoji to mark it as the good verdict, or a red cross-mark emoji for the bad one.</li>
             <li><code>{2,4-6}</code> after the language name highlights those lines.</li>
             <li>Bullets after a code fence become notes.</li>
@@ -122,7 +123,7 @@
           <div class="status-details" id="status-details" hidden>
             <span>Layout <b id="s-layout">—</b></span>
             <span>Theme <b id="s-theme">—</b></span>
-            <span>Panels <b id="s-panels">—</b></span>
+            <span><span id="s-count-label">Panels</span> <b id="s-panels">—</b></span>
             <span>Code <b id="s-font">—</b></span>
           </div>
         </div>
@@ -170,7 +171,7 @@
   <div id="gallery-browser">
     <div class="gallery-search">
       <input id="gallery-query" type="search" aria-label="Search templates" placeholder="Search templates">
-      <select id="gallery-layout" aria-label="Filter by layout"><option value="">Layouts</option><option value="stack">Stack</option><option value="columns">Columns</option><option value="grid">Grid</option></select>
+      <select id="gallery-layout" aria-label="Filter by layout"><option value="">Layouts</option><option value="diagram">Diagram</option><option value="stack">Stack</option><option value="columns">Columns</option><option value="grid">Grid</option></select>
     </div>
     <div id="gallery-filters" role="group" aria-label="Template collection">
       <button data-collection="all" aria-pressed="true">All</button>

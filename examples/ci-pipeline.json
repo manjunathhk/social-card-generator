@@ -1,0 +1,105 @@
+{
+  "kind": "diagram",
+  "title": "Run CI checks in parallel.",
+  "highlight": "Ship one build.",
+  "subtitle": "Build once per commit. Test the same image in three jobs, then deploy it only when all three pass.",
+  "tags": ["CI pipeline", "Fan-in", "Deployment"],
+  "issue": "09",
+  "theme": "dark",
+  "sandboxLabel": "diagram · dark, CI pipeline",
+  "insight": "The slowest parallel check sets the wait time. Start there when you need a faster pipeline.",
+  "diagram": {
+    "legend": [
+      {
+        "id": "info",
+        "label": "Shared image",
+        "tone": "info"
+      },
+      {
+        "id": "accent",
+        "label": "Check results",
+        "tone": "accent"
+      },
+      {
+        "id": "success",
+        "label": "Approved release",
+        "tone": "success"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "build",
+        "col": 1,
+        "row": 1,
+        "title": "Build the image",
+        "lines": ["Publish the image and record its digest."],
+        "tone": "info",
+        "colSpan": 3,
+        "eyebrow": "01 / Build"
+      },
+      {
+        "id": "unit",
+        "col": 1,
+        "row": 2,
+        "title": "Unit tests",
+        "lines": ["Business rules"],
+        "tone": "info",
+        "eyebrow": "02 / Logic"
+      },
+      {
+        "id": "api",
+        "col": 2,
+        "row": 2,
+        "title": "API tests",
+        "lines": ["Service contracts"],
+        "tone": "info",
+        "eyebrow": "02 / Interface"
+      },
+      {
+        "id": "smoke",
+        "col": 3,
+        "row": 2,
+        "title": "Smoke tests",
+        "lines": ["Startup and health"],
+        "tone": "info",
+        "eyebrow": "02 / Runtime"
+      },
+      {
+        "id": "gate",
+        "col": 1,
+        "row": 3,
+        "title": "Release gate",
+        "lines": ["Require three passing results for this digest."],
+        "tone": "accent",
+        "colSpan": 3
+      },
+      {
+        "id": "prod",
+        "col": 1,
+        "row": 4,
+        "title": "Production",
+        "lines": ["Deploy the tested image by digest."],
+        "tone": "success",
+        "colSpan": 3
+      }
+    ],
+    "edges": [
+      {
+        "from": "build.bottom",
+        "to": ["unit.top", "api.top", "smoke.top"],
+        "type": "info"
+      },
+      {
+        "from": ["unit.bottom", "api.bottom", "smoke.bottom"],
+        "to": "gate.top",
+        "type": "accent"
+      },
+      {
+        "from": "gate.bottom",
+        "to": "prod.top",
+        "type": "success",
+        "label": "All passed"
+      }
+    ]
+  }
+}

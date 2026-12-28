@@ -10,7 +10,7 @@ const key = 'scs:templates:v1';
 
 export function templateCard(draft: Draft): Card {
   const raw = loadRaw(draft.source, detectFormat(draft.source), []);
-  if (draft.layout) raw.layout = draft.layout;
+  if (draft.layout && raw.kind !== 'diagram') raw.layout = draft.layout;
   if (draft.theme) raw.theme = draft.theme;
   return window.SocialCard.validateCard(raw, []);
 }

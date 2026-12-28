@@ -1,6 +1,6 @@
 # Portal Navigation Guide
 
-Open [Social Card Studio](https://social-card.apps.manjunathhk.in/) to turn a code snippet into a PNG. No account or installation is required. This walkthrough uses the Angular template. You can follow the same steps with your own Markdown or JSON file.
+Open [Social Card Studio](https://social-card.apps.manjunathhk.in/) to turn a code snippet or diagram into a PNG. No account or installation is required. For a code card, follow the Angular example. For a flow of boxes and arrows, skip to [Edit a diagram](#edit-a-diagram). You can follow the same steps with your own Markdown or JSON file.
 
 ## Find your way around
 
@@ -30,7 +30,7 @@ Select the star to bookmark a template under **Favourites**. To reuse your own w
 
 **Already have a file?** Drop a `.md` or `.json` file onto the desktop Source editor. On a phone, open **Content → Source → Import**.
 
-## Edit the card
+## Edit a code card
 
 Open **Content** on a phone. In **Visual**, change the **Title** and watch the preview update. Scroll to **Code panels** to edit code, language and labels. Choose **+ Panel** to add an example, or **Earlier** and **Later** to reorder panels. Use the curved arrows to undo and redo edits.
 
@@ -42,9 +42,28 @@ Switch to **Source** to see the same title in Markdown or JSON. On a phone, **Fo
 
 Compare the desktop [Visual editor](images/guide/desktop/visual.png) and [Source editor](images/guide/desktop/source.png) for the same card.
 
+## Edit a diagram
+
+Diagrams use JSON. Start with a diagram template because **New card** opens a Markdown code example. If you want to keep your current draft, save it with **Templates → Save current** first.
+
+1. Open **Templates** on desktop or **Content → Templates** on a phone. In the **Layouts** menu beside the search box, choose **Diagram**.
+2. Choose **Run CI checks in parallel.** and select **Use template**. The top box shows the build. Follow the arrows to the three checks, then down to the release gate. The legend below the boxes explains each arrow colour.
+3. Open **Source** on desktop or **Content → Source** on a phone. Find `"title": "Unit tests"` and replace just `Unit tests` with `Component tests`. Keep the quotation marks and comma. The first box in the row of three changes as you type.
+4. Check for **Fits**, then [export the card](#export-and-reopen-a-card). To change the colours, use **Theme** on desktop or **Style** on a phone. **Layout** only arranges code panels, so it has no effect on a diagram.
+
+![Desktop gallery filtered to the five diagram templates, including the CI example](images/guide/desktop/diagrams.png)
+
+![Desktop Source editor with Component tests selected and the updated box in the preview](images/guide/desktop/diagram-card.png)
+
+| Phone gallery                                                                             | Phone editor                                                                                                   |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| ![Diagram filter showing the five templates on a phone](images/guide/mobile/diagrams.png) | ![Component tests highlighted in Source below the updated phone preview](images/guide/mobile/diagram-card.png) |
+
+For another starting point, search for `State machine` to show how an order changes or `Decision tree` to show when to retry a request. See [Diagram cards](../README.md#diagram-cards) for the full JSON format.
+
 ## Choose the layout, colours and branding
 
-- **Layout** offers Stack, Columns and Grid. **Style** offers Light, Dark and Custom. On desktop, use the Layout and Theme controls above the editor. Choose **Use card setting** to follow the source again.
+- **Layout** offers Stack, Columns and Grid for code cards. **Style** offers Light, Dark and Custom. On desktop, use the Layout and Theme controls above the editor. Choose **Use card setting** to follow the source again.
 - **Branding** adds optional footer details such as your name and website. Open **Settings → Branding** on mobile or expand [Branding below the desktop editor](images/guide/desktop/branding.png).
 - To change Studio's appearance without changing the exported image, use **App appearance** in Settings or the desktop header's theme switch.
 

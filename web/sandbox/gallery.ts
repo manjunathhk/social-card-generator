@@ -153,7 +153,7 @@ export function setupGallery(options: Options) {
         meta = document.createElement('span');
       title.textContent = item.name;
       meta.className = 'template-meta';
-      meta.textContent = item.card.layout + ' · ' + item.card.theme;
+      meta.textContent = (item.card.kind === 'diagram' ? 'diagram' : item.card.layout) + ' · ' + item.card.theme;
       thumbnail(open, item);
       open.append(title, meta);
       const star = document.createElement('button');
@@ -185,19 +185,20 @@ export function setupGallery(options: Options) {
     let count = 0;
     items.forEach((item, index) => {
       const card = item.card;
+      const categoryLayout = card.kind === 'diagram' ? 'diagram' : card.layout;
       const text = [
         item.name,
         card.title,
         card.subtitle,
         ...card.tags,
-        card.layout,
+        categoryLayout,
         card.theme,
-        ...card.panels.map((p) => p.language),
+        ...(card.kind === 'code' ? card.panels.map((p) => p.language) : []),
       ]
         .join(' ')
         .toLowerCase();
       const match =
-        (!layout.value || card.layout === layout.value) &&
+        (!layout.value || categoryLayout === layout.value) &&
         terms.every((t) => text.includes(t)) &&
         (category === 'all' || (category === 'mine' ? item.personal : stars.has(item.id)));
       (grid.children[index] as HTMLElement).hidden = !match;

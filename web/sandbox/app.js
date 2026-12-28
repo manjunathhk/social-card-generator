@@ -310,7 +310,7 @@ function customThemeCss(p) {
   --panel: ${p.panel}; --panel-border: ${mix(onPanel, darkPanel ? 8 : 12, p.panel)}; --panel-shadow: none;
   --panel-header-bg: ${darkPanel ? 'transparent' : mix(onPanel, 6, p.panel)}; --panel-header-fg: ${mix(onPanel, darkPanel ? 60 : 70, p.panel)}; --panel-rule: ${mix(onPanel, 14, p.panel)};
   --line-highlight: ${mix(p.accent, darkPanel ? 14 : 11, p.panel)}; --underline: #d9534f; --notes-fg: ${mix(onPanel, 84, p.panel)};
-  --good: ${darkPanel ? '#99ffe4' : '#66800b'}; --bad: ${darkPanel ? '#ff8080' : '#af3029'}; --badge-fg: ${darkPanel ? p.panel : p.bg};
+  --info: ${darkPanel ? '#60a5fa' : '#1d4ed8'}; --good: ${darkPanel ? '#99ffe4' : '#66800b'}; --bad: ${darkPanel ? '#ff8080' : '#af3029'}; --badge-fg: ${darkPanel ? p.panel : p.bg};
   ${typeCss} --panel-radius: 8px;
 }`;
 }
@@ -527,7 +527,7 @@ async function render() {
   const warnings = [];
   try {
     const raw = loadRaw(text, format, warnings);
-    if (layoutSel.value) raw.layout = layoutSel.value;
+    if (layoutSel.value && raw.kind !== 'diagram') raw.layout = layoutSel.value;
     if (themeSel.value) raw.theme = themeSel.value;
     card = SC.validateCard(raw, warnings);
   } catch (e) {
@@ -544,7 +544,9 @@ async function render() {
   if (token !== renderToken) return;
   errorBox.hidden = true;
   $('preview-error').hidden = true;
-  $('card-look').textContent = card.layout + ' · ' + card.theme;
+  const diagram = card.kind === 'diagram';
+  const layout = diagram ? 'diagram' : card.layout;
+  $('card-look').textContent = layout + ' · ' + card.theme;
   if (sheet.open && $('sheet-feedback')) $('sheet-feedback').textContent = '';
   lastCard = card;
   stagebox.setAttribute('aria-label', 'Card preview: ' + card.title);
@@ -556,10 +558,11 @@ async function render() {
   } finally {
     fitScale();
   }
-  $('s-layout').textContent = card.layout;
+  $('s-layout').textContent = layout;
   $('s-theme').textContent = card.theme;
-  $('s-panels').textContent = card.panels.length;
-  $('s-font').textContent = fit.fontSize + 'px';
+  $('s-count-label').textContent = diagram ? 'Nodes' : 'Panels';
+  $('s-panels').textContent = diagram ? card.diagram.nodes.length : card.panels.length;
+  $('s-font').textContent = diagram ? '—' : fit.fontSize + 'px';
   $('s-warnings').textContent = warnings.join(' · ');
   const fitEl = $('s-fit');
   if (fit.ok) {

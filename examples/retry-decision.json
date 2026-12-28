@@ -1,0 +1,134 @@
+{
+  "kind": "diagram",
+  "title": "Should you retry",
+  "highlight": "a failed request?",
+  "subtitle": "A timeout can hide a successful write. Check the failure, the operation and the remaining time before trying again.",
+  "tags": ["Decision tree", "HTTP", "Retries"],
+  "issue": "11",
+  "theme": "dark",
+  "sandboxLabel": "diagram · dark, Decision tree",
+  "insight": "Keep the same idempotency key across attempts. A new key can turn a retry into a second purchase.",
+  "diagram": {
+    "legend": [
+      {
+        "id": "info",
+        "label": "Continue checking",
+        "tone": "info"
+      },
+      {
+        "id": "danger",
+        "label": "Stop retrying",
+        "tone": "danger",
+        "dashed": true
+      },
+      {
+        "id": "success",
+        "label": "Retry allowed",
+        "tone": "success"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "transient",
+        "col": 1,
+        "row": 1,
+        "title": "Is the failure temporary?",
+        "lines": ["For example, a 503 or a connection timeout."],
+        "tone": "info",
+        "colSpan": 2,
+        "eyebrow": "01 / Failure"
+      },
+      {
+        "id": "fail",
+        "col": 3,
+        "row": 1,
+        "title": "Report error",
+        "lines": ["Fix the cause first."],
+        "tone": "danger"
+      },
+      {
+        "id": "safe",
+        "col": 1,
+        "row": 2,
+        "title": "Is it safe to repeat?",
+        "lines": ["The operation is idempotent or the server deduplicates it."],
+        "tone": "info",
+        "colSpan": 2,
+        "eyebrow": "02 / Side effects"
+      },
+      {
+        "id": "verify",
+        "col": 3,
+        "row": 2,
+        "title": "Check status",
+        "lines": ["Look up the result."],
+        "tone": "danger"
+      },
+      {
+        "id": "budget",
+        "col": 1,
+        "row": 3,
+        "title": "Can we try again in time?",
+        "lines": ["Check the attempt limit and the deadline."],
+        "tone": "info",
+        "colSpan": 2,
+        "eyebrow": "03 / Budget"
+      },
+      {
+        "id": "stop",
+        "col": 3,
+        "row": 3,
+        "title": "Stop here",
+        "lines": ["Return the failure."],
+        "tone": "danger"
+      },
+      {
+        "id": "retry",
+        "col": 1,
+        "row": 4,
+        "title": "Wait, then retry",
+        "lines": ["Use backoff with jitter and honour Retry-After."],
+        "tone": "success",
+        "colSpan": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "transient.right",
+        "to": "fail.left",
+        "type": "danger",
+        "label": "No"
+      },
+      {
+        "from": "transient.bottom",
+        "to": "safe.top",
+        "type": "info",
+        "label": "Yes"
+      },
+      {
+        "from": "safe.right",
+        "to": "verify.left",
+        "type": "danger",
+        "label": "No"
+      },
+      {
+        "from": "safe.bottom",
+        "to": "budget.top",
+        "type": "info",
+        "label": "Yes"
+      },
+      {
+        "from": "budget.right",
+        "to": "stop.left",
+        "type": "danger",
+        "label": "No"
+      },
+      {
+        "from": "budget.bottom",
+        "to": "retry.top",
+        "type": "success",
+        "label": "Yes"
+      }
+    ]
+  }
+}

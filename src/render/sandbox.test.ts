@@ -246,3 +246,36 @@ test('mobile gallery persists favourites and personal templates and guards draft
     await browser.close();
   }
 });
+
+test('Studio filters, previews and exports diagram templates offline', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route(/^https?:/, (route) => route.abort());
+    await page.goto(sandboxUrl.href);
+    await page.click('#templates');
+    await page.selectOption('#gallery-layout', 'diagram');
+    const diagrams = page.locator('.template-open:visible');
+    assert.equal(await diagrams.count(), 5);
+    for (const term of ['CI pipeline', 'State machine', 'Decision tree']) {
+      await page.fill('#gallery-query', term);
+      assert.equal(await diagrams.count(), 1, term);
+    }
+    await page.locator('.template-image:visible .dg-head').first().waitFor({ state: 'attached' });
+    await diagrams.first().click();
+    await page.click('#use-template');
+    await page.locator('#card-host .dg-head').first().waitFor({ state: 'attached' });
+    assert.equal(await page.textContent('#s-count-label'), 'Nodes');
+    assert.equal(await page.textContent('#s-warnings'), '');
+    const pending = page.waitForEvent('download');
+    await page.click('#export-1');
+    const png = await readFile(await (await pending).path());
+    assert.equal(png.readUInt32BE(16), 1080);
+    assert.equal(png.readUInt32BE(20), 1350);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

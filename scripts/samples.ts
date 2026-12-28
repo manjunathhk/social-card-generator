@@ -22,6 +22,11 @@ const SAMPLES = [
   'angular-inject.md',
   'semantic-tokens.md',
   'theme-switch.json',
+  'background-workers.json',
+  'cache-aside.json',
+  'ci-pipeline.json',
+  'order-states.json',
+  'retry-decision.json',
 ];
 
 const root = fileURLToPath(new URL('..', import.meta.url));

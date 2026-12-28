@@ -16,6 +16,7 @@ export function loadRaw(text: string, format: 'json' | 'markdown', warnings: str
 export function visualDocument(text: string) {
   const format = detectFormat(text);
   const raw = loadRaw(text, format, []);
+  if (raw.kind === 'diagram') throw Error('Edit diagram cards in Source using JSON.');
   if (!Array.isArray(raw.panels) || raw.panels.some((p) => !p || typeof p !== 'object' || Array.isArray(p))) {
     throw Error('Use Source to supply a panels array.');
   }
