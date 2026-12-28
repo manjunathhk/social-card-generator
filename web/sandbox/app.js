@@ -443,27 +443,28 @@ async function removeHistory(id) {
   refreshHistory();
 }
 
-async function saveToHistory(scale, blob) {
-  try {
-    await HistoryStore.save(
-      {
-        title: (lastCard?.title || 'Untitled').slice(0, 200),
-        format: detectFormat(source.value),
-        source: source.value,
-        layout: layoutSel.value,
-        theme: themeSel.value,
-        customPalette: themeSel.value === 'custom' ? paletteValues() : undefined,
-        branding: brandingValues(),
-        scale,
-        width: 1080 * scale,
-        height: 1350 * scale,
-      },
-      blob,
-    );
-    refreshHistory();
-  } catch (e) {
-    toast('History not saved: ' + e.message);
-  }
+// Capture the same draft as the preview before rasterisation yields to edits.
+function prepareHistory(scale) {
+  const metadata = {
+    title: (lastCard?.title || 'Untitled').slice(0, 200),
+    format: detectFormat(source.value),
+    source: source.value,
+    layout: layoutSel.value,
+    theme: themeSel.value,
+    customPalette: themeSel.value === 'custom' ? paletteValues() : undefined,
+    branding: brandingValues(),
+    scale,
+    width: 1080 * scale,
+    height: 1350 * scale,
+  };
+  return async (blob) => {
+    try {
+      await HistoryStore.save(metadata, blob);
+      refreshHistory();
+    } catch (e) {
+      toast('History not saved: ' + e.message);
+    }
+  };
 }
 
 $('new-card').addEventListener('click', () => {
@@ -492,7 +493,10 @@ let renderToken = 0;
 let exportReady = false;
 function allowExport(ready) {
   exportReady = ready;
-  for (const id of ['export-1', 'export-2', 'copy', 'share-card']) $(id).disabled = !ready;
+  for (const id of ['export-1', 'export-2', 'copy', 'share-card']) {
+    const button = $(id);
+    button.disabled = !ready || button.hasAttribute('aria-busy');
+  }
   const expand = document.querySelector('[data-sheet="Preview"]');
   expand.disabled = !ready;
   if (ready && sheet.open && $('sheet-title').textContent === 'Export') $('sheet-feedback').textContent = '';
@@ -645,7 +649,7 @@ setupExport({
   host,
   fitScale,
   toast,
-  saveToHistory,
+  prepareHistory,
   markClean: () => {
     cleanSource = source.value;
   },

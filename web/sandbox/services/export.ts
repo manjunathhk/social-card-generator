@@ -13,11 +13,11 @@ interface ExportOptions {
   host: HTMLElement;
   fitScale(): void;
   toast(message: string): void;
-  saveToHistory(scale: number, blob: Blob): Promise<void>;
+  prepareHistory(scale: number): (blob: Blob) => Promise<void>;
   state: { readonly ready: boolean; readonly revision: number; readonly card: { title: string } | null };
   markClean(): void;
 }
-export function setupExport({ stage, host, fitScale, toast, saveToHistory, state, markClean }: ExportOptions) {
+export function setupExport({ stage, host, fitScale, toast, prepareHistory, state, markClean }: ExportOptions) {
   const SC = window.SocialCard;
   const FONT_CSS = SC.FONT_CSS;
   let downloads: Downloads | null = null;
@@ -59,23 +59,23 @@ export function setupExport({ stage, host, fitScale, toast, saveToHistory, state
   async function exportPng(scale: number, share = false) {
     if (!state.ready) return;
     const revision = state.revision;
+    const name = filename(scale);
+    const title = state.card?.title;
+    const saveToHistory = prepareHistory(scale);
     const btn = $(share ? 'share-card' : 'export-' + scale) as HTMLButtonElement;
     const label = btn.textContent;
+    btn.setAttribute('aria-busy', 'true');
     btn.disabled = true;
     btn.textContent = 'Rendering…';
     try {
       const blob = await rasterise(scale);
       if (!blob) throw new Error('The browser could not rasterise the card.');
-      if (revision !== state.revision) {
-        toast('Card changed. Please export again.');
-        return;
-      }
       if (share) {
-        const file = new File([blob], filename(scale), { type: 'image/png' });
+        const file = new File([blob], name, { type: 'image/png' });
         try {
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: state.card?.title });
-            if (revision === state.revision) void saveToHistory(scale, blob);
+            await navigator.share({ files: [file], title });
+            void saveToHistory(blob);
             toast('Shared PNG');
             return;
           }
@@ -84,12 +84,12 @@ export function setupExport({ stage, host, fitScale, toast, saveToHistory, state
         }
         // Unsupported file sharing falls through to the standard PNG download.
       }
-      markClean();
-      void saveToHistory(scale, blob);
+      if (revision === state.revision) markClean();
+      void saveToHistory(blob);
       if (downloads) {
         try {
-          await downloads.save({ filename: filename(scale), data: blob });
-          toast('Saved ' + filename(scale));
+          await downloads.save({ filename: name, data: blob });
+          toast('Saved ' + name);
           return;
         } catch (e) {
           if (e && typeof e === 'object' && 'code' in e && e.code === 'declined') return;
@@ -98,12 +98,12 @@ export function setupExport({ stage, host, fitScale, toast, saveToHistory, state
         // Plain browser (npm run sandbox): a normal download link works.
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = filename(scale);
+        a.download = name;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        toast('Downloaded ' + filename(scale));
+        toast('Downloaded ' + name);
         return;
       }
       const img = $('preview-img') as HTMLImageElement;
@@ -115,6 +115,7 @@ export function setupExport({ stage, host, fitScale, toast, saveToHistory, state
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e));
     } finally {
+      btn.removeAttribute('aria-busy');
       btn.disabled = !state.ready;
       btn.textContent = label;
     }

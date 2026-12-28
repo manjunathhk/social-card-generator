@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.4.1] - 2026-12-28
+
+### Fixed
+
+- Studio now finishes PNG exports with the original filename and History details even if you edit the draft during export. The edited draft stays unsaved. (#95)
+
 ## [5.4.0] - 2026-12-28
 
 ### Added
