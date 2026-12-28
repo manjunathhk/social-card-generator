@@ -416,6 +416,9 @@ flowchart TD
   npm -->|gh release create| Release[GitHub Release]
   pages -->|npm run sandbox| Site["_site/index.html"] --> Pages[GitHub Pages]
   publish --> Hub[Docker Hub]
+  npm -->|new release| deploy
+  publish -->|image published| deploy
+  deploy --> VPS[Production VPS]
   docker --> Build
   publish --> Build
   subgraph Dockerfile

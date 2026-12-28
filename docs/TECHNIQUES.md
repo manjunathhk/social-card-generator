@@ -269,12 +269,12 @@ A UI action cannot make its values "part of the environment": a process's env va
 
 The same `out/sandbox.html` is served two ways, and they differ only in what sits behind the page:
 
-|                                                    | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                       |
-| -------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| Deployed by                                        | CI's `pages` job, on every push to `main`        | CI's `publish` job builds the image; you run it |
-| `api/branding`                                     | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field          |
-| `api/metrics`                                      | None                                             | Prometheus text format                          |
-| Draft, history, templates, favourites and branding | That browser's storage                           | That browser's storage                          |
+|                                                    | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                                                          |
+| -------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Deployed by                                        | CI's `pages` job, on every push to `main`        | CI publishes the image and [deploys releases](DEPLOYMENT.md) to the configured VPS |
+| `api/branding`                                     | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field                                             |
+| `api/metrics`                                      | None                                             | Prometheus text format                                                             |
+| Draft, history, templates, favourites and branding | That browser's storage                           | That browser's storage                                                             |
 
 **Docker-hosted page response headers.** The server sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` for `/`. JSON API responses also send `nosniff`. This is intentionally not a full script/style CSP; the sandbox uses inline scripts and styles.
 

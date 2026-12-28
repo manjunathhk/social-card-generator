@@ -84,6 +84,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Exercise deployment and rollback locally
+        run: bash deploy/test.sh
       - uses: docker/setup-buildx-action@v4.4.1
       - name: Build the server image
         uses: docker/build-push-action@v7.4.0
@@ -120,6 +122,9 @@ jobs:
           docker rm sandbox-int
 
   npm:
+    outputs:
+      created: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
     name: Publish package to npm
     timeout-minutes: 20
     needs: [verify]
@@ -228,6 +233,8 @@ jobs:
         uses: actions/deploy-pages@v5
 
   publish:
+    outputs:
+      configured: ${{ steps.creds.outputs.configured }}
     name: Publish image to Docker Hub
     timeout-minutes: 45
     needs: [verify, docker]
@@ -311,3 +318,10 @@ jobs:
       - name: Note missing Docker Hub secrets
         if: steps.creds.outputs.configured != 'true'
         run: echo "::notice::DOCKERHUB_USERNAME/DOCKERHUB_TOKEN repo secrets are not set — skipping Docker Hub publish. See README.md, 'Publishing to Docker Hub'."
+
+  deploy:
+    needs: [npm, publish]
+    if: needs.npm.outputs.created == 'true' && needs.publish.outputs.configured == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.npm.outputs.version }}
