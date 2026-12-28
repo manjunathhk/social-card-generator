@@ -33,7 +33,7 @@ const routeDiagram = (card) => {
   const edges = JSON.parse(stage.dataset.edges);
 
   const make = (tag, attributes, parent) => {
-    const element = document.createElementNS(NS, tag);
+    const element = stage.ownerDocument.createElementNS(NS, tag);
     for (const name of Object.keys(attributes)) element.setAttribute(name, attributes[name]);
     parent.appendChild(element);
     return element;
@@ -120,7 +120,7 @@ const routeDiagram = (card) => {
     make('text', { x, y, 'text-anchor': anchor, class: 'dg-label-main' }, text).textContent = edge.label;
     if (edge.sublabel) make('text', { x, y: y + 20, 'text-anchor': anchor, class: 'dg-label-sub' }, text).textContent = edge.sublabel;
     const box = text.getBBox();
-    const plate = document.createElementNS(NS, 'rect');
+    const plate = stage.ownerDocument.createElementNS(NS, 'rect');
     for (const [name, value] of Object.entries({ class: 'dg-plate', x: box.x - 6, y: box.y - 2, width: box.width + 12, height: box.height + 4, rx: 4 })) plate.setAttribute(name, value);
     text.insertBefore(plate, text.firstChild);
     return text;

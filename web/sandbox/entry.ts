@@ -10,7 +10,7 @@ import { FIT_SCRIPT } from '../../src/fit-script.js';
 import { parseMarkdown } from '../../src/markdown.js';
 import { LAYOUTS, LAYOUT_RULES } from '../../src/schema.js';
 import { renderCard } from '../../src/template.js';
-import { baseCss, getTheme, THEME_NAMES, THEMES } from '../../src/themes/index.js';
+import { baseCss, getTheme, refreshDesignTokenThemes, THEME_NAMES, THEMES } from '../../src/themes/index.js';
 import { validateCard } from '../../src/validate.js';
 import { SANDBOX_LANGUAGES } from './browser-highlight.js';
 // Provided by scripts/build-sandbox.ts as virtual modules.
@@ -29,6 +29,7 @@ const api = {
   renderCard,
   baseCss,
   getTheme,
+  refreshDesignTokenThemes,
   THEME_NAMES,
   THEMES,
   FIT_SCRIPT,

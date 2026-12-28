@@ -1,188 +1,22 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <title>Social Card Studio</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <link rel="icon" type="image/svg+xml" href="/*__FAVICON__*/">
 <script>/*__CONTROLS__*/</script>
 <style>/*__DESIGN_TOKENS__*/</style>
-<style>
-/*
- * Chrome for the sandbox tool itself — the toolbar, editor and controls
- * around the preview. This is independent of the card themes rendered
- * inside #stage: nothing here is read by the core, and nothing the core
- * exports carries a trace of it.
- *
- * Colours and type come from the shared design system
- * (@manjunathhk/design-tokens): the build inlines its tokens.css above,
- * which follows the OS light/dark preference and honours data-theme on
- * <html>, and the design-system faces arrive with the card fonts. The
- * header's System/Light/Dark switch is the package's controls.js, inlined
- * in <head> so a saved choice applies before first paint. The names
- * below are this page's roles, each pointing at a --mk-* token. Three have
- * no token of their own and borrow the nearest one: --surface-3 (hover and
- * pill fills) uses border, --editor-bg uses surface, and --faint (label
- * text, so it must stay readable) uses text-muted. The drafting grid on
- * <body> is the design system's .mk-grid-bg pattern.
- */
-:root {
-  --bg: var(--mk-color-bg); --surface: var(--mk-color-surface); --surface-2: var(--mk-color-bg-subtle); --surface-3: var(--mk-color-border);
-  --ink: var(--mk-color-text); --muted: var(--mk-color-text-muted); --faint: var(--mk-color-text-muted);
-  --rule: var(--mk-color-border); --rule-strong: var(--mk-color-border-control);
-  --accent: var(--mk-color-accent); --accent-ink: var(--mk-color-on-accent); --focus: var(--mk-color-focus-ring);
-  --good: var(--mk-color-success); --bad: var(--mk-color-danger); --warn: var(--mk-color-warning);
-  --editor-bg: var(--mk-color-surface); --editor-ink: var(--mk-color-text);
-  --sans: var(--mk-font-family-sans);
-  --mono: var(--mk-font-family-mono);
-}
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; background-color: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans);
-  background-image:
-    linear-gradient(var(--mk-color-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mk-color-grid-line) 1px, transparent 1px);
-  background-size: var(--mk-layout-grid-size) var(--mk-layout-grid-size);
-}
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-
-.app { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column; }
-.top {
-  display: flex; align-items: center; gap: 16px; padding: 14px 22px; flex-wrap: wrap;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--rule);
-}
-.brand { display: flex; align-items: baseline; gap: 10px; }
-.brand h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
-.brand h1 .accent { display: inline; color: var(--accent); }
-.brand #version-tag { font: 14px var(--mono); color: var(--faint); }
-.top .links { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
-.top a { color: var(--muted); text-decoration: none; transition: color .15s; }
-.top a:hover, .top .links button:hover { color: var(--accent); }
-.top .links button { display: inline-flex; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); transition: color .15s; }
-.top .links button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.theme-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-.top .links .theme-switch button { padding: 3px; border-radius: 999px; }
-.top .links .theme-switch button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
-
-.work { flex: 1; display: grid; grid-template-columns: minmax(380px, 540px) minmax(0, 1fr); gap: 20px; padding: 22px; align-items: start; }
-@media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
-
-.pane { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.toolbar .pair { display: flex; align-items: center; gap: 10px; }
-.toolbar .pair select { min-width: 0; }
-@media (max-width: 600px) { .toolbar .pair { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; } }
-.toolbar label { font-size: 13px; color: var(--faint); text-transform: uppercase; letter-spacing: .7px; font-weight: 500; }
-select, input[type="text"] {
-  background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; min-width: 0;
-  transition: border-color .15s, box-shadow .15s;
-}
-select { padding-right: 28px; }
-select:hover, input[type="text"]:hover { border-color: var(--rule-strong); }
-select:focus-visible, input[type="text"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
-.pill { font: 500 13px var(--mono); padding: 4px 9px; border-radius: 999px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--rule); }
-
-.editor { position: relative; background: var(--editor-bg); border-radius: 12px; border: 1px solid var(--rule-strong); overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
-.editor textarea {
-  display: block; width: 100%; height: 520px; resize: vertical; padding: 16px 18px; background: transparent;
-  color: var(--editor-ink); border: 0; font: 15px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
-  /* This is a card source, not prose: every "#" the user types must render as its own glyph, never
-     merged into a font ligature (some monospace webfonts substitute a narrower glyph for "##" at
-     end-of-line), or counting heading hashes becomes unreliable. */
-  font-variant-ligatures: none;
-  font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
-}
-.editor textarea:focus-visible { outline-offset: -2px; }
-.banner { border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.45; border: 1px solid; }
-.banner[hidden] { display: none; }
-.banner.error { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); color: var(--ink); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
-.banner.warn { border-color: color-mix(in srgb, var(--warn) 50%, var(--rule)); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
-.banner code { font: 14px var(--mono); }
-
-.palette { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
-.palette[hidden] { display: none; }
-.palette-fields { padding: 0; grid-template-columns: repeat(3, 1fr); }
-.palette-fields input[type="color"] { width: 100%; height: 34px; padding: 2px; border: 1px solid var(--rule); border-radius: 7px; background: var(--surface-2); cursor: pointer; }
-.palette-fields label.check { flex-direction: row; align-items: center; gap: 8px; align-self: end; padding-bottom: 8px; }
-.palette-fields label.check span { text-transform: none; letter-spacing: 0; color: var(--ink); }
-.palette-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-details.brandbox { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
-details.brandbox summary { cursor: pointer; padding: 10px 14px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-details.brandbox summary::after { content: '+'; color: var(--faint); font: 16px var(--mono); }
-details.brandbox[open] summary::after { content: '−'; }
-.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 4px 14px 14px; }
-@media (max-width: 600px) { .fields:not(.palette-fields) { grid-template-columns: 1fr; } }
-.fields label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--faint); }
-.fields label span { text-transform: uppercase; letter-spacing: .6px; }
-.fields input { width: 100%; }
-
-.stagewrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.stagebox { width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 1080 / 1350; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 48px color-mix(in srgb, #000 55%, transparent); background: var(--surface-2); }
-#stage { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; transform-origin: top left; }
-.status { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; font: 500 14px var(--mono); color: var(--faint); }
-.status b { color: var(--ink); font-weight: 500; }
-.status .fit-ok { color: var(--good); }
-.status .fit-bad { color: var(--bad); }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.btn {
-  border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--ink);
-  border-radius: 9px; padding: 8px 15px; cursor: pointer; font-weight: 500;
-  transition: border-color .15s, background .15s, box-shadow .15s, transform .1s;
-}
-.btn:hover { border-color: var(--faint); background: var(--surface-3); }
-.btn:active { transform: translateY(1px); }
-.btn.primary {
-  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); border-color: color-mix(in srgb, var(--accent) 88%, white); }
-.btn.outline { background: transparent; color: var(--accent); border-color: var(--accent); font-weight: 600; }
-.btn.outline:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
-.btn:disabled { opacity: .5; cursor: default; box-shadow: none; transform: none; }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
-.hint { font-size: 14px; color: var(--faint); }
-.site-foot { margin-top: auto; padding: 20px 22px; text-align: center; font-size: 14px; color: var(--faint); }
-.site-foot a { color: var(--accent); text-decoration: none; transition: opacity .15s; }
-.site-foot a:hover { opacity: .75; }
-.notes { font-size: 15px; color: var(--muted); line-height: 1.55; }
-.notes code { font: 14px var(--mono); color: var(--ink); }
-
-dialog {
-  border: 1px solid var(--rule-strong); border-radius: 16px; padding: 18px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  color: var(--ink); max-width: min(92vw, 720px); box-shadow: 0 24px 60px color-mix(in srgb, #000 50%, transparent);
-}
-dialog::backdrop { background: color-mix(in srgb, #000 65%, transparent); }
-dialog img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
-dialog .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
-.toast {
-  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  background: var(--surface-3); color: var(--ink); border: 1px solid var(--rule-strong);
-  padding: 9px 15px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none;
-  box-shadow: 0 10px 30px color-mix(in srgb, #000 40%, transparent);
-}
-.toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
-
-.history-head { display: flex; align-items: baseline; justify-content: space-between; }
-.history-head h2 { margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
-.history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 2px; }
-.history-item { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); background: var(--surface-2); cursor: pointer; transition: border-color .15s; }
-.history-item:hover, .history-item:focus-visible { border-color: var(--accent); }
-.history-item img { display: block; width: 100%; aspect-ratio: 1080 / 1350; object-fit: cover; background: var(--surface-3); }
-.history-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px 3px; font-size: 12px; line-height: 1.3; color: #fff; background: linear-gradient(to top, rgb(0 0 0 / .75), transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.history-del {
-  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
-  background: rgb(0 0 0 / .55); color: #fff; font-size: 13px; line-height: 24px; text-align: center; cursor: pointer; padding: 0;
-}
-.history-del:hover { background: var(--bad); }
-</style>
+<link rel="stylesheet" href="https://design.manjunathhk.in/v2/tokens.css">
+<style>/*__STUDIO_CSS__*/</style>
 
 <div class="app">
   <header class="top">
     <div class="brand"><h1>Social Card <span class="accent">Studio</span></h1><span id="version-tag">/*__VERSION__*/</span></div>
-    <nav class="links">
+    <div class="phone-actions">
+      <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Help" aria-label="Help" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></svg></button>
+      <button class="sheet-trigger" type="button" aria-haspopup="dialog" data-sheet="Settings" aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.6 2 .9L19 4.3l2.7 4.5-2 1.9v2.6l2 1.9-2.7 4.5-2.3-1.2-2 .9L14 22h-4l-.7-2.6-2-.9L5 19.7l-2.7-4.5 2-1.9v-2.6l-2-1.9L5 4.3l2.3 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+    </div>
+    <nav class="links" id="studio-links">
       <span class="theme-switch" role="group" aria-label="App theme">
         <button type="button" data-mk-theme-choice="system" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
         <button type="button" data-mk-theme-choice="light" aria-label="Light theme" title="Light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -194,23 +28,18 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
     </nav>
   </header>
 
-  <main class="work">
-    <section class="pane" aria-label="Card source">
-      <div class="toolbar">
-        <button class="btn primary" id="new-card" type="button">New</button>
+  <main class="work" id="work">
+    <section class="pane" id="edit-pane" aria-label="Card source">
+      <div class="toolbar card-start">
+        <button class="btn" id="new-card" type="button">New card</button>
       </div>
-      <div class="toolbar">
-        <select id="example" aria-label="Load from Example">
-          <option value="" selected disabled hidden>Load from Example</option>
-        </select>
-        <span class="pill" id="format-pill">Markdown</span>
-        <span class="pill" id="langs-pill" title="Languages bundled in this sandbox">15 languages</span>
+      <div class="toolbar example-picker">
+        <button class="btn" id="templates" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Templates</button>
       </div>
-      <div class="toolbar">
-        <span class="pair"><label for="layout-sel">Layout</label>
-        <select id="layout-sel"><option value="">from source</option><option value="stack">stack</option><option value="columns">columns</option><option value="grid">grid</option></select></span>
-        <span class="pair"><label for="theme-sel">Theme</label>
-        <select id="theme-sel"><option value="">from source</option><option value="custom">custom…</option></select></span>
+
+      <div class="toolbar" id="card-options">
+        <div class="pair"><label id="layout-label">Layout</label><div class="seg" id="layout-sel" role="radiogroup" aria-labelledby="layout-label"></div></div>
+        <div class="pair"><label id="theme-label">Theme</label><div class="seg" id="theme-sel" role="radiogroup" aria-labelledby="theme-label"></div></div>
       </div>
       <p class="hint" id="editing-hint" hidden></p>
       <div class="palette" id="palette" hidden>
@@ -226,7 +55,28 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <span class="hint">Rules, muted text, header and highlight colours are mixed from these four; light and dark panels are detected automatically.</span>
         </div>
       </div>
-      <div class="editor"><textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea></div>
+      <div class="mode-bar">
+        <div class="seg" role="group" aria-label="Editing mode">
+          <button id="visual-mode" type="button">Visual</button>
+          <button id="source-mode" type="button">Source</button>
+        </div>
+        <span id="desktop-edits"><button id="desktop-undo" class="btn" aria-label="Undo edit">↶</button> <button id="desktop-redo" class="btn" aria-label="Redo edit">↷</button></span>
+      </div>
+      <p class="banner warn" role="status" id="mode-notice" hidden></p>
+      <div id="visual" hidden></div>
+      <div class="editor" id="editor">
+        <div class="editor-bar">
+          <button class="btn" id="fold-fm" type="button" aria-pressed="false" aria-label="Fold front matter" disabled>Fold front matter</button>
+          <button class="btn mobile-tool" type="button" id="import-card">Import</button>
+          <input type="file" id="card-file" accept=".md,.json" hidden>
+          <button class="btn mobile-tool" type="button" id="focus-editor" aria-pressed="false">Focus</button>
+          <span class="hint">Drop a .md or .json file here</span>
+        </div>
+        <div class="editor-body">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Card source in Markdown or JSON"></textarea>
+        </div>
+      </div>
       <div class="banner error" id="error" hidden></div>
       <details class="brandbox" id="brandbox">
         <summary>Branding</summary>
@@ -241,40 +91,113 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
           <label><span>Credit line</span><select id="b-credit"><option value="">Off</option><option value="true">“make yours: …” in footer</option></select></label>
         </div>
       </details>
-      <p class="notes">Edit the source and the card re-renders. The Layout and Theme pickers override the front matter; “from source” uses whatever the file says. Themes: light, dark. Choose “custom…” to shape a palette and copy it out as a theme file for the repo. A ✅ or ❌ heading prefix sets the verdict, <code>{2,4-6}</code> after the language highlights lines, and bullets after a fence become notes. JSON sources are detected automatically and also accept <code>underline</code>. A JSON source with <code>"kind": "diagram"</code> draws an architecture diagram instead of code; the Layout picker does not apply to it.</p>
+      <details class="brandbox" id="help">
+        <summary>Syntax help</summary>
+        <div class="helpbody notes">
+          <ul>
+            <li>Edit the source and the card re-renders. Markdown or JSON is detected automatically; JSON also accepts <code>underline</code>.</li>
+            <li>The Layout and Theme pickers override the front matter; “Use card setting” uses whatever the file says. Choose “custom…” to shape a palette and copy it out as a theme file for the repo.</li>
+            <li>Start a heading with a green check-mark emoji to mark it as the good verdict, or a red cross-mark emoji for the bad one.</li>
+            <li><code>{2,4-6}</code> after the language name highlights those lines.</li>
+            <li>Bullets after a code fence become notes.</li>
+            <li>Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</li>
+            <li>Shortcuts: <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> re-renders, <kbd>Ctrl/Cmd</kbd>+<kbd>E</kbd> exports the 2160 × 2700 PNG, <kbd>Tab</kbd> indents.</li>
+            <li>Drop a <code>.md</code> or <code>.json</code> file on the editor to load it.</li>
+          </ul>
+        </div>
+      </details>
     </section>
 
-    <section class="pane" aria-label="Preview and export">
-      <div class="stagewrap">
-        <div class="stagebox" id="stagebox"><div id="stage"><div id="card-host"></div></div></div>
-        <div class="status" id="status">
-          <span>Layout <b id="s-layout">—</b></span>
-          <span>Theme <b id="s-theme">—</b></span>
-          <span>Panels <b id="s-panels">—</b></span>
-          <span>Code <b id="s-font">—</b></span>
-          <span id="s-fit">—</span>
+    <section class="pane" id="preview-pane" aria-label="Preview and export">
+      <div class="stagewrap main" id="export-wrap">
+        <div id="card-meta"><span>1080 × 1350</span><span id="card-look"></span></div>
+        <div id="preview-error" class="banner error" role="alert" hidden></div>
+        <div class="stagearea preview-only" id="stagearea"><div class="stagebox" id="stagebox" role="img" aria-label="Card preview"><div id="stage"><div id="card-host"></div></div></div></div>
+        <div class="status preview-only" id="status">
+          <span class="chip" id="s-fit">—</span>
+          <button type="button" class="linkbtn" id="status-toggle" aria-expanded="false" aria-controls="status-details">Details</button>
+          <span id="s-warnings" role="status"></span>
+          <button class="btn mobile-tool" type="button" data-sheet="Preview" aria-label="Full screen preview"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+          <span class="seg" id="zoom" role="group" aria-label="Preview size"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="100" aria-pressed="false">100%</button></span>
+          <div class="status-details" id="status-details" hidden>
+            <span>Layout <b id="s-layout">—</b></span>
+            <span>Theme <b id="s-theme">—</b></span>
+            <span><span id="s-count-label">Panels</span> <b id="s-panels">—</b></span>
+            <span>Code <b id="s-font">—</b></span>
+          </div>
         </div>
-        <div class="banner warn" id="overflow" hidden></div>
-        <div class="actions">
-          <button class="btn outline" id="export-1">Export PNG 1×</button>
-          <button class="btn" id="export-2">Export PNG 2×</button>
-          <button class="btn" id="copy">Copy image</button>
-          <span class="hint" id="export-hint">Exports are rasterised by your browser; the CLI's Chromium render is the canonical output.</span>
+        <div class="banner warn preview-only" id="overflow" hidden></div>
+        <div class="actions" id="export-actions">
+          <button class="btn" id="share-card" hidden>Share PNG</button>
+          <button class="btn quiet" id="copy">Copy image</button>
+          <button class="btn" id="export-1">PNG 1080 × 1350</button>
+          <button class="btn highlight" id="export-2">Export PNG 2160 × 2700</button>
+          <span class="hint" id="export-hint">Browser exports can differ slightly from the CLI render.</span>
         </div>
       </div>
-      <p class="notes">Bundled languages: <span id="langs-list"></span>. PDF carousels and other Shiki languages are available in the CLI only.</p>
 
-      <div class="stagewrap">
+      <div class="stagewrap preview-only" id="past-cards">
         <div class="history-head"><h2>History</h2><span class="hint" id="history-count">0 saved</span></div>
-        <p class="hint" id="history-empty">Exported cards appear here — nothing yet.</p>
+        <p class="hint" id="history-empty">No exports yet.</p>
         <div class="history-grid" id="history-list" hidden></div>
-        <p class="hint">Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
+        <p class="hint" id="history-note" hidden>Click a card to reopen it for editing. Right-click or long-press its image to save it directly. Saved only in this browser — not shared with other visitors or devices, and gone if you clear its storage.</p>
       </div>
     </section>
   </main>
+    <nav id="mobile-dock" aria-label="Card tools">
+      <button type="button" data-sheet="Content" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l4-1L21 6l-3-3L5 16zM14 7l3 3"/></svg>Content</button>
+      <button type="button" data-sheet="Layout" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 10h18M10 10v11"/></svg>Layout</button>
+      <button type="button" data-sheet="Style" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0-2-6 4-6h2c6 0 4-12-6-12ZM7 12h.1M10 8h.1M15 8h.1"/></svg>Style</button>
+      <button type="button" data-sheet="History" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></svg>History</button>
+      <button type="button" data-sheet="Export" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export</button>
+    </nav>
   <div class="site-foot">Crafted with <a href="https://www.typescriptlang.org" target="_blank" rel="noopener">TypeScript</a>, <a href="https://shiki.style" target="_blank" rel="noopener">Shiki</a> and <a href="https://playwright.dev" target="_blank" rel="noopener">Playwright</a></div>
 </div>
 
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <div class="gallery-head">
+    <h2 id="gallery-title">Templates</h2>
+    <button type="button" id="gallery-save" class="btn">Save current</button>
+    <button type="button" id="gallery-close" aria-label="Close templates">×</button>
+  </div>
+  <form id="template-form" hidden>
+    <label for="template-name">Template name</label>
+    <input id="template-name" maxlength="60" required autocomplete="off">
+    <p class="hint">Saved in this browser only. Your branding stays separate.</p>
+    <button type="button" class="btn" id="cancel-save">Cancel</button>
+    <button type="submit" class="btn highlight">Save template</button>
+  </form>
+  <div id="gallery-browser">
+    <div class="gallery-search">
+      <input id="gallery-query" type="search" aria-label="Search templates" placeholder="Search templates">
+      <select id="gallery-layout" aria-label="Filter by layout"><option value="">Layouts</option><option value="diagram">Diagram</option><option value="stack">Stack</option><option value="columns">Columns</option><option value="grid">Grid</option></select>
+    </div>
+    <div id="gallery-filters" role="group" aria-label="Template collection">
+      <button data-collection="all" aria-pressed="true">All</button>
+      <button data-collection="favourites" aria-pressed="false">Favourites</button>
+      <button data-collection="mine" aria-pressed="false">My templates</button>
+    </div>
+    <div id="gallery-grid"></div>
+    <p id="gallery-empty" hidden></p>
+  </div>
+  <div id="gallery-detail" hidden>
+    <button id="gallery-back" class="linkbtn">‹ All templates</button>
+    <h3 id="detail-title"></h3>
+    <div id="detail-image"></div>
+    <div class="gallery-actions">
+      <button id="delete-template" class="btn">Delete</button>
+      <button id="use-template" class="btn highlight">Use template</button>
+    </div>
+  </div>
+  <p role="status" id="gallery-message"></p>
+</dialog>
+<dialog id="phone-sheet" aria-labelledby="sheet-title">
+  <header><h2 id="sheet-title"></h2><div id="revisions">
+    <button type="button" id="undo-source" aria-label="Undo source edit" disabled>↶</button>
+    <button type="button" id="redo-source" aria-label="Redo source edit" disabled>↷</button>
+  </div><button id="sheet-close" type="button" aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+  <div id="sheet-body"></div>
+</dialog>
 <dialog id="preview">
   <img id="preview-img" alt="Exported card">
   <div class="row"><span class="hint" id="preview-hint">Right-click or long-press the image to save it.</span><button class="btn" id="preview-close">Close</button></div>
@@ -282,376 +205,4 @@ dialog .row { display: flex; justify-content: space-between; align-items: center
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>/*__BUNDLE__*/</script>
-<script>
-(() => {
-  const SC = window.SocialCard;
-  const $ = (id) => document.getElementById(id);
-  const source = $('source'), example = $('example'), errorBox = $('error'), overflowBox = $('overflow');
-  const stage = $('stage'), stagebox = $('stagebox'), host = $('card-host');
-  const brandIds = { author: 'b-author', website: 'b-website', series: 'b-series', footer: 'b-footer', issue: 'b-issue', linkedin: 'b-linkedin', twitter: 'b-twitter', credit: 'b-credit' };
-  const envKeys = { author: 'CARD_AUTHOR', website: 'CARD_WEBSITE', series: 'CARD_SERIES', footer: 'CARD_FOOTER_MARK', issue: 'CARD_ISSUE_LABEL', linkedin: 'CARD_LINKEDIN', twitter: 'CARD_TWITTER', credit: 'CARD_CREDIT' };
-  const brandingFields = { author: 'author', website: 'website', series: 'series', footer: 'footerMark', issue: 'issueLabel', linkedin: 'linkedin', twitter: 'twitter', credit: 'credit' };
-  const NEW_CARD_TEMPLATE = [
-    '---', 'title: New card', 'subtitle: Replace this with your own subtitle.', "tags: []", '---', '',
-    '## Example', '```typescript', 'const example = true;', '```', '',
-  ].join('\n');
-  let downloads = null;
-  let lastCard = null;
-
-  // Card CSS: fonts + layout + every theme, once.
-  // The card CSS is written for a document that is nothing but cards, so its
-  // page-level rules (html/body/@page) are dropped before it joins this page.
-  const cardOnlyCss = SC.baseCss.replace(/^(html, body|body|@page)\s*\{[^}]*\}\s*$/gm, '');
-  const style = document.createElement('style');
-  document.head.appendChild(style);
-  const FONT_CSS = SC.FONT_CSS;
-  style.textContent = FONT_CSS + '\n' + cardOnlyCss + '\n' + SC.THEME_NAMES.map((n) => SC.getTheme(n).css).join('\n') + '\n#stage .card{break-after:auto}';
-
-  // Themes shipped in the core, then the sandbox-only custom option.
-  const themeSelEl = $('theme-sel');
-  for (const name of SC.THEME_NAMES) {
-    const opt = document.createElement('option'); opt.value = name; opt.textContent = name;
-    themeSelEl.insertBefore(opt, themeSelEl.lastElementChild);
-  }
-
-  // Examples.
-  for (const name of Object.keys(SC.examples)) {
-    const opt = document.createElement('option'); opt.value = name; opt.textContent = SC.examples[name].label; example.appendChild(opt);
-  }
-  $('langs-list').textContent = SC.SANDBOX_LANGUAGES.join(', ');
-  $('langs-pill').textContent = SC.SANDBOX_LANGUAGES.length + ' languages';
-
-  // Persistence (per-browser convenience only).
-  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-  // The app theme switch in the header needs no code here: controls.js, inlined in <head>, handles it.
-
-  const savedSource = store.get('scs:source');
-  source.value = savedSource ?? NEW_CARD_TEMPLATE;
-  try { const b = JSON.parse(store.get('scs:branding') || '{}'); for (const k in brandIds) if (b[k]) $(brandIds[k]).value = b[k]; } catch {}
-
-  function brandingValues() {
-    const values = {};
-    for (const k in brandIds) values[k] = $(brandIds[k]).value;
-    return values;
-  }
-  function branding() {
-    const values = brandingValues();
-    store.set('scs:branding', JSON.stringify(values));
-    const env = {};
-    for (const k in brandIds) if (values[k].trim()) env[envKeys[k]] = values[k];
-    return SC.brandingFromEnv(env);
-  }
-  // When served by server/index.ts, the container's own branding env vars (set when it
-  // was created) come back from api/branding. They fill in only the fields the visitor
-  // hasn't already set \u2014 via a saved localStorage value or by typing \u2014 never overriding
-  // a value already on the page. Opened without a server (a plain file, or a claude.ai
-  // artifact), the fetch fails and every field is left exactly as it was.
-  // Every API path here is relative (no leading slash): the page can be reverse-proxied
-  // under a subpath (e.g. example.com/social-card/) and still resolve requests against
-  // its own base URL instead of the domain root.
-  async function applyServerBranding() {
-    try {
-      const r = await fetch('api/branding', { signal: AbortSignal.timeout(800) });
-      if (!r.ok) return;
-      const { branding: defaults } = await r.json();
-      for (const k in brandIds) {
-        const el = $(brandIds[k]);
-        const value = defaults[brandingFields[k]];
-        if (!el.value && value) el.value = value;
-      }
-    } catch {}
-  }
-  function detectFormat(text) { return /^\uFEFF?\s*\{/.test(text) ? 'json' : 'markdown'; }
-  function loadRaw(text, format) { return format === 'json' ? JSON.parse(text.replace(/^﻿/, '')) : SC.parseMarkdown(text); }
-
-  // Layout and theme overrides, applied to the raw object before validation so
-  // layout rules (panel counts, line limits) are checked against the override.
-  const layoutSel = $('layout-sel'), themeSel = $('theme-sel'), palette = $('palette');
-  layoutSel.value = store.get('scs:layout') || '';
-  themeSel.value = store.get('scs:theme') || '';
-  layoutSel.addEventListener('change', () => { store.set('scs:layout', layoutSel.value); render(); });
-  themeSel.addEventListener('change', () => { store.set('scs:theme', themeSel.value); palette.hidden = themeSel.value !== 'custom'; render(); });
-  palette.hidden = themeSel.value !== 'custom';
-
-  // Custom theme: four colours plus the code palette, expanded into the full
-  // variable contract that src/themes/base.ts reads.
-  const pIds = { bg: 'p-bg', fg: 'p-fg', accent: 'p-accent', panel: 'p-panel', code: 'p-code' };
-  try { const saved = JSON.parse(store.get('scs:palette') || '{}'); for (const k in pIds) if (saved[k] !== undefined) { const el = $(pIds[k]); if (el.type === 'checkbox') el.checked = saved[k]; else el.value = saved[k]; } } catch {}
-  const customStyle = document.createElement('style'); document.head.appendChild(customStyle);
-  function paletteValues() { const v = {}; for (const k in pIds) { const el = $(pIds[k]); v[k] = el.type === 'checkbox' ? el.checked : el.value; } return v; }
-  function luminance(hex) { const n = parseInt(hex.slice(1), 16); const c = [16, 8, 0].map((s) => ((n >> s) & 255) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
-  function customThemeCss(p) {
-    const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
-    const darkPanel = luminance(p.panel) < 0.35;
-    const onPanel = darkPanel ? '#ffffff' : p.fg;          // colour to mix towards for text on the panel
-    const typeCss = SC.THEMES.light.css.match(/--font-display:[^;]+;\s*--font-sans:[^;]+;\s*--font-mono:[^;]+;\s*--h1-weight:[^;]+;\s*--h1-tracking:[^;]+;/)?.[0] ?? '';
-    return `.theme-custom {
-  --bg: ${p.bg}; --fg: ${p.fg}; --muted: ${mix(p.fg, 62, p.bg)}; --muted-2: ${mix(p.fg, 35, p.bg)};
-  --accent: ${p.accent}; --accent-title: ${p.accent}; --rule: ${mix(p.fg, 18, p.bg)};
-  --panel: ${p.panel}; --panel-border: ${mix(onPanel, darkPanel ? 8 : 12, p.panel)}; --panel-shadow: none;
-  --panel-header-bg: ${darkPanel ? 'transparent' : mix(onPanel, 6, p.panel)}; --panel-header-fg: ${mix(onPanel, darkPanel ? 60 : 70, p.panel)}; --panel-rule: ${mix(onPanel, 14, p.panel)};
-  --line-highlight: ${mix(p.accent, darkPanel ? 14 : 11, p.panel)}; --underline: #d9534f; --notes-fg: ${mix(onPanel, 84, p.panel)};
-  --good: ${darkPanel ? '#99ffe4' : '#66800b'}; --bad: ${darkPanel ? '#ff8080' : '#af3029'}; --badge-fg: ${darkPanel ? p.panel : p.bg}; --info: ${darkPanel ? '#60a5fa' : '#1d4ed8'};
-  ${typeCss} --panel-radius: 8px;
-}`;
-  }
-  function applyCustomTheme() {
-    const p = paletteValues();
-    store.set('scs:palette', JSON.stringify(p));
-    const css = customThemeCss(p);
-    SC.THEMES.custom = { name: 'custom', description: 'Sandbox custom theme', shikiTheme: p.code, fonts: SC.THEMES.light.fonts, css };
-    if (!SC.THEME_NAMES.includes('custom')) SC.THEME_NAMES.push('custom');
-    customStyle.textContent = css;
-  }
-  applyCustomTheme();
-  for (const k in pIds) $(pIds[k]).addEventListener('input', () => { applyCustomTheme(); schedule(); });
-  $('p-copy').addEventListener('click', async () => {
-    const p = paletteValues();
-    const ts = `import type { Theme } from './types.js';\n\n/** Generated in the sandbox; rename and register it in src/themes/index.ts. */\nexport const custom: Theme = {\n  name: 'custom',\n  description: 'Describe the look here.',\n  shikiTheme: '${p.code}',\n  fonts: [/* copy the fonts array from src/themes/design-tokens.ts */],\n  css: /* css */ \`\n${customThemeCss(p)}\n\`,\n};\n`;
-    try { await navigator.clipboard.writeText(ts); toast('Copied src/themes/custom.ts to the clipboard'); } catch { toast('Clipboard is not available here.'); }
-  });
-
-  // History: exported cards, saved to this browser's own IndexedDB — never to
-  // the server. Whoever else can reach this page (there's no auth) must not
-  // be able to see what another visitor exported, so nothing here is shared.
-  const HistoryStore = (() => {
-    let dbPromise;
-    function idb() {
-      dbPromise ??= new Promise((resolve, reject) => {
-        const req = indexedDB.open('social-card-sandbox', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('cards', { keyPath: 'id' });
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      return dbPromise;
-    }
-    function idbRun(mode, run) {
-      return idb().then((db) => new Promise((resolve, reject) => {
-        const tx = db.transaction('cards', mode);
-        const result = run(tx.objectStore('cards'));
-        tx.oncomplete = () => resolve(result && result.result);
-        tx.onerror = () => reject(tx.error);
-      }));
-    }
-
-    return {
-      async list() {
-        const all = await idbRun('readonly', (store) => store.getAll());
-        return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      },
-      async save(meta, blob) {
-        const record = { ...meta, id: crypto.randomUUID(), createdAt: new Date().toISOString(), blob };
-        await idbRun('readwrite', (store) => store.put(record));
-        return record;
-      },
-      async get(id) {
-        return idbRun('readonly', (store) => store.get(id));
-      },
-      async remove(id) {
-        await idbRun('readwrite', (store) => store.delete(id));
-      },
-      imageUrl(record) {
-        record._objectUrl ??= URL.createObjectURL(record.blob);
-        return record._objectUrl;
-      },
-    };
-  })();
-
-  const editingHint = $('editing-hint');
-
-  async function refreshHistory() {
-    let records;
-    try { records = await HistoryStore.list(); } catch (e) { toast(e.message); return; }
-    const list = $('history-list'), empty = $('history-empty');
-    $('history-count').textContent = records.length + (records.length === 1 ? ' saved' : ' saved');
-    if (!records.length) { list.hidden = true; empty.hidden = false; return; }
-    empty.hidden = true; list.hidden = false;
-    list.replaceChildren();
-    for (const record of records.slice(0, 60)) {
-      const tile = document.createElement('div');
-      tile.className = 'history-item'; tile.tabIndex = 0; tile.role = 'button';
-      const img = document.createElement('img'); img.src = HistoryStore.imageUrl(record); img.loading = 'lazy'; img.alt = '';
-      const title = document.createElement('span'); title.className = 'history-title'; title.textContent = record.title || 'Untitled';
-      const del = document.createElement('button'); del.className = 'history-del'; del.type = 'button'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete from history');
-      tile.append(img, title, del);
-      const open = () => openHistory(record.id);
-      tile.addEventListener('click', open);
-      tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      del.addEventListener('click', (e) => { e.stopPropagation(); removeHistory(record.id); });
-      list.appendChild(tile);
-    }
-  }
-
-  async function openHistory(id) {
-    const record = await HistoryStore.get(id);
-    if (!record) { toast('That card is no longer available.'); refreshHistory(); return; }
-    source.value = record.source;
-    store.set('scs:source', record.source);
-    layoutSel.value = record.layout || ''; themeSel.value = record.theme || '';
-    store.set('scs:layout', layoutSel.value); store.set('scs:theme', themeSel.value);
-    palette.hidden = themeSel.value !== 'custom';
-    if (themeSel.value === 'custom' && record.customPalette) {
-      for (const k in pIds) if (record.customPalette[k] !== undefined) $(pIds[k]).value = record.customPalette[k];
-      applyCustomTheme();
-    }
-    for (const k in brandIds) if (record.branding && record.branding[k] !== undefined) $(brandIds[k]).value = record.branding[k];
-    editingHint.textContent = 'Editing "' + (record.title || 'Untitled') + '" from history — Export saves this as a new entry.';
-    editingHint.hidden = false;
-    render();
-  }
-
-  async function removeHistory(id) {
-    if (!confirm('Delete this card from history? This cannot be undone.')) return;
-    try { await HistoryStore.remove(id); } catch (e) { toast(e.message); }
-    refreshHistory();
-  }
-
-  async function saveToHistory(scale, blob) {
-    try {
-      await HistoryStore.save({
-        title: (lastCard?.title || 'Untitled').slice(0, 200),
-        format: detectFormat(source.value),
-        source: source.value,
-        layout: layoutSel.value,
-        theme: themeSel.value,
-        customPalette: themeSel.value === 'custom' ? paletteValues() : undefined,
-        branding: brandingValues(),
-        scale, width: 1080 * scale, height: 1350 * scale,
-      }, blob);
-      refreshHistory();
-    } catch (e) { toast('History not saved: ' + e.message); }
-  }
-
-  $('new-card').addEventListener('click', () => {
-    source.value = NEW_CARD_TEMPLATE;
-    store.set('scs:source', NEW_CARD_TEMPLATE);
-    // A custom theme the user chose stays the app's theme; every other choice resets to "from source".
-    layoutSel.value = ''; store.set('scs:layout', '');
-    if (themeSel.value !== 'custom') { themeSel.value = ''; store.set('scs:theme', ''); }
-    palette.hidden = themeSel.value !== 'custom';
-    example.value = ''; loadedExample = ''; // New starts a blank card, not "still editing that example"
-    editingHint.hidden = true; editingHint.textContent = '';
-    render();
-    source.focus();
-  });
-
-  function fitScale() {
-    const s = stagebox.clientWidth / 1080;
-    stage.style.transform = 'scale(' + s + ')';
-  }
-  new ResizeObserver(fitScale).observe(stagebox);
-
-  let timer; let renderToken = 0;
-  function schedule() { clearTimeout(timer); timer = setTimeout(render, 250); }
-
-  async function render() {
-    const token = ++renderToken;
-    const text = source.value;
-    store.set('scs:source', text);
-    const format = detectFormat(text);
-    $('format-pill').textContent = format === 'json' ? 'JSON' : 'Markdown';
-    let card;
-    try {
-      const raw = loadRaw(text, format);
-      if (layoutSel.value && raw.kind !== 'diagram') raw.layout = layoutSel.value; // layouts arrange code panels only
-      if (themeSel.value) raw.theme = themeSel.value;
-      card = SC.validateCard(raw);
-    }
-    catch (e) { errorBox.textContent = e.message; errorBox.hidden = false; return; }
-    let html;
-    try { html = await SC.renderCard(card, branding()); }
-    catch (e) { errorBox.textContent = e.message; errorBox.hidden = false; return; }
-    if (token !== renderToken) return;
-    errorBox.hidden = true;
-    lastCard = card;
-    host.innerHTML = html;
-    stage.style.transform = 'none';
-    let fit;
-    try { fit = (0, eval)(SC.FIT_SCRIPT)[0]; } finally { fitScale(); }
-    const diagram = card.kind === 'diagram';
-    $('s-layout').textContent = diagram ? 'diagram' : card.layout; $('s-theme').textContent = card.theme;
-    $('s-panels').textContent = diagram ? '—' : card.panels.length;
-    $('s-font').textContent = diagram ? '—' : fit.fontSize + 'px';
-    const fitEl = $('s-fit');
-    if (fit.ok) { fitEl.textContent = '✓ fits'; fitEl.className = 'fit-ok'; overflowBox.hidden = true; }
-    else { fitEl.textContent = '✕ overflows'; fitEl.className = 'fit-bad'; overflowBox.textContent = 'The CLI would refuse this card: ' + fit.reason + '.'; overflowBox.hidden = false; }
-    for (const b of ['export-1', 'export-2', 'copy']) $(b).disabled = !fit.ok;
-  }
-
-  source.addEventListener('input', schedule);
-  source.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); const s = source.selectionStart, t = source.selectionEnd; source.setRangeText('  ', s, t, 'end'); schedule(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); render(); }
-  });
-  // Blanking the value on open (rather than after load) is what lets picking
-  // the *same* example twice in a row still fire "change" both times, while
-  // the closed control keeps showing which example is currently loaded.
-  let loadedExample = '';
-  example.addEventListener('mousedown', () => { example.value = ''; });
-  example.addEventListener('change', () => {
-    const name = example.value;
-    if (!name) return;
-    loadedExample = name;
-    source.value = SC.examples[name].content;
-    editingHint.hidden = true; editingHint.textContent = '';
-    render();
-    example.value = name; // reflect the loaded example instead of resetting to the placeholder
-  });
-  example.addEventListener('blur', () => {
-    if (!example.value) example.value = loadedExample; // dropdown opened, then dismissed without a pick
-  });
-  for (const k in brandIds) $(brandIds[k]).addEventListener('input', schedule);
-
-  // Export.
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
-  async function rasterise(scale) {
-    const card = host.querySelector('.card');
-    stage.style.transform = 'none';
-    try {
-      return await SC.toBlob(card, { width: 1080, height: 1350, pixelRatio: scale, cacheBust: false, skipAutoScale: true, fontEmbedCSS: FONT_CSS });
-    } finally { fitScale(); }
-  }
-  function filename(scale) {
-    const stem = (lastCard?.title || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'card';
-    return stem + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
-  }
-  async function exportPng(scale) {
-    const btn = $('export-' + scale); const label = btn.textContent; btn.disabled = true; btn.textContent = 'Rendering…';
-    try {
-      const blob = await rasterise(scale);
-      if (!blob) throw new Error('The browser could not rasterise the card.');
-      void saveToHistory(scale, blob);
-      if (downloads) {
-        try { await downloads.save({ filename: filename(scale), data: blob }); toast('Saved ' + filename(scale)); return; }
-        catch (e) { if (e && e.code === 'declined') return; }
-      } else if (!window.claude) {
-        // Plain browser (npm run sandbox): a normal download link works.
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename(scale);
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        toast('Downloaded ' + filename(scale)); return;
-      }
-      const img = $('preview-img'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob);
-      $('preview-hint').textContent = 'Right-click or long-press the image to save it (' + (scale * 1080) + ' × ' + (scale * 1350) + ').';
-      $('preview').showModal();
-    } catch (e) { toast(e.message); }
-    finally { btn.disabled = false; btn.textContent = label; }
-  }
-  async function copyPng() {
-    try {
-      const blob = await rasterise(1);
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      toast('Copied 1080 × 1350 PNG');
-    } catch (e) { toast('Copy is not available in this browser; use Export instead.'); }
-  }
-  $('export-1').addEventListener('click', () => exportPng(1));
-  $('export-2').addEventListener('click', () => exportPng(2));
-  $('copy').addEventListener('click', copyPng);
-  $('preview-close').addEventListener('click', () => $('preview').close());
-
-  if (window.claude && typeof window.claude.use === 'function') {
-    window.claude.use('downloads').then((d) => { downloads = d; if (d) $('export-hint').textContent = 'Exports save as PNG files. They are rasterised by your browser; the CLI\'s Chromium render is the canonical output.'; }).catch(() => {});
-  }
-
-  applyServerBranding().finally(() => { render(); refreshHistory(); });
-})();
-</script>
+<script>/*__STUDIO__*/</script>

@@ -9,6 +9,7 @@ import { formatFromPath, parseContent } from './content.js';
 import { capturePdf, capturePng, layoutDocument, openPage, withBrowser } from './renderer.js';
 import type { Card } from './schema.js';
 import { renderDocument } from './template.js';
+import { refreshDesignTokenThemes } from './themes/index.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json') as { version: string };
@@ -91,7 +92,7 @@ export async function main(argv: string[]): Promise<void> {
   const options = readOptions(values, inputs.length);
   if (!options.out && !options.pdfOnly) rejectDuplicateStems(inputs);
   const branding = loadBranding(options.env);
-  const cards = await loadCards(inputs);
+  const [cards] = await Promise.all([loadCards(inputs), refreshDesignTokenThemes()]);
 
   await withBrowser({ executablePath: process.env.CARD_BROWSER_PATH }, async (browser) => {
     const page = await openPage(browser, options.scale);
@@ -180,7 +181,9 @@ async function loadCards(files: string[]): Promise<LoadedCard[]> {
   return Promise.all(
     files.map(async (file) => {
       try {
-        const card = parseContent(await readFile(file, 'utf8'), formatFromPath(file));
+        const warnings: string[] = [];
+        const card = parseContent(await readFile(file, 'utf8'), formatFromPath(file), warnings);
+        warnings.forEach((warning) => console.error(`${file}: warning: ${warning}`));
         return { file, card };
       } catch (error) {
         throw new Error(`${file}: ${(error as Error).message}`);
@@ -201,7 +204,9 @@ function describeCard(card: Card): string {
 async function checkCards(files: string[]): Promise<void> {
   for (const file of files) {
     try {
-      const card = parseContent(await readFile(file, 'utf8'), formatFromPath(file));
+      const warnings: string[] = [];
+      const card = parseContent(await readFile(file, 'utf8'), formatFromPath(file), warnings);
+      warnings.forEach((warning) => console.error(`${file}: warning: ${warning}`));
       console.log(`Valid ${file} (${describeCard(card)})`);
     } catch (error) {
       console.error(`Invalid ${file}: ${(error as Error).message}`);

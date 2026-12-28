@@ -21,8 +21,8 @@ test('document embeds fonts, blocks nothing external, and escapes card text', as
     panels: [{ language: 'csharp', code: 'var x = "<tag>";' }],
   });
   const html = await renderDocument([card], branding);
-  assert.match(html, /@font-face\{font-family:"Inter";font-weight:400/);
-  assert.match(html, /@font-face\{font-family:"JetBrains Mono"/);
+  assert.match(html, /@font-face\{font-family:"MK Sans";font-weight:400/);
+  assert.match(html, /@font-face\{font-family:"MK Mono"/);
   assert.ok(!/https?:\/\//.test(html.replace(/<title>.*<\/title>/, '')), 'no external URLs');
   assert.ok(html.includes('<h1>Title &lt;b&gt;</h1>'));
   assert.ok(html.includes('A&amp;B'));
@@ -54,7 +54,7 @@ test('panel decorations render as classes, badges, notes and underlines', async 
   const html = await renderDocument([card], branding);
   assert.ok(html.includes('layout-columns theme-dark panels-2'));
   assert.match(html, /style="--h1:58px;/);
-  assert.ok(html.includes('font-family:"JetBrains Mono"'));
+  assert.ok(html.includes('font-family:"MK Mono"'));
   assert.ok(html.includes('<section class="panel verdict-bad" style="--weight:5">'));
   assert.ok(html.includes('<span class="badge">✓</span>'));
   assert.ok(html.includes('<li>slow &lt;x&gt;</li>'));
@@ -72,10 +72,10 @@ test('multi-card documents include every used theme once', async () => {
   assert.equal(html.match(/<main class="card/g)?.length, 3);
   assert.equal(html.match(/\.theme-light \{/g)?.length, 1);
   assert.equal(html.match(/\.theme-dark \{/g)?.length, 1);
-  assert.equal(html.match(/font-family:"Inter";font-weight:400/g)?.length, 1, 'shared font embedded once');
+  assert.equal(html.match(/font-family:"MK Sans";font-weight:400/g)?.length, 1, 'shared font embedded once');
 });
 
-test('light and dark take their palette and Inter and JetBrains Mono faces from @manjunathhk/design-tokens', async () => {
+test('light and dark take their palette and MK Sans and MK Mono faces from @manjunathhk/design-tokens', async () => {
   const base = { title: 'T', subtitle: 'S', panels: [{ language: 'csharp', code: 'x' }] };
   const html = await renderDocument(
     [validateCard({ ...base, theme: 'light' }), validateCard({ ...base, theme: 'dark' })],
@@ -86,7 +86,7 @@ test('light and dark take their palette and Inter and JetBrains Mono faces from 
   assert.match(html, new RegExp(`\\.theme-light \\{\\s*--bg: ${light['color.bg']};`));
   assert.match(html, new RegExp(`\\.theme-dark \\{\\s*--bg: ${dark['color.bg']};`));
   assert.equal(
-    html.match(/font-family:"JetBrains Mono";font-weight:400/g)?.length,
+    html.match(/font-family:"MK Mono";font-weight:400/g)?.length,
     1,
     'font files shared by the two themes are embedded once',
   );

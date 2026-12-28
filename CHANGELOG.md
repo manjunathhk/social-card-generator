@@ -2,16 +2,61 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [3.4.0] - 2026-10-30
+## [5.4.0] - 2026-12-28
 
 ### Added
 
-- Diagram cards. A JSON card with `"kind": "diagram"` keeps the masthead, title, subtitle, insight, footer, theme and branding, and replaces the code panels with an architecture diagram: up to 10 nodes on a three-column grid (eyebrow, badge, title, up to 3 lines, optional tone), up to 14 orthogonal edges between named anchors such as `"db.right@0.2"`, bus edges for fan-out and fan-in, up to 2 dashed group frames, and a legend whose entries map to theme tones (`info`, `accent`, `success`, `danger`, `muted`). Edges are routed in the browser from the measured node boxes; there is no auto-layout. Validation names the field for unknown nodes or anchors, edge types missing from the legend, two nodes in one cell, and over-long labels on left/right edges (8 characters, since they sit in a column gutter). A diagram that overflows its space, or an explicitly placed edge label that leaves it, fails the render like code that cannot fit; a default-placed label flips sides instead. Markdown cannot declare a diagram card. New examples `background-workers.json` and `cache-aside.json` are in `sample/`, the sandbox picker and the carousel; the JSON Schema, README, `docs/TECHNIQUES.md` and the `social-card-source` skill document the format. (#62)
+- Diagram cards. A JSON card with `"kind": "diagram"` keeps the masthead, title, subtitle, insight, footer, theme and branding, and replaces the code panels with an architecture diagram: up to 10 nodes on a three-column grid (eyebrow, badge, title, up to 3 lines, optional tone), up to 14 orthogonal edges between named anchors such as `"db.right@0.2"`, bus edges for fan-out and fan-in, up to 2 dashed group frames, and a legend whose entries map to theme tones (`info`, `accent`, `success`, `danger`, `muted`). Edges are routed in the browser from the measured node boxes; there is no auto-layout. Validation names the field for unknown nodes or anchors, edge types missing from the legend, two nodes in one cell, and over-long labels on left/right edges (8 characters, since they sit in a column gutter). A diagram that overflows its space, or an explicitly placed edge label that leaves it, fails the render like code that cannot fit; a default-placed label flips sides instead. Markdown cannot declare a diagram card. New examples `background-workers.json` and `cache-aside.json` are in `sample/`, the Studio template gallery and the carousel; the JSON Schema, README, `docs/TECHNIQUES.md` and the `social-card-source` skill document the format. (#62)
 - `--info` joins the theme contract, for the HTTP-style diagram tone. `light` and `dark` take it from the design tokens' `color.info`; the sandbox's custom palette sets it too.
 
 ### Changed
 
 - Internally, a validated card is a union of `CodeCard` and `DiagramCard`, told apart by `kind` (default `code`). Existing code cards need no change and render exactly as before, pixel for pixel.
+
+## [5.3.0] - 2026-12-28
+
+### Added
+
+- Edit cards on phones with a live preview and bottom controls for Content, Layout, Style, History and Export. Import files, focus on source, zoom, undo edits, recover drafts and share PNGs on supported devices. (#112, #113, #114)
+- Edit card fields and code panels in Visual mode or switch to Markdown or JSON in Source. Both modes share the same draft on desktop and mobile. (#115)
+- Search the template gallery, filter by layout, mark favourites and save personal templates in your browser. The gallery replaces the examples dropdown. (#117)
+
+### Changed
+
+- Split Studio into editor, mobile, storage and styling modules while keeping the single-file sandbox build. Updated the navigation guide and screenshots for both layouts. (#116)
+
+## [5.2.0] - 2026-12-06
+
+### Changed
+
+- Fetch `@manjunathhk/design-tokens` `/v2/` from `design.manjunathhk.in` at runtime by default with silent fallback to the bundled npm package when offline, slow, or invalid. Both the CLI (`v2/tokens.json` before rendering, keeping zero external URLs in generated card HTML) and the sandbox (`v2/tokens.css` after the inlined fallback stylesheet plus `v2/tokens.json` for live card previews and PNG exports) pick up `2.x` palette updates immediately without a code change or redeploy. (#108)
+
+## [5.1.0] - 2026-12-06
+
+### Changed
+
+- `@manjunathhk/design-tokens` updated to 2.1.0. The `light` and `dark` themes and the sandbox UI now use the Steel and orange (light) and Warm black and gold (dark) palettes, light `danger` moves to `#9F1239`, and the sandbox theme switch picks up the `controls.js` `MutationObserver` `addedNodes` fix. Fonts and token names are unchanged; `sample/*` and `docs/images/guide/*` are regenerated. (#107)
+
+## [5.0.0] - 2026-12-03
+
+### Changed
+
+- **Breaking: the `light` and `dark` themes take the clay and pine palette from `@manjunathhk/design-tokens` 2.0.0** (was 1.x, amber on stone), so every card's colours change. Cards are now set in MK Display (Familjen Grotesk), MK Sans (Figtree) and MK Mono (Spline Sans Mono) instead of Inter and JetBrains Mono. Card source is unchanged. Heading letter-spacing is `-0.01em`, looser than the tokens' display value, which is too tight for the new display face. The sample images, the sandbox guide screenshots (`docs/images/guide/*`), README gallery, font notices and docs are updated to match. (#99)
+- Sandbox: the preview fits the screen (with a Fit / 100% toggle) so the whole card and the Export bar stay visible; Export PNG 2160 × 2700 is the one highlighted button; layout and theme are labelled segmented controls ("Use card setting"); New card asks before discarding edits; the stage and card have their own surface and hairline in light mode; `lang="en"` and accessible names added. (#101)
+- The sandbox is usable on a phone and its help is quieter: under 600px, Edit and Preview become tabs and Export is a sticky bottom bar. The syntax help moves into a "Syntax help" disclosure with the check and cross emoji spelled out in words, the non-interactive Markdown and language-count pills are gone, the status line is a Fits/Overflow chip with a Details toggle, the Export hint reads "Browser exports can differ slightly from the CLI render", and an empty History shows a single line. (#102)
+- The sandbox editor has line numbers, a fold toggle for the front matter, and accepts a dropped `.md` or `.json` file (asking before it replaces unsaved edits, as New does now too). Ctrl/Cmd+E exports the 2× PNG, and every button and select is at least 44px tall. (#103)
+
+## [4.0.0] - 2026-12-02
+
+### Changed
+
+- **Breaking: Node 26 or newer is required.** `engines.node` is now `>=26` (was `>=24`), and installing on Node 24 prints an engine warning. Development (`.nvmrc`), CI and both Docker stages (`node:26-slim`) run Node 26 LTS, and `@types/node` follows the 26.x line. No card source, CLI or server behaviour changes. (#93)
+
+## [3.4.0] - 2026-10-31
+
+### Added
+
+- Warn about unknown card and panel fields, including ignored Markdown front-matter panels. Unknown fields will become errors in the next major version. (#72)
 
 ## [3.3.9] - 2026-10-30
 

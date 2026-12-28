@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/manjunathhk/social-card-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/manjunathhk/social-card-generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node 24+](https://img.shields.io/badge/node-%3E%3D24-brightgreen.svg)](.nvmrc)
+[![Node 26+](https://img.shields.io/badge/node-%3E%3D26-brightgreen.svg)](.nvmrc)
 
 Turn a Markdown file into a polished 1080 × 1350 technical social card (or a JSON file into an architecture diagram card), or a whole folder of them into a LinkedIn carousel PDF. Syntax highlighting comes from [Shiki](https://shiki.style) (the same grammars VS Code uses); layout and capture come from headless Chromium via [Playwright](https://playwright.dev). Nothing touches the network at render time, and a card that would overflow fails loudly instead of clipping.
 
@@ -42,7 +42,7 @@ All ten, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf). 
 
 ## Quick start
 
-Requires Node.js 24 or newer.
+Requires Node.js 26 or newer.
 
 ```sh
 git clone https://github.com/manjunathhk/social-card-generator.git
@@ -219,16 +219,16 @@ Edges are orthogonal with at most two bends, drawn in the browser from the measu
 
 ### Themes
 
-| Theme   | Ground and ink                             | Code panels                              | Type                                    |
-| ------- | ------------------------------------------ | ---------------------------------------- | --------------------------------------- |
-| `light` | Shared design tokens, light, drafting grid | Surface, `github-light`, hairline border | Inter, JetBrains Mono (from the tokens) |
-| `dark`  | Shared design tokens, dark, drafting grid  | Surface, `github-dark`, hairline border  | Inter, JetBrains Mono (from the tokens) |
+| Theme   | Ground and ink                             | Code panels                              | Type                                           |
+| ------- | ------------------------------------------ | ---------------------------------------- | ---------------------------------------------- |
+| `light` | Shared design tokens, light, drafting grid | Surface, `github-light`, hairline border | MK Display, MK Sans, MK Mono (from the tokens) |
+| `dark`  | Shared design tokens, dark, drafting grid  | Surface, `github-dark`, hairline border  | MK Display, MK Sans, MK Mono (from the tokens) |
 
 `print`, `vesper`, `denim` and `denim-dark` were removed in 3.0.0; a card that names one is rejected with the list of valid themes.
 
 A theme sets colours, typefaces and panel shape through custom properties; layouts set sizes and spacing through their own tokens. The two never overlap, so any theme works with any layout. Only the fonts of the themes a document uses are embedded. Diagram tones use the same tokens: `info` is the tokens' info colour, `accent` the accent, `success` and `danger` the verdict colours, `muted` the muted text.
 
-The `light` and `dark` themes take every colour, font family, weight and radius from the [`@manjunathhk/design-tokens`](https://github.com/manjunathhk/design-tokens) npm package at build time, so a palette release reaches them with a dependency bump. The tokens are inlined rather than linked from `design.manjunathhk.in`, because a card is rendered with no network. A card is a fixed image, so light and dark are two themes rather than one that follows the viewer's OS.
+The `light` and `dark` themes fetch the live `/v2/tokens.json` from `design.manjunathhk.in` at runtime (in both the CLI and the sandbox) and fall back silently to the [`@manjunathhk/design-tokens`](https://github.com/manjunathhk/design-tokens) npm package when offline or unreachable. Resolved values and fonts are inlined into the generated HTML before Chromium renders, so the rendered document itself never touches the network. A card is a fixed image, so light and dark are two themes rather than one that follows the viewer's OS.
 
 ### Layouts
 
@@ -265,6 +265,8 @@ During development run it as `npm run card -- <args>`. A directory input renders
 ```sh
 npm run card -- posts/2026-09-caching --pdf out/caching-carousel.pdf --scale 2
 ```
+
+Unknown card and panel fields produce warnings, including suggestions for close names. The CLI writes warnings to stderr, and the sandbox shows them beside the preview. Warnings do not prevent rendering or make `--check` fail. Markdown panels come from the body, so a front-matter `panels` value is ignored with a warning. The JSON Schema flags unknown fields in editors.
 
 `--check` runs the parser and validator only: text limits, panel counts per layout and lines per panel. It reports every invalid input with the field that failed (`panels[1].notes[0] must be 1–70 characters.`) and exits non-zero if any failed, which makes it a fast pre-commit or CI step. It cannot tell whether the code fits at the layout's minimum font size; only a real render measures that.
 
@@ -327,15 +329,17 @@ The skill's limits tables are tested against `src/schema.ts`, and it points agen
 
 ## Browser sandbox
 
-The same core runs in a browser for quick experiments: a Markdown or JSON editor with live preview, layout and theme pickers, a custom palette editor that can be copied out as a theme file, and PNG export.
+[Social Card Studio](https://social-card.apps.manjunathhk.in/) lets you edit a card in **Visual** or **Source** mode with a live preview. Choose **Templates** to browse examples or save a personal template. On phones, tap the preview or **Content** to edit, then use **Layout**, **Style**, **History** and **Export** along the bottom. See the [illustrated guide](docs/PORTAL_NAVIGATION_GUIDE.md).
 
 ```sh
 npm run sandbox        # writes out/sandbox.html
 ```
 
-Open `out/sandbox.html` directly in a browser, or use the copy CI deploys to this repository's GitHub Pages site, https://social-card.apps.manjunathhk.in/, on every push to `main`. That copy has no server behind it, so its branding fields start blank. It has no server, no build watcher and no network dependency: its own UI uses the same design tokens and typefaces as the `light` and `dark` themes, inlined at build time. The header's System / Light / Dark switch sets the app's theme (System follows your OS setting, and the choice is remembered in that browser); it is the design system's `controls.js`, inlined like the tokens. It only affects the page, not the card, which keeps its own Theme picker. The PNGs it exports are rasterised by the browser and are close to the CLI's output but not byte-identical; PDF carousels and the full Shiki language list remain CLI features. The sandbox is a development aid and a prototype for a future hosted editor; see the section on running the core in the browser in [docs/TECHNIQUES.md](docs/TECHNIQUES.md).
+Open `out/sandbox.html` directly in a browser. Rebuild after switching branches. CI deploys the GitHub Pages copy on pushes to `main`. Studio includes fallback design tokens and fonts. The desktop header or mobile **Settings** controls the app's appearance independently of the card theme. You can copy a custom palette out as a theme file.
 
-It also has a **New** button to start a blank card, and a **History** panel: every PNG you export is kept — source, layout, theme and branding included — so you can reopen it later and pick up editing where you left off. History is append-only: reopening and exporting again adds a new entry rather than overwriting the old one. History always lives in that browser's own storage (IndexedDB), whether the page is opened as a plain file or served — see the next section for why.
+**New card** starts a fresh card. Drafts, favourites, personal templates and branding stay in the current browser. **History** stores PNG exports and editable snapshots in IndexedDB. Reopening a card and exporting it again creates another entry. See [Studio architecture](docs/STUDIO_ARCHITECTURE.md) for storage and deployment details.
+
+Browser PNGs can differ slightly from CLI output. PDF carousels and the full Shiki language list remain CLI features.
 
 ## Running it as a server (Docker)
 
@@ -538,4 +542,4 @@ Snappify is the nearest match on carousels, but it's closed SaaS with no self-ho
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Embedded typefaces (Inter and JetBrains Mono) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE). Embedded typefaces (Familjen Grotesk, Figtree and Spline Sans Mono) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

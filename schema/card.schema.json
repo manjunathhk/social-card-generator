@@ -5,6 +5,7 @@
   "description": "A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card (\"kind\": \"diagram\", JSON only) has a diagram. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges) are checked by the renderer, not here.",
   "type": "object",
   "required": ["title", "subtitle"],
+  "additionalProperties": false,
   "properties": {
     "$schema": {
       "type": "string",
@@ -15,6 +16,7 @@
       "enum": ["code", "diagram"],
       "default": "code"
     },
+    "sandboxLabel": { "type": "string", "description": "Optional example picker label; ignored by the renderer." },
     "title": {
       "type": "string",
       "description": "First title line. At most 70 characters.",
@@ -248,6 +250,7 @@
     "panel": {
       "type": "object",
       "required": ["language", "code"],
+      "additionalProperties": false,
       "properties": {
         "label": {
           "type": "string",

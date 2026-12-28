@@ -6,7 +6,6 @@ import {
   DIAGRAM_TOKENS,
   LAYOUT_RULES,
   type Card,
-  type CodeCard,
   type Diagram,
   type DiagramCard,
   type DiagramGroup,
@@ -48,13 +47,8 @@ ${bodies.join('\n')}
 </html>`;
 }
 
-export async function renderCard(card: Card, branding: Branding): Promise<string> {
+export async function renderCard(card: Card, branding: Branding, theme = getTheme(card.theme)): Promise<string> {
   if (card.kind === 'diagram') return renderDiagramCard(card, branding);
-  return renderCodeCard(card, branding);
-}
-
-async function renderCodeCard(card: CodeCard, branding: Branding): Promise<string> {
-  const theme = getTheme(card.theme);
   const rule = LAYOUT_RULES[card.layout];
   const panels = await Promise.all(card.panels.map((panel) => renderPanel(panel, theme.shikiTheme)));
   const classes = ['card', `layout-${card.layout}`, `theme-${card.theme}`, `panels-${card.panels.length}`];

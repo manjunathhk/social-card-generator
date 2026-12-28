@@ -43,6 +43,7 @@ export function buildCardSchema(): JsonSchema {
       'A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card ("kind": "diagram", JSON only) has a diagram. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges) are checked by the renderer, not here.',
     type: 'object',
     required: ['title', 'subtitle'],
+    additionalProperties: false,
     properties: {
       $schema: {
         type: 'string',
@@ -53,6 +54,7 @@ export function buildCardSchema(): JsonSchema {
         enum: [...CARD_KINDS],
         default: 'code',
       },
+      sandboxLabel: { type: 'string', description: 'Optional example picker label; ignored by the renderer.' },
       title: text('title', 'First title line.', { required: true }),
       highlight: text('highlight', 'Second title line, in the accent colour.'),
       subtitle: text('subtitle', 'One or two sentences under the title.', { required: true }),
@@ -91,6 +93,7 @@ export function buildCardSchema(): JsonSchema {
       panel: {
         type: 'object',
         required: ['language', 'code'],
+        additionalProperties: false,
         properties: {
           label: text('label', 'Panel header text. Defaults to the language name.', { required: true }),
           language: {

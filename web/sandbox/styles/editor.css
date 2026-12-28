@@ -1,0 +1,210 @@
+.mode-bar,
+.tag-row,
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mode-bar,
+.panel-row {
+  justify-content: space-between;
+}
+.mode-bar .seg {
+  display: flex;
+  flex: 1;
+}
+.mode-bar .seg button {
+  flex: 1;
+}
+#visual[hidden],
+#editor[hidden],
+#desktop-edits[hidden] {
+  display: none;
+}
+.visual-fields,
+.panel-editor,
+.visual-fields label,
+.tag-editor {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.visual-fields,
+.panel-editor {
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.visual-fields label span,
+.tag-editor > span {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.visual-fields :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font: 16px/1.4 var(--sans);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.visual-fields textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.visual-fields textarea.visual-code {
+  font-family: var(--mono);
+  min-height: 175px;
+  tab-size: 2;
+}
+.visual-fields details label {
+  margin-top: 10px;
+}
+.visual-fields summary {
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+.tag-row input {
+  flex: 1 1 110px;
+}
+.tag-row .btn,
+.panel-row .btn {
+  padding: 7px 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.panel-editor {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.panel-tabs {
+  justify-content: flex-start;
+}
+.panel-tabs button {
+  min-width: 44px;
+  touch-action: none;
+}
+.panel-tabs button[aria-pressed='true'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+@media (max-width: 600px) {
+  #desktop-edits {
+    display: none;
+  }
+  #phone-sheet .mode-bar .seg {
+    display: flex;
+  }
+  #phone-sheet .mode-bar .seg button {
+    min-height: 44px;
+  }
+  #phone-sheet .mode-bar .seg button::before {
+    display: none;
+  }
+  #phone-sheet[data-view='Content'] #edit-pane #error:not([hidden]),
+  #phone-sheet[data-view='Content'] #mode-notice:not([hidden]) {
+    grid-row: 2;
+    position: sticky;
+    top: 50px;
+    z-index: 1;
+    background: var(--surface-2);
+    margin: 0;
+    max-height: 68px;
+    overflow: auto;
+  }
+  #phone-sheet[data-view='Content'] #mode-notice:not([hidden]) {
+    grid-row: 3;
+  }
+  #phone-sheet .visual-fields textarea:not(.visual-code) {
+    height: 72px;
+  }
+  #phone-sheet #editor:not(.focused) textarea {
+    height: max(110px, calc(var(--edit-height) - 238px));
+  }
+  #phone-sheet[data-view='Content'] #sheet-body {
+    padding-bottom: 10px;
+  }
+}
+.editor {
+  position: relative;
+  background: var(--editor-bg);
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-2);
+}
+.editor-bar .btn {
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.editor-bar .hint {
+  margin-left: auto;
+}
+.editor-body {
+  display: flex;
+}
+.gutter {
+  flex: none;
+  overflow: hidden;
+  height: 520px;
+  padding: 16px 0;
+  text-align: right;
+  user-select: none;
+  color: var(--faint);
+  border-right: 1px solid var(--rule);
+  font: 15px/1.6 var(--mono);
+}
+.gutter div {
+  padding: 0 10px 0 12px;
+  white-space: pre;
+}
+.gutter .fold-row {
+  color: var(--accent);
+}
+.editor.drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+}
+.editor textarea {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 520px;
+  resize: vertical;
+  padding: 16px 18px;
+  background: transparent;
+  color: var(--editor-ink);
+  border: 0;
+  font: 15px/1.6 var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  /* This is a card source, not prose: every "#" the user types must render as its own glyph, never
+     merged into a font ligature (some monospace webfonts substitute a narrower glyph for "##" at
+     end-of-line), or counting heading hashes becomes unreliable. */
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0,
+    'dlig' 0;
+}
+.editor textarea:focus-visible {
+  outline-offset: -2px;
+}
+.editor textarea {
+  resize: none;
+}
