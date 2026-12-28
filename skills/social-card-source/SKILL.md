@@ -227,6 +227,24 @@ Any theme works with any layout.
 
 Author, website, series, social handles and the issue label come from `CARD_*` environment variables (a `.env` file for the CLI, container env on a server) or from the Branding fields in the sandbox UI. Never put them in card source. Unknown keys are ignored, so an `author` field does nothing and hides the mistake.
 
+## Edit in [Social Card Studio](https://social-card.apps.manjunathhk.in)
+
+On a phone, open **Content** to reach the editor and **Templates**. On desktop, the editor sits beside the preview. To keep a draft before loading a template, choose **Templates → Save current**.
+
+For a **code card**, edit the title and panels in **Visual** or switch to **Source** to edit the same draft as Markdown or JSON. To load an existing file, drop it onto the desktop Source editor or use **Content → Source → Import** on a phone.
+
+For a **diagram**, open **Templates** and choose **Diagram** in the **Layouts** filter. Pick the example closest to the flow you want to draw.
+
+| Gallery title              | Use it to show                                |
+| -------------------------- | --------------------------------------------- |
+| Scale the workers,         | A queue distributing jobs to several workers  |
+| Cache-aside,               | Cache hits, misses and eviction after a write |
+| Run CI checks in parallel. | Parallel checks joining at a release gate     |
+| When can an order          | Allowed transitions between states            |
+| Should you retry           | A decision tree with branching outcomes       |
+
+Select **Use template** and edit the JSON in **Source**. To rename a box, change its `title` and keep its `id` so existing edges still connect. **Layout** only arranges code panels. Move diagram nodes with `col` and `row`, then check the preview for arrows crossing boxes or labels. Confirm **Fits** before exporting.
+
 ## Verify before handing over
 
 With a shell, validate text limits, panel counts and line counts without launching a browser:
@@ -237,7 +255,7 @@ npx @manjunathhk/social-card-generator --check card.md
 
 `--check` needs no browser. A full render does: run `npx -p @manjunathhk/social-card-generator playwright install chromium` once (a bare `npx playwright` may fetch a Playwright whose Chromium build does not match), or set `CARD_BROWSER_PATH` to an existing Chromium. `--check` exits non-zero and names the failing field, such as `panels[1].notes[0]` or `diagram.edges[3].to`. It cannot tell whether the code fits at the minimum font size, or a diagram fits its space; only a real render (the same command without `--check`) measures that.
 
-Without a shell, paste the source into the hosted sandbox at https://social-card.apps.manjunathhk.in, which renders a live preview and shows the same errors. The sandbox bundles these languages only: `csharp`, `typescript`, `javascript`, `json`, `jsonc`, `yaml`, `sql`, `shellscript`, `powershell`, `python`, `go`, `java`, `html`, `css`, `xml`, `docker`, `nginx`. Any other language needs the CLI. Diagram cards need no language and work in the sandbox.
+Without a shell, paste the card into **Source** in Studio and check the live preview for errors. The sandbox bundles these languages only: `csharp`, `typescript`, `javascript`, `json`, `jsonc`, `yaml`, `sql`, `shellscript`, `powershell`, `python`, `go`, `java`, `html`, `css`, `xml`, `docker`, `nginx`. Any other language needs the CLI. Diagram cards need no language and work in the sandbox.
 
 ## Authoritative limits
 
