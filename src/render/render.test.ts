@@ -164,3 +164,64 @@ test('a diagram that does not fit fails instead of clipping (AC 7)', async () =>
     assert.match(placed.reason ?? '', /the label of diagram\.edges\[0\] leaves the diagram; try labelSide "left"/);
   });
 });
+
+test('diagram labels flip inward or report explicit placement beyond the top and bottom', async () => {
+  const nodes = Array.from({ length: 8 }, (_, i) => ({
+    id: 'n' + i,
+    col: 1 + (i % 2),
+    row: 1 + Math.floor(i / 2),
+    title: 'Node',
+    lines: ['First', 'Second', 'Third'],
+  }));
+  await withBrowser(browserOptions, async (browser) => {
+    const page = await openPage(browser, 1);
+    const render = async (from: string, to: string, labelSide?: string) => {
+      const card = validateCard({
+        kind: 'diagram',
+        title: 'T',
+        subtitle: 'S',
+        diagram: {
+          legend: [{ id: 'x', label: 'X', tone: 'info' }],
+          nodes,
+          edges: [{ from, to, type: 'x', label: 'Label', labelSide }],
+        },
+      });
+      const [fit] = await layoutDocument(page, await renderDocument([card], branding));
+      return fit;
+    };
+    const top = await render('n0.top', 'n1.top', 'above');
+    assert.match(top.reason ?? '', /diagram\.edges\[0\] leaves the diagram; try labelSide "below"/);
+    const bottom = await render('n6.bottom', 'n7.bottom', 'below');
+    assert.match(bottom.reason ?? '', /diagram\.edges\[0\] leaves the diagram; try labelSide "above"/);
+    const automatic = await render('n0.top', 'n1.top');
+    assert.ok(automatic.ok, automatic.reason);
+    assert.ok(await page.locator('.dg-label').evaluate((el) => (el as SVGGElement).getBBox().y >= 0));
+  });
+});
+
+test('fan-out buses leave room for visible arrowheads at zero and small offsets', async () => {
+  const card = await loadExample('background-workers.json');
+  assert.equal(card.kind, 'diagram');
+  if (card.kind !== 'diagram') return;
+  const bus = card.diagram.edges.find((edge) => edge.to.length > 1)!;
+  card.diagram.edges = [bus];
+  await withBrowser(browserOptions, async (browser) => {
+    const page = await openPage(browser, 1);
+    for (const offset of [0, 1, 30]) {
+      bus.busOffset = offset;
+      const [fit] = await layoutDocument(page, await renderDocument([card], branding));
+      assert.ok(fit.ok, fit.reason);
+      const heads = await page.locator('.dg-head').evaluateAll((paths) =>
+        paths.map((path) => {
+          const box = path.getBoundingClientRect();
+          return box.width * box.height;
+        }),
+      );
+      assert.equal(heads.length, bus.to.length);
+      assert.ok(
+        heads.every((area) => area > 0),
+        'collapsed arrowhead at offset ' + offset,
+      );
+    }
+  });
+});

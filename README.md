@@ -217,7 +217,7 @@ A diagram card keeps the masthead, title, subtitle, insight and footer, and repl
 | `groups` | Up to 2 dashed frames with a caption on the bottom edge, placed like nodes; they may overlap nodes.                                                                          |
 | `edges`  | Up to 14. `from` and `to` are anchors such as `"db.right@0.2"` (node, side, position along the side). `type` names a legend id. `label`, `sublabel`, `labelSide`.            |
 
-Edges are orthogonal with at most two bends, drawn in the browser from the measured node boxes; there is no auto-layout and no obstacle avoidance, so the anchors are the route. Several anchors on one end make a bus (fan-out or fan-in), and `busOffset` sets how far the bus sits from the many-ended side. A label on an edge between two left/right anchors sits in a column gutter, so it is limited to 8 characters. A diagram that overflows its space, or an explicitly placed label that leaves it, fails the render with the field to change, the same way code that cannot fit does.
+Edges are orthogonal with at most two bends, drawn in the browser from the measured node boxes; there is no auto-layout and no obstacle avoidance, so the anchors are the route. Several anchors on one end make a bus (fan-out or fan-in), and `busOffset` sets how far the bus sits from the many-ended side. Fan-out buses reserve at least 11 px for arrowheads, even when the requested offset is smaller. A label on an edge between two left/right anchors sits in a column gutter, so it is limited to 8 characters. A diagram that overflows its space, or an explicitly placed label that leaves it, fails the render with the field to change, the same way code that cannot fit does.
 
 ### Themes
 

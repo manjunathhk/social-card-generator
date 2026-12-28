@@ -106,7 +106,8 @@ const routeDiagram = (card) => {
   const opposite = { above: 'below', below: 'above', left: 'right', right: 'left' };
   const fits = (element) => {
     const box = element.getBBox();
-    return box.x >= -TOLERANCE && box.x + box.width <= stage.clientWidth + TOLERANCE;
+    return box.x >= -TOLERANCE && box.x + box.width <= stage.clientWidth + TOLERANCE
+      && box.y >= -TOLERANCE && box.y + box.height <= stage.clientHeight + TOLERANCE;
   };
 
   const place = (edge, group, p, q, side) => {
@@ -146,7 +147,9 @@ const routeDiagram = (card) => {
       const many = fanOut ? to : from;
       const near = fanOut ? Math.min(...many.map((p) => p.y)) : Math.max(...many.map((p) => p.y));
       const towardOne = one.y < near ? -1 : 1;
-      const busY = edge.busOffset === undefined ? (one.y + near) / 2 : near + towardOne * edge.busOffset;
+      // Fan-out branches need at least one arrowhead of clearance at the receiving nodes.
+      const offset = edge.busOffset ?? Math.abs(one.y - near) / 2;
+      const busY = near + towardOne * (fanOut ? Math.max(HEAD, offset) : offset);
       const xs = [one.x, ...many.map((p) => p.x)];
       const bus = [[Math.min(...xs), busY], [Math.max(...xs), busY]];
       draw(bus, group, false);

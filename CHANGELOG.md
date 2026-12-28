@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Internally, a validated card is a union of `CodeCard` and `DiagramCard`, told apart by `kind` (default `code`). Existing code cards need no change and render exactly as before, pixel for pixel.
 
+### Fixed
+
+- Diagram labels now stay within the top and bottom edges of the stage. Fan-out arrows remain visible at zero and small bus offsets. (#62)
+
 ## [5.3.0] - 2026-12-28
 
 ### Added
