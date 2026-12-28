@@ -1,0 +1,152 @@
+{
+  "kind": "diagram",
+  "title": "When can an order",
+  "highlight": "be cancelled?",
+  "subtitle": "Follow an order from checkout to delivery. Once the carrier has it, a customer needs a return instead.",
+  "tags": ["State machine", "Orders", "Fulfilment"],
+  "issue": "10",
+  "theme": "light",
+  "sandboxLabel": "diagram · light, State machine",
+  "insight": "Check the current state and save the transition in one transaction. That keeps a late cancellation from racing with shipment.",
+  "diagram": {
+    "legend": [
+      {
+        "id": "info",
+        "label": "Order progress",
+        "tone": "info"
+      },
+      {
+        "id": "danger",
+        "label": "Cancellation",
+        "tone": "danger",
+        "dashed": true
+      },
+      {
+        "id": "accent",
+        "label": "Return",
+        "tone": "accent"
+      },
+      {
+        "id": "success",
+        "label": "Refund",
+        "tone": "success"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "new",
+        "col": 1,
+        "row": 1,
+        "title": "Pending",
+        "lines": ["Awaiting payment"],
+        "tone": "info"
+      },
+      {
+        "id": "paid",
+        "col": 2,
+        "row": 1,
+        "title": "Paid",
+        "lines": ["Funds captured"],
+        "tone": "info"
+      },
+      {
+        "id": "sent",
+        "col": 3,
+        "row": 1,
+        "title": "Shipped",
+        "lines": ["With the carrier"],
+        "tone": "info"
+      },
+      {
+        "id": "void",
+        "col": 1,
+        "row": 2,
+        "title": "Cancelled",
+        "lines": ["No charge"],
+        "tone": "danger"
+      },
+      {
+        "id": "cancel",
+        "col": 2,
+        "row": 2,
+        "title": "Cancelled",
+        "lines": ["Refund due"],
+        "tone": "danger"
+      },
+      {
+        "id": "done",
+        "col": 3,
+        "row": 2,
+        "title": "Delivered",
+        "lines": ["With the buyer"],
+        "tone": "info"
+      },
+      {
+        "id": "refund",
+        "col": 2,
+        "row": 3,
+        "title": "Refunded",
+        "lines": ["Funds returned"],
+        "tone": "success"
+      },
+      {
+        "id": "returned",
+        "col": 3,
+        "row": 3,
+        "title": "Returned",
+        "lines": ["Item inspected"],
+        "tone": "accent"
+      }
+    ],
+    "edges": [
+      {
+        "from": "new.right",
+        "to": "paid.left",
+        "type": "info",
+        "label": "Pay"
+      },
+      {
+        "from": "paid.right",
+        "to": "sent.left",
+        "type": "info",
+        "label": "Ship"
+      },
+      {
+        "from": "new.bottom",
+        "to": "void.top",
+        "type": "danger",
+        "label": "Cancel"
+      },
+      {
+        "from": "paid.bottom",
+        "to": "cancel.top",
+        "type": "danger",
+        "label": "Cancel"
+      },
+      {
+        "from": "sent.bottom",
+        "to": "done.top",
+        "type": "info",
+        "label": "Deliver"
+      },
+      {
+        "from": "done.bottom",
+        "to": "returned.top",
+        "type": "accent",
+        "label": "Accept return"
+      },
+      {
+        "from": "returned.left",
+        "to": "refund.right",
+        "type": "success",
+        "label": "Refund"
+      },
+      {
+        "from": "cancel.bottom",
+        "to": "refund.top",
+        "type": "success",
+        "label": "Refund"
+      }
+    ]
+  }
+}

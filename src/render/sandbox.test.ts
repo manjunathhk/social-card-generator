@@ -258,7 +258,11 @@ test('Studio filters, previews and exports diagram templates offline', async () 
     await page.click('#templates');
     await page.selectOption('#gallery-layout', 'diagram');
     const diagrams = page.locator('.template-open:visible');
-    assert.equal(await diagrams.count(), 2);
+    assert.equal(await diagrams.count(), 5);
+    for (const term of ['CI pipeline', 'State machine', 'Decision tree']) {
+      await page.fill('#gallery-query', term);
+      assert.equal(await diagrams.count(), 1, term);
+    }
     await page.locator('.template-image:visible .dg-head').first().waitFor({ state: 'attached' });
     await diagrams.first().click();
     await page.click('#use-template');

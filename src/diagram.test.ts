@@ -236,7 +236,13 @@ test('every tone maps to a theme token, and --info comes from the design tokens 
 });
 
 test('the example diagrams are valid', async () => {
-  for (const name of ['background-workers.json', 'cache-aside.json']) {
+  for (const name of [
+    'background-workers.json',
+    'cache-aside.json',
+    'ci-pipeline.json',
+    'order-states.json',
+    'retry-decision.json',
+  ]) {
     const text = await readFile(new URL(`../examples/${name}`, import.meta.url), 'utf8');
     assert.equal(parseContent(text, 'json').kind, 'diagram', name);
   }

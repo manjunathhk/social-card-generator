@@ -89,7 +89,11 @@ test('several cards become a multi-page PDF', async () => {
 });
 
 test('diagram cards route their edges and render to a 1080 × 1350 PNG', async () => {
-  const cards = await Promise.all(['background-workers.json', 'cache-aside.json'].map(loadExample));
+  const cards = await Promise.all(
+    ['background-workers.json', 'cache-aside.json', 'ci-pipeline.json', 'order-states.json', 'retry-decision.json'].map(
+      loadExample,
+    ),
+  );
   await withBrowser(browserOptions, async (browser) => {
     const page = await openPage(browser, 1);
     for (const card of cards) {

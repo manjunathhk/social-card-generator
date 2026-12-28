@@ -37,8 +37,10 @@ Posting code on LinkedIn or X means screenshots, and screenshots from an editor 
 | [![](sample/semantic-tokens.png)](examples/semantic-tokens.md)           | [![](sample/theme-switch.png)](examples/theme-switch.json)             |                                                                            |
 | `diagram` · dark, bus edge + group                                       | `diagram` · light, same-side edge                                      |                                                                            |
 | [![](sample/background-workers.png)](examples/background-workers.json)   | [![](sample/cache-aside.png)](examples/cache-aside.json)               |                                                                            |
+| `diagram` · parallel CI pipeline                                         | `diagram` · order state machine                                        | `diagram` · retry decision tree                                            |
+| [![](sample/ci-pipeline.png)](examples/ci-pipeline.json)                 | [![](sample/order-states.png)](examples/order-states.json)             | [![](sample/retry-decision.png)](examples/retry-decision.json)             |
 
-All ten, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf). Regenerate everything with `npm run samples`.
+All thirteen, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf). Regenerate everything with `npm run samples`.
 
 ## Quick start
 
