@@ -28,6 +28,7 @@ grep -q ' down$' "$HOME/log"
 bash deploy/send.sh
 jq -e '.services.sandbox | .image == "example/sandbox:1.0.0" and
   .environment.CARD_AUTHOR == env.CARD_AUTHOR and (.ports == null) and
+  .labels.service == "social-card-studio" and
   (.networks | has("local-network")) and
   (.labels["traefik.http.routers.social-card.rule"] | contains(env.DOMAIN))' "$HOME/config"
 previous=$(readlink "$root/current")

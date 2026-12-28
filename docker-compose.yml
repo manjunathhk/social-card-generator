@@ -11,6 +11,8 @@ services:
       # to '8787:8787'/'0.0.0.0:8787:8787' and exposing it to the internet directly.
       - '127.0.0.1:8787:8787'
     restart: unless-stopped
+    labels:
+      service: social-card-studio
     # Optional: pre-fill the sandbox's branding fields for every visitor.
     # All are optional; a blank or unset variable is simply omitted from the card.
     # environment:
