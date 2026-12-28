@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.3.0] - 2026-12-28
+
+### Added
+
+- Edit cards on phones with a live preview and bottom controls for Content, Layout, Style, History and Export. Import files, focus on source, zoom, undo edits, recover drafts and share PNGs on supported devices. (#112, #113, #114)
+- Edit card fields and code panels in Visual mode or switch to Markdown or JSON in Source. Both modes share the same draft on desktop and mobile. (#115)
+- Search the template gallery, filter by layout, mark favourites and save personal templates in your browser. The gallery replaces the examples dropdown. (#117)
+
+### Changed
+
+- Split Studio into editor, mobile, storage and styling modules while keeping the single-file sandbox build. Updated the navigation guide and screenshots for both layouts. (#116)
+
 ## [5.2.0] - 2026-12-06
 
 ### Changed

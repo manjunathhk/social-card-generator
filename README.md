@@ -285,15 +285,17 @@ The skill's limits tables are tested against `src/schema.ts`, and it points agen
 
 ## Browser sandbox
 
-The same core runs in a browser for quick experiments: a Markdown or JSON editor with live preview, layout and theme pickers, a custom palette editor that can be copied out as a theme file, and PNG export.
+[Social Card Studio](https://social-card.apps.manjunathhk.in/) lets you edit a card in **Visual** or **Source** mode with a live preview. Choose **Templates** to browse examples or save a personal template. On phones, tap the preview or **Content** to edit, then use **Layout**, **Style**, **History** and **Export** along the bottom. See the [illustrated guide](docs/PORTAL_NAVIGATION_GUIDE.md).
 
 ```sh
 npm run sandbox        # writes out/sandbox.html
 ```
 
-Open `out/sandbox.html` directly in a browser, or use the copy CI deploys to this repository's GitHub Pages site, https://social-card.apps.manjunathhk.in/, on every push to `main`. That copy has no server behind it, so its branding fields start blank. It has no server, no build watcher and no network dependency: its own UI uses the same design tokens and typefaces as the `light` and `dark` themes, inlined at build time. The header's System / Light / Dark switch sets the app's theme (System follows your OS setting, and the choice is remembered in that browser); it is the design system's `controls.js`, inlined like the tokens. It only affects the page, not the card, which keeps its own Theme picker. The PNGs it exports are rasterised by the browser and are close to the CLI's output but not byte-identical; PDF carousels and the full Shiki language list remain CLI features. The sandbox is a development aid and a prototype for a future hosted editor; see the section on running the core in the browser in [docs/TECHNIQUES.md](docs/TECHNIQUES.md).
+Open `out/sandbox.html` directly in a browser. Rebuild after switching branches. CI deploys the GitHub Pages copy on pushes to `main`. Studio includes fallback design tokens and fonts. The desktop header or mobile **Settings** controls the app's appearance independently of the card theme. You can copy a custom palette out as a theme file.
 
-It also has a **New** button to start a blank card, and a **History** panel: every PNG you export is kept — source, layout, theme and branding included — so you can reopen it later and pick up editing where you left off. History is append-only: reopening and exporting again adds a new entry rather than overwriting the old one. History always lives in that browser's own storage (IndexedDB), whether the page is opened as a plain file or served — see the next section for why.
+**New card** starts a fresh card. Drafts, favourites, personal templates and branding stay in the current browser. **History** stores PNG exports and editable snapshots in IndexedDB. Reopening a card and exporting it again creates another entry. See [Studio architecture](docs/STUDIO_ARCHITECTURE.md) for storage and deployment details.
+
+Browser PNGs can differ slightly from CLI output. PDF carousels and the full Shiki language list remain CLI features.
 
 ## Running it as a server (Docker)
 

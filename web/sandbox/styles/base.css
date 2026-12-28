@@ -1,0 +1,276 @@
+/*
+ * Chrome for the sandbox tool itself — the toolbar, editor and controls
+ * around the preview. This is independent of the card themes rendered
+ * inside #stage: nothing here is read by the core, and nothing the core
+ * exports carries a trace of it.
+ *
+ * Colours and type come from the shared design system
+ * (@manjunathhk/design-tokens): the build inlines its tokens.css above as an
+ * offline fallback and loads the CDN /v2/tokens.css after it when reachable,
+ * which follows the OS light/dark preference and honours data-theme on
+ * <html>, and the design-system faces arrive with the card fonts. The
+ * header's System/Light/Dark switch is the package's controls.js, inlined
+ * in <head> so a saved choice applies before first paint. The names
+ * below are this page's roles, each pointing at a --mk-* token. Three have
+ * no token of their own and borrow the nearest one: --surface-3 (hover and
+ * pill fills) uses border, --editor-bg uses surface, and --faint (label
+ * text, so it must stay readable) uses text-muted. The drafting grid on
+ * <body> is the design system's .mk-grid-bg pattern.
+ */
+:root {
+  --bg: var(--mk-color-bg);
+  --surface: var(--mk-color-surface);
+  --surface-2: var(--mk-color-bg-subtle);
+  --surface-3: var(--mk-color-border);
+  --ink: var(--mk-color-text);
+  --muted: var(--mk-color-text-muted);
+  --faint: var(--mk-color-text-muted);
+  --rule: var(--mk-color-border);
+  --rule-strong: var(--mk-color-border-control);
+  --accent: var(--mk-color-accent);
+  --accent-ink: var(--mk-color-on-accent);
+  --focus: var(--mk-color-focus-ring);
+  --good: var(--mk-color-success);
+  --bad: var(--mk-color-danger);
+  --warn: var(--mk-color-warning);
+  --editor-bg: var(--mk-color-surface);
+  --editor-ink: var(--mk-color-text);
+  --sans: var(--mk-font-family-sans);
+  --mono: var(--mk-font-family-mono);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+  background-image:
+    linear-gradient(var(--mk-color-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mk-color-grid-line) 1px, transparent 1px);
+  background-size: var(--mk-layout-grid-size) var(--mk-layout-grid-size);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  flex-wrap: wrap;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.brand h1 .accent {
+  display: inline;
+  color: var(--accent);
+}
+.brand #version-tag {
+  font: 14px var(--mono);
+  color: var(--faint);
+}
+.top .links {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 15px;
+}
+
+.top a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.top a:hover,
+.top .links button:hover {
+  color: var(--accent);
+}
+.top .links button {
+  display: inline-flex;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+.top .links button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+.top .links .theme-switch button {
+  padding: 3px;
+  border-radius: 999px;
+}
+.top .links .theme-switch button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.work {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(380px, 540px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+}
+/* Tall enough for two columns: the page is one screen, the editor and the preview scroll on their own, and the
+   card is fitted into whatever height the stage gets (see fitScale), so the Export bar never leaves the screen. */
+@media (min-width: 901px) and (min-height: 700px) {
+  .app {
+    height: 100vh;
+    min-height: 0;
+  }
+  .work {
+    min-height: 0;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .pane {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .stagewrap.main {
+    flex: 0 0 100%;
+    min-height: 0;
+  }
+  .site-foot {
+    display: none;
+  }
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar .pair {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.toolbar label {
+  font-size: 13px;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-weight: 500;
+}
+select,
+input[type='text'] {
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 0;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+select {
+  padding-right: 28px;
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.seg button {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 5px 11px;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.seg button:hover {
+  color: var(--ink);
+}
+.seg button[aria-checked='true'],
+.seg button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+select:hover,
+input[type='text']:hover {
+  border-color: var(--rule-strong);
+}
+select:focus-visible,
+input[type='text']:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}

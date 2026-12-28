@@ -201,6 +201,8 @@ Both tiers use Node's built-in `node:test` runner. No test framework dependency.
 
 ## Running the core in the browser
 
+[Studio architecture](STUDIO_ARCHITECTURE.md) describes how the build combines the rendering core, editor modules and styles into one file. Visual and Source share the same Markdown or JSON draft. At 600 CSS pixels and below, the mobile controls open over the preview. The gallery isolates thumbnail themes in shadow roots.
+
 `npm run sandbox` bundles the core into a single HTML page (`web/sandbox/`, built by `scripts/build-sandbox.ts`). It exists to prove that the pipeline is a rendering core with two hosts, and to give authors a fast preview. The build shows exactly where the core still leans on Node:
 
 | Node dependency                                              | In the browser build                                                                                                                                                                                                                  |
@@ -212,7 +214,7 @@ Both tiers use Node's built-in `node:test` runner. No test framework dependency.
 
 In the page, the preview is the real card element, not a screenshot: `renderCard` produces the markup, the page installs the base and theme CSS, and the same `FIT_SCRIPT` string runs against the document. The card is scaled for display with a CSS transform, which is removed for the instant the fit loop measures so that `getBoundingClientRect` and `clientHeight` agree. Export uses `html-to-image` to rasterise the card element at 1x or 2x; it is handed the embedded font CSS directly so it does not scan cross-origin stylesheets. The page-level rules in `base.ts` (`body`, `@page`) are stripped before the card CSS joins a host page, which is a sign they belong in the document wrapper rather than the shared stylesheet.
 
-The sandbox's own UI (toolbar, editor, controls) is styled from the same design system: the build inlines the package's `tokens.css` as an instant offline fallback and loads `https://design.manjunathhk.in/v2/tokens.css` after it to pick up `2.x` updates live, following the OS light/dark preference and honouring `data-theme` on `<html>`; card themes likewise fetch `/v2/tokens.json` on load with the npm tokens as fallback, and the font faces travel in the virtual font module. The page's CSS names its own roles (`--surface-2`, `--rule-strong`, …) and points each at a `--mk-*` token; the comment at the top of `index.template.html` lists the three roles that borrow the nearest token because the design system has none of their own. Aside from the CDN token files (which degrade silently to the inlined npm copy) and the same-origin `api/branding` call, the page loads no external assets; even the favicon (`web/sandbox/favicon.svg`) is inlined as a `data:` URI, because neither host can serve a second file (Pages publishes only this page, the server answers only `/` and `api/*`), and declaring it stops browsers asking for `/favicon.ico`.
+The sandbox's own UI (toolbar, editor, controls) is styled from the same design system: the build inlines the package's `tokens.css` as an instant offline fallback and loads `https://design.manjunathhk.in/v2/tokens.css` after it to pick up `2.x` updates live, following the OS light/dark preference and honouring `data-theme` on `<html>`; card themes likewise fetch `/v2/tokens.json` on load with the npm tokens as fallback, and the font faces travel in the virtual font module. The page's CSS names its own roles (`--surface-2`, `--rule-strong`, …) and points each at a `--mk-*` token; the comment at the top of `web/sandbox/styles/base.css` lists the three roles that borrow the nearest token because the design system has none of their own. Aside from the CDN token files (which degrade silently to the inlined npm copy) and the same-origin `api/branding` call, the page loads no external assets; even the favicon (`web/sandbox/favicon.svg`) is inlined as a `data:` URI, because neither host can serve a second file (Pages publishes only this page, the server answers only `/` and `api/*`), and declaring it stops browsers asking for `/favicon.ico`.
 
 A theme built in the sandbox's palette editor is expanded into the full variable contract with `color-mix` and can be copied out as a `src/themes/<name>.ts` module, so the path from experiment to committed theme is paste, rename, register.
 
@@ -222,9 +224,9 @@ The History panel needs the same behaviour whether the page is opened as a file,
 
 An earlier version of this feature did have a server-side store (`server/store.ts`, one `<id>.json` and one `<id>.png` per card under `<dataDir>/cards/`) fronted by a JSON API. That made history shared across every visitor of a deployed instance — anyone who could reach the URL could list, open, and delete anyone else's cards, because the server had no concept of "whose" a card was and no auth to hang one off of. That's fine for a single person on their own machine, but wrong the moment the URL is reachable by more than one person, which a Docker deployment is built for. So the store was removed rather than gated behind an opt-in flag: an insecure-by-default toggle is the same bug with an extra step.
 
-The client (`web/sandbox/index.template.html`) now only ever talks to its own browser's storage. `HistoryStore` wraps IndexedDB: `list`/`save`/`get`/`remove` read and write an object store keyed by a random id, and `imageUrl` returns an object URL for the stored `Blob`. Nothing here is same-origin-shared or server-visible — clearing that browser's site data is the only way to lose it, and the only way anyone else sees it is if they're looking at the same browser profile.
+[`HistoryStore`](../web/sandbox/services/history.ts) wraps IndexedDB. Its `list`, `save`, `get` and `remove` methods operate on records keyed by random ID. `imageUrl` creates an object URL for the stored PNG blob. History persists across sessions in the same browser profile and origin. Users can delete individual entries or clear site data. [Drafts, templates and favourites](STUDIO_ARCHITECTURE.md#browser-storage-and-templates) use localStorage separately.
 
-History is **append-only** by design: `openHistory` loads a record's source back into the editor, but exporting again always creates a new entry rather than updating the one that was opened. A feature called "history" that can silently overwrite itself is a footgun.
+`openHistory` restores a saved card to the editor. Exporting the edited card creates a **new entry** and leaves the original intact.
 
 ## The Docker image
 
@@ -246,12 +248,12 @@ A UI action cannot make its values "part of the environment": a process's env va
 
 The same `out/sandbox.html` is served two ways, and they differ only in what sits behind the page:
 
-|                              | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                       |
-| ---------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| Deployed by                  | CI's `pages` job, on every push to `main`        | CI's `publish` job builds the image; you run it |
-| `api/branding`               | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field          |
-| `api/metrics`                | None                                             | Prometheus text format                          |
-| History and branding you set | That browser's storage                           | That browser's storage                          |
+|                                                    | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                       |
+| -------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| Deployed by                                        | CI's `pages` job, on every push to `main`        | CI's `publish` job builds the image; you run it |
+| `api/branding`                                     | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field          |
+| `api/metrics`                                      | None                                             | Prometheus text format                          |
+| Draft, history, templates, favourites and branding | That browser's storage                           | That browser's storage                          |
 
 **Docker-hosted page response headers.** The server sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` for `/`. JSON API responses also send `nosniff`. This is intentionally not a full script/style CSP; the sandbox uses inline scripts and styles.
 
