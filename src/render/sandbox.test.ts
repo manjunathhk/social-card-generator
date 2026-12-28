@@ -279,3 +279,94 @@ test('Studio filters, previews and exports diagram templates offline', async () 
     await browser.close();
   }
 });
+
+test('Studio only exports fitting previews and preserves the draft captured at export', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    await page.route(/^https?:/, (route) => route.abort());
+    await page.goto(sandboxUrl.href);
+    await page.click('#source-mode');
+    const source = page.locator('#source');
+    const controls = '#export-1, #export-2, #copy, #share-card';
+    const disabled = () =>
+      page.locator(controls).evaluateAll((nodes) => nodes.every((node) => node.matches(':disabled')));
+    const ready = () =>
+      page.waitForFunction(
+        (selector) => [...document.querySelectorAll(selector)].every((node) => node.matches(':enabled')),
+        controls,
+      );
+    await ready();
+    const original = await source.inputValue();
+    const invalid = original.replace('---', '---\nlayout: invalid');
+    // Check synchronously in the input event's task, before the debounce can expire.
+    assert.equal(
+      await source.evaluate(
+        (el: HTMLTextAreaElement, { invalid, controls }) => {
+          el.value = invalid;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          document.getElementById('export-1')!.click();
+          return [...document.querySelectorAll(controls)].every((node) => node.matches(':disabled'));
+        },
+        { invalid, controls },
+      ),
+      true,
+    );
+    await page.locator('#preview-error').waitFor();
+    assert.ok(await disabled());
+    await source.fill(original);
+    await ready();
+
+    await page.evaluate(() => {
+      const api = window.SocialCard;
+      const render = api.renderCard;
+      api.renderCard = async () => {
+        api.renderCard = render;
+        throw new Error('Test render failure');
+      };
+    });
+    await source.fill(original + '\n');
+    await page
+      .getByText(/Test render failure/)
+      .first()
+      .waitFor({ state: 'attached' });
+    assert.ok(await disabled());
+    await source.fill(original);
+    await ready();
+
+    // Hold the real PNG until a later edit has failed validation.
+    await page.evaluate(() => {
+      const api = window.SocialCard;
+      const capture = api.toBlob;
+      const gate = new Promise<void>((resolve) =>
+        window.addEventListener('release-png', () => resolve(), { once: true }),
+      );
+      api.toBlob = async (...args) => {
+        const blob = await capture(...args);
+        await gate;
+        return blob;
+      };
+    });
+    const pending = page.waitForEvent('download');
+    await page.click('#export-1');
+    await source.fill(original.replace('New card', 'Changed title'));
+    await page.waitForFunction(() =>
+      document.querySelector('#stagebox')?.getAttribute('aria-label')?.includes('Changed title'),
+    );
+    assert.ok(await page.isDisabled('#export-1'));
+    await source.fill(invalid);
+    await page.locator('#preview-error').waitFor();
+    await page.evaluate(() => window.dispatchEvent(new Event('release-png')));
+    assert.equal((await pending).suggestedFilename(), 'new-card.png');
+    assert.ok(await disabled());
+    const item = page.locator('.history-item');
+    await item.waitFor();
+    assert.match(await item.innerText(), /New card/);
+    page.once('dialog', (dialog) => void dialog.accept());
+    await item.click();
+    await ready();
+    assert.equal(await source.inputValue(), original);
+  } finally {
+    await browser.close();
+  }
+});
