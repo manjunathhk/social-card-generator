@@ -184,6 +184,8 @@ A diagram card has no `layout` or `panels`; everything else above applies to bot
 
 ### Diagram cards
 
+In Studio, open **Templates → Layouts → Diagram**. Choose a template, select **Use template** and edit its JSON in **Source**. On phones, open **Content** to reach Templates and Source. The [illustrated walkthrough](docs/PORTAL_NAVIGATION_GUIDE.md#edit-a-diagram) shows how to rename a box. The editor’s Layout control only affects code cards.
+
 A diagram card keeps the masthead, title, subtitle, insight and footer, and replaces the panels with a diagram. Write it in JSON; Markdown cannot declare one. [`examples/background-workers.json`](examples/background-workers.json) uses every feature.
 
 ```json
@@ -331,7 +333,7 @@ The skill's limits tables are tested against `src/schema.ts`, and it points agen
 
 ## Browser sandbox
 
-[Social Card Studio](https://social-card.apps.manjunathhk.in/) lets you edit a card in **Visual** or **Source** mode with a live preview. Choose **Templates** to browse examples or save a personal template. On phones, tap the preview or **Content** to edit, then use **Layout**, **Style**, **History** and **Export** along the bottom. See the [illustrated guide](docs/PORTAL_NAVIGATION_GUIDE.md).
+[Social Card Studio](https://social-card.apps.manjunathhk.in/) lets you edit a code card in **Visual** or **Source** mode with a live preview. Choose **Templates** to browse examples or save a personal template. On phones, tap the preview or **Content** to edit, then use **Layout**, **Style**, **History** and **Export** along the bottom. See the [illustrated guide](docs/PORTAL_NAVIGATION_GUIDE.md).
 
 ```sh
 npm run sandbox        # writes out/sandbox.html
@@ -339,7 +341,7 @@ npm run sandbox        # writes out/sandbox.html
 
 Open `out/sandbox.html` directly in a browser. Rebuild after switching branches. CI deploys the GitHub Pages copy on pushes to `main`. Studio includes fallback design tokens and fonts. The desktop header or mobile **Settings** controls the app's appearance independently of the card theme. You can copy a custom palette out as a theme file.
 
-**New card** starts a fresh card. Drafts, favourites, personal templates and branding stay in the current browser. **History** stores PNG exports and editable snapshots in IndexedDB. Reopening a card and exporting it again creates another entry. See [Studio architecture](docs/STUDIO_ARCHITECTURE.md) for storage and deployment details.
+**New card** starts a Markdown code card. For [diagrams](#diagram-cards), start with a diagram template or import JSON. Drafts, favourites, personal templates and branding stay in the current browser. **History** stores PNG exports and editable snapshots in IndexedDB. Reopening a card and exporting it again creates another entry. See [Studio architecture](docs/STUDIO_ARCHITECTURE.md) for storage and deployment details.
 
 Browser PNGs can differ slightly from CLI output. PDF carousels and the full Shiki language list remain CLI features.
 

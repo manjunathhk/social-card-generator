@@ -220,7 +220,7 @@ Both tiers use Node's built-in `node:test` runner. No test framework dependency.
 
 ## Running the core in the browser
 
-[Studio architecture](STUDIO_ARCHITECTURE.md) describes how the build combines the rendering core, editor modules and styles into one file. Visual and Source share the same Markdown or JSON draft. At 600 CSS pixels and below, the mobile controls open over the preview. The gallery isolates thumbnail themes in shadow roots.
+[Studio architecture](STUDIO_ARCHITECTURE.md) describes how the build combines the rendering core, editor modules and styles into one file. Visual and Source share the same Markdown or JSON draft for code cards. Diagram cards use JSON in Source and ignore layout overrides. At 600 CSS pixels and below, the mobile controls open over the preview. The gallery isolates thumbnail themes in shadow roots.
 
 `npm run sandbox` bundles the core into a single HTML page (`web/sandbox/`, built by `scripts/build-sandbox.ts`). It exists to prove that the pipeline is a rendering core with two hosts, and to give authors a fast preview. The build shows exactly where the core still leans on Node:
 

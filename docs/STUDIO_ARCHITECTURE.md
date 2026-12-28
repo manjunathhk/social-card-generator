@@ -17,6 +17,8 @@ Run `npm run sandbox` after changing branches or editing Studio. Open the newly 
 3. [The application](../web/sandbox/app.js) saves the draft, parses the text, applies overrides, validates the card and updates the preview. A leading opening brace after optional whitespace or a byte order mark selects JSON. Other input follows the Markdown path.
 4. [Export](../web/sandbox/services/export.ts) checks the current render before producing a PNG. The phone share action uses a 1× PNG. Unsupported file sharing falls back to a download. Cancelling the share dialog ends the action.
 
+Diagram cards use JSON in Source. Visual directs authors to Source because the panel controls require a code card. Both the live preview and saved templates ignore layout overrides for diagrams and still apply theme overrides. The gallery offers Diagram alongside the layout filters, using the card’s `kind` to identify it. The shared [fit script](../src/fit-script.ts) routes the arrows after measuring the boxes in each preview.
+
 ## Responsive navigation
 
 At **600 CSS pixels or less**, [mobile styles](../web/sandbox/styles/mobile.css) show a preview with five bottom actions. [Navigation](../web/sandbox/mobile/navigation.js) moves the existing controls into a dialog and restores them on dismissal. Crossing the breakpoint closes the dialog. This keeps edits in the same controls as the viewport changes.
