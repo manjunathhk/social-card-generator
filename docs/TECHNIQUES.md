@@ -201,6 +201,8 @@ Both tiers use Node's built-in `node:test` runner. No test framework dependency.
 
 ## Running the core in the browser
 
+[Studio architecture](STUDIO_ARCHITECTURE.md) describes how the build combines the rendering core, editor modules and styles into one file. Visual and Source share the same Markdown or JSON draft. At 600 CSS pixels and below, the mobile controls open over the preview. The gallery isolates thumbnail themes in shadow roots.
+
 `npm run sandbox` bundles the core into a single HTML page (`web/sandbox/`, built by `scripts/build-sandbox.ts`). It exists to prove that the pipeline is a rendering core with two hosts, and to give authors a fast preview. The build shows exactly where the core still leans on Node:
 
 | Node dependency                                              | In the browser build                                                                                                                                                                                                                  |
@@ -222,9 +224,9 @@ The History panel needs the same behaviour whether the page is opened as a file,
 
 An earlier version of this feature did have a server-side store (`server/store.ts`, one `<id>.json` and one `<id>.png` per card under `<dataDir>/cards/`) fronted by a JSON API. That made history shared across every visitor of a deployed instance — anyone who could reach the URL could list, open, and delete anyone else's cards, because the server had no concept of "whose" a card was and no auth to hang one off of. That's fine for a single person on their own machine, but wrong the moment the URL is reachable by more than one person, which a Docker deployment is built for. So the store was removed rather than gated behind an opt-in flag: an insecure-by-default toggle is the same bug with an extra step.
 
-The client (`web/sandbox/index.template.html`) now only ever talks to its own browser's storage. `HistoryStore` wraps IndexedDB: `list`/`save`/`get`/`remove` read and write an object store keyed by a random id, and `imageUrl` returns an object URL for the stored `Blob`. Nothing here is same-origin-shared or server-visible — clearing that browser's site data is the only way to lose it, and the only way anyone else sees it is if they're looking at the same browser profile.
+[`HistoryStore`](../web/sandbox/services/history.ts) wraps IndexedDB. Its `list`, `save`, `get` and `remove` methods operate on records keyed by random ID. `imageUrl` creates an object URL for the stored PNG blob. History persists across sessions in the same browser profile and origin. Users can delete individual entries or clear site data. [Drafts, templates and favourites](STUDIO_ARCHITECTURE.md#browser-storage-and-templates) use localStorage separately.
 
-History is **append-only** by design: `openHistory` loads a record's source back into the editor, but exporting again always creates a new entry rather than updating the one that was opened. A feature called "history" that can silently overwrite itself is a footgun.
+`openHistory` restores a saved card to the editor. Exporting the edited card creates a **new entry** and leaves the original intact.
 
 ## The Docker image
 
@@ -246,12 +248,12 @@ A UI action cannot make its values "part of the environment": a process's env va
 
 The same `out/sandbox.html` is served two ways, and they differ only in what sits behind the page:
 
-|                              | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                       |
-| ---------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| Deployed by                  | CI's `pages` job, on every push to `main`        | CI's `publish` job builds the image; you run it |
-| `api/branding`               | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field          |
-| `api/metrics`                | None                                             | Prometheus text format                          |
-| History and branding you set | That browser's storage                           | That browser's storage                          |
+|                                                    | GitHub Pages (`social-card.apps.manjunathhk.in`) | Docker server (`server/`)                       |
+| -------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| Deployed by                                        | CI's `pages` job, on every push to `main`        | CI's `publish` job builds the image; you run it |
+| `api/branding`                                     | None (404), so branding fields start blank       | `CARD_*` env vars fill any blank field          |
+| `api/metrics`                                      | None                                             | Prometheus text format                          |
+| Draft, history, templates, favourites and branding | That browser's storage                           | That browser's storage                          |
 
 **Docker-hosted page response headers.** The server sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` for `/`. JSON API responses also send `nosniff`. This is intentionally not a full script/style CSP; the sandbox uses inline scripts and styles.
 

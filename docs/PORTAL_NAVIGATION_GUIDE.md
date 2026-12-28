@@ -1,65 +1,72 @@
 # Portal Navigation Guide
 
-This is a short, no-jargon walkthrough of the live portal at **[social-card.apps.manjunathhk.in](https://social-card.apps.manjunathhk.in)**, for anyone opening it for the first time. No account, no install, nothing to configure — just open the link in a browser.
+Open [Social Card Studio](https://social-card.apps.manjunathhk.in/) to turn a code snippet into a PNG. No account or installation is required. This walkthrough uses the Angular template. You can follow the same steps with your own Markdown or JSON file.
 
-> **What am I looking at?** This tool turns a short piece of text and a code snippet into a polished, shareable image — the kind of graphic you see on LinkedIn or X posts about programming topics.
+## Find your way around
 
-## 1. What you'll see first
+**On a phone**, the card takes centre stage. Tap the card or **Content** to edit it. Use **Layout** to arrange code panels and **Style** to change the card theme. **History** reopens past exports. **Export** saves or shares the current card. The question mark opens **Help**, and the gear opens **Settings**.
 
-When the page loads, you get a blank starting card on the left (the editor) and a live preview on the right. Nothing to sign in to, nothing to download first.
+| First visit                                                                     | After applying a template                                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![Starter card with five tools along the bottom](images/guide/mobile/start.png) | ![Angular card with Fit, full-screen and zoom controls](images/guide/mobile/preview.png) |
 
-![First view of the app: an empty editor on the left and a blank card preview on the right](images/guide/01-first-view.png)
+Drag a panel's header down, select **Close** or press **Esc** to return to the preview. Pinch to zoom or use **100%** for a closer look. Select **Fit** to see the whole card again. The four-corner icon opens the full-screen preview.
 
-## 2. Load a ready-made example
+**On a desktop**, edit on the left and watch the preview on the right. The first visit starts with a sample title and code. Returning to the same browser can restore your last draft.
 
-Open **Templates** on desktop or **Content > Templates** on mobile. Search by title, tag or programming language, or filter by layout. Select a thumbnail to inspect it, then choose **Use template**. Confirm before replacing your draft.
+![Desktop starter card with Visual fields beside the preview](images/guide/desktop/start.png)
 
-Select a star to add a favourite. **Save current** stores the source and styling under **My templates**. Your branding stays separate. Personal templates and favourites stay in this browser and disappear if you clear site data.
+## Choose a starting point
 
-## 3. Watch the preview update instantly
+1. Open **Templates** on desktop or **Content → Templates** on mobile.
+2. Search for `Angular`, a tag or a programming language. You can also filter by layout.
+3. Select a thumbnail to inspect the card, then **Use template**. If asked to replace your draft, confirm only when you're ready to lose those edits.
 
-Once you apply a template, the panel on the right redraws itself — that's the card as it will actually look when exported. Everything on the left (the text box) is the "recipe"; everything on the right is the finished result.
+Select the star to bookmark a template under **Favourites**. To reuse your own work, choose **Save current**, give it a name and find it under **My templates**. This saves the source and styling. Branding stays separate.
 
-![An example loaded, showing formatted title, code snippet and preview panel](images/guide/03-example-loaded.png)
+![Desktop gallery with search, layout filter and template thumbnails](images/guide/desktop/gallery.png)
 
-**Try it:** click inside the text box on the left and change a word in the title. The preview updates as you type — nothing to save, nothing to refresh.
+[See the phone gallery](images/guide/mobile/gallery.png)
 
-## 4. Personalize it (optional)
+**Already have a file?** Drop a `.md` or `.json` file onto the desktop Source editor. On a phone, open **Content → Source → Import**.
 
-Click **"Branding"** to expand a small form — name, website, LinkedIn/X handle, and so on. Fill any of it in and the card's footer picks it up automatically. Every field is optional.
+## Edit the card
 
-![The Branding panel expanded, showing optional fields like Author, Website, LinkedIn and Twitter](images/guide/04-branding-panel.png)
+Open **Content** on a phone. In **Visual**, change the **Title** and watch the preview update. Scroll to **Code panels** to edit code, language and labels. Choose **+ Panel** to add an example, or **Earlier** and **Later** to reorder panels. Use the curved arrows to undo and redo edits.
 
-## 5. Export the image
+| Visual                                                                                | Source                                                                                      |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ![Phone title, subtitle and tags beneath the preview](images/guide/mobile/visual.png) | ![The same card in Markdown with Import and Focus controls](images/guide/mobile/source.png) |
 
-When you're happy with the result, use the gold **Export PNG 2160 × 2700** button under the preview (or **PNG 1080 × 1350** for a smaller file). This saves the card as a real image file to your computer, ready to attach to an email or post directly.
+Switch to **Source** to see the same title in Markdown or JSON. On a phone, **Focus** gives the text editor more room. Select **Done** or press **Esc** to leave focus mode. If Visual can't edit a field, follow the message in Source to correct it.
 
-![The Export buttons under the finished card preview](images/guide/05-export-buttons.png)
+Compare the desktop [Visual editor](images/guide/desktop/visual.png) and [Source editor](images/guide/desktop/source.png) for the same card.
 
-## 6. Everything you export is kept in History
+## Choose the layout, colours and branding
 
-Scroll down and you'll find a **History** section — every card you've exported in this browser session, saved as a thumbnail you can click to reopen and keep editing.
+- **Layout** offers Stack, Columns and Grid. **Style** offers Light, Dark and Custom. On desktop, use the Layout and Theme controls above the editor. Choose **Use card setting** to follow the source again.
+- **Branding** adds optional footer details such as your name and website. Open **Settings → Branding** on mobile or expand [Branding below the desktop editor](images/guide/desktop/branding.png).
+- To change Studio's appearance without changing the exported image, use **App appearance** in Settings or the desktop header's theme switch.
 
-![The History panel showing a saved card thumbnail](images/guide/06-history-panel.png)
+| Layout                                            | Style                                           | Settings → Branding                                         |
+| ------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| ![Layout choices](images/guide/mobile/layout.png) | ![Theme choices](images/guide/mobile/style.png) | ![Optional footer fields](images/guide/mobile/branding.png) |
 
-> A quick note on privacy: this history lives only in your own browser — nobody else who opens the link sees it, and it isn't stored anywhere on a server.
+## Export and reopen a card
 
-## 7. Starting over
+Check for **Fits** below the preview. If export is disabled, open **Details** and resolve errors or shorten overflowing content. Use **Export** on mobile or the [buttons under the desktop preview](images/guide/desktop/export.png).
 
-Click **"New card"** at any time to clear the editor and start from a blank card — your exported history is untouched.
+- **PNG 1080 × 1350** saves a standard image. **Export PNG 2160 × 2700** doubles both dimensions.
+- **Share PNG** opens the device's share menu where supported. If the option is missing, download a PNG and share the file from your device.
 
-![The editor reset to a blank new card after clicking New card](images/guide/07-new-card.png)
+Open **History** on mobile or scroll to [History on desktop](images/guide/desktop/history.png). Select a thumbnail to reopen its editable card. Exporting again adds a separate entry.
 
----
+| Export                                                                                      | History                                                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Phone download options on a browser without file sharing](images/guide/mobile/export.png) | ![Saved thumbnail ready to reopen](images/guide/mobile/history.png) |
 
-## That's it
+## Start another card
 
-Five things to remember:
+Choose **New card** on desktop or **Content → New card** on mobile to return to the [starter card](images/guide/desktop/start.png) in Visual mode. Confirm if prompted to discard edits. Previous exports remain in History.
 
-1. Open **Templates**, preview a card and choose **Use template**.
-2. **Edit the text on the left** → the card on the right updates live.
-3. **Branding** → optional personal touches.
-4. **Export PNG** → save the image.
-5. **History** → everything you've exported, one click away.
-
-No installs, no accounts, no cost. If anything looks broken or confusing, that's useful feedback — feel free to say so.
+**Keep a copy of important work.** The draft, personal templates, favourites, branding and history stay in this browser for this site across ordinary sessions. Clearing site data removes them. To edit on another device, keep a separate copy of the Markdown or JSON from Source.
