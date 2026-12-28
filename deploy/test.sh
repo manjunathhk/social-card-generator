@@ -15,7 +15,7 @@ docker() {
   echo "$*" >> "$HOME/log"
   if [[ $1 == network ]]; then return 0; fi
   command docker "${@:1:7}" config --format json > "$HOME/config" || exit 1
-  jq -e '.services.sandbox.container_name == "social-card-studio"' "$HOME/config" >/dev/null || exit 1
+  jq -e '.name == "apps" and .services.sandbox.container_name == "social-card-studio"' "$HOME/config" >/dev/null || exit 1
   if [[ $8 == up && $7 != current/* && ${FAIL:-} == yes ]]; then return 1; fi
   return 0
 }

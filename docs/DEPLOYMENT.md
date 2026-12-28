@@ -26,9 +26,21 @@ Branding values are single-line, public through `/api/branding` and sent in a se
 ## First deployment and DNS
 
 1. In Actions → Deploy to VPS → Run workflow, select `main` and enter an existing published version without `v`. Confirm its Docker tag exists and the image includes a health check. Use this same procedure to retry a failed release, restore an older version or refresh branding.
-2. Check the container health on the VPS with `docker compose -p social-card-production --env-file deploy.env ps` from `~/social-card-generator/current`. The health check runs inside the container independently of DNS and TLS.
+2. Check the container health on the VPS with `docker compose -p apps --env-file deploy.env ps` from `~/social-card-generator/current`. The health check runs inside the container independently of DNS and TLS.
 3. The hostname currently belongs to GitHub Pages. Record the old DNS values and coordinate a cutover. Replace the Pages DNS record with records pointing to the VPS, including IPv6 only if reachable. Remove the custom domain from Pages after switching. Check Traefik certificate issuance. The workflow does not change DNS or Pages settings.
 4. Verify `curl -fsS https://social-card.apps.manjunathhk.in/api/health` succeeds and `/api/metrics` returns 404 or 403. If routing fails, inspect Traefik logs and restore the Pages domain and DNS if needed.
+
+## Migrate an existing deployment to `apps`
+
+Skip this step on a fresh host. Compose treats `apps` as a separate project, so the old container must release the name `social-card-studio`. Before the first deployment with the new script, confirm that no deployment is running and that `apps` has no other service named `sandbox`. On the VPS, recreate the current release under the new project during a brief maintenance window.
+
+```sh
+cd ~/social-card-generator/current
+docker compose -p social-card-production --env-file deploy.env rm -sf sandbox &&
+  docker compose -p apps --env-file deploy.env up -d --wait sandbox
+```
+
+Verify health as above before deploying the next release.
 
 ## Recovery
 
@@ -38,7 +50,7 @@ If SSH disconnects during replacement or rollback fails, inspect the Actions log
 
 ```sh
 cd ~/social-card-generator/current
-docker compose -p social-card-production --env-file deploy.env up -d --wait --force-recreate
+docker compose -p apps --env-file deploy.env up -d --wait --force-recreate
 ```
 
 Run `bash deploy/test.sh` from the repository root with Compose and jq to exercise the deployment scripts locally using simulated SSH and Docker operations and real Compose configuration parsing.
