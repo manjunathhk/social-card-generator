@@ -9,7 +9,7 @@ flock -w 120 9
 compose() {
   local dir=$1
   shift
-  docker compose -p social-card-production --env-file "$dir/deploy.env" -f "$dir/compose.yml" "$@"
+  docker compose -p apps --env-file "$dir/deploy.env" -f "$dir/compose.yml" "$@"
 }
 
 docker network inspect local-network >/dev/null

@@ -1,5 +1,5 @@
 services:
-  sandbox:
+  social-card-studio:
     container_name: social-card-studio
     image: ${DEPLOY_IMAGE:?missing image}
     restart: unless-stopped

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.4.2] - 2026-12-28
+
+### Changed
+
+- Production deployments now use the `apps` Compose project and the `social-card-studio` service. The container name stays `social-card-studio`. Existing hosts need a [one-time migration](https://github.com/manjunathhk/social-card-generator/blob/v5.4.2/docs/DEPLOYMENT.md#migrate-an-existing-deployment-to-apps-and-social-card-studio) before deployment. (#130, #131)
+
 ## [5.4.1] - 2026-12-28
 
 ### Fixed
