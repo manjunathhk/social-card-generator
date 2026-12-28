@@ -11,7 +11,7 @@ CI calls [Deploy to VPS](../.github/workflows/deploy.yml) when the npm job creat
 
 ## Configure GitHub
 
-Restrict the `production` environment to the `main` branch. Leave required reviewers off for automatic deployments. Keep Docker publishing credentials at repository scope as described in [CONTRIBUTING](../CONTRIBUTING.md).
+Restrict the `production` environment to the `main` branch. Leave required reviewers off for automatic deployments. CI explicitly forwards the four `VPS_*` repository secrets listed below to the reusable workflow. The manual workflow reads them directly. Same-named secrets in the `production` environment take precedence. Keep Docker publishing credentials at repository scope as described in [CONTRIBUTING](../CONTRIBUTING.md).
 
 | Production setting             | Value                                                                                                                                |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |

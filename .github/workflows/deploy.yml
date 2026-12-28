@@ -6,6 +6,15 @@ on:
       version:
         required: true
         type: string
+    secrets:
+      VPS_HOST:
+        required: true
+      VPS_USER:
+        required: true
+      VPS_SSH_KEY:
+        required: true
+      VPS_KNOWN_HOSTS:
+        required: true
   workflow_dispatch:
     inputs:
       version:
