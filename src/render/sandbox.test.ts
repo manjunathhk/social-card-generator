@@ -364,8 +364,8 @@ test('Studio only exports fitting previews and preserves the draft captured at e
     assert.match(await item.innerText(), /New card/);
     page.once('dialog', (dialog) => void dialog.accept());
     await item.click();
-    assert.equal(await source.inputValue(), original);
     await ready();
+    assert.equal(await source.inputValue(), original);
   } finally {
     await browser.close();
   }
