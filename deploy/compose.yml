@@ -8,6 +8,7 @@ services:
         format: raw
     networks: [local-network]
     labels:
+      service: social-card-studio
       traefik.enable: 'true'
       traefik.docker.network: local-network
       traefik.http.routers.social-card.rule: 'Host(`${DEPLOY_DOMAIN:?missing domain}`) && (Path(`/`) || Path(`/api/health`) || Path(`/api/branding`))'
