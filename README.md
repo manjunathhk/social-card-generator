@@ -503,7 +503,7 @@ The `publish` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) buil
 
 Source → parse and validate → Shiki highlights each panel → an HTML document with embedded fonts and the theme's CSS → Chromium lays it out → an in-page script shrinks code to fit or reports overflow → screenshot (PNG) or print (PDF).
 
-The techniques behind each stage, including the fit loop, the theme contract, Shiki decorations, the PDF pagination trick, and how to add a layout or theme, are written up in [docs/TECHNIQUES.md](docs/TECHNIQUES.md).
+The techniques behind each stage, including the fit loop, the theme contract, Shiki decorations, the PDF pagination trick, and how to add a layout or theme, are written up in [docs/TECHNIQUES.md](docs/TECHNIQUES.md). See the [architecture diagrams](docs/ARCHITECTURE.md) for the runtime calls and deployment paths.
 
 ## Development
 

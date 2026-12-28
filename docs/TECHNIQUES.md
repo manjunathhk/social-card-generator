@@ -34,6 +34,8 @@ Drawing the card with a canvas or image library would mean re-implementing text 
 
 ## Pipeline and module map
 
+See the [architecture diagrams](ARCHITECTURE.md) for the data model, runtime calls and deployment paths.
+
 ```mermaid
 flowchart LR
   A[".md / .json"] --> B["markdown.ts<br>parseMarkdown"]
