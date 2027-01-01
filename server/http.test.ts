@@ -9,9 +9,19 @@ import { createRequestListener } from './index.js';
  */
 
 const HTML = '<!doctype html><title>t</title><body>sandbox</body>';
+const LANDING = '<!doctype html><title>l</title><body>landing</body>';
 
-async function withServer(work: (base: string) => Promise<void>) {
-  const server: Server = createServer(createRequestListener({ html: HTML }));
+async function withServer(
+  work: (base: string) => Promise<void>,
+  options: { html?: string; landingHtml?: string; samplesDir?: string } = {},
+) {
+  const server: Server = createServer(
+    createRequestListener({
+      html: options.html ?? HTML,
+      landingHtml: options.landingHtml,
+      samplesDir: options.samplesDir,
+    }),
+  );
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('expected a network address');
@@ -83,6 +93,39 @@ test('exposes Prometheus metrics reflecting request activity', () =>
     assert.match(text, /http_request_duration_seconds_bucket\{.*route="\/api\/health".*le="\+Inf"\} \d+/);
     assert.match(text, /^process_uptime_seconds \d/m);
   }));
+
+test('serves the landing page at /, studio at /studio, and allowlisted sample PNGs', () =>
+  withServer(
+    async (base) => {
+      const landing = await fetch(base + '/');
+      assert.equal(landing.status, 200);
+      assert.equal(await landing.text(), LANDING);
+
+      const studio = await fetch(base + '/studio');
+      assert.equal(studio.status, 200);
+      assert.equal(await studio.text(), HTML);
+
+      const studioSlash = await fetch(base + '/studio/');
+      assert.equal(studioSlash.status, 200);
+      assert.equal(await studioSlash.text(), HTML);
+
+      const sample = await fetch(base + '/samples/rabbitmq-idempotency.png');
+      assert.equal(sample.status, 200);
+      assert.equal(sample.headers.get('content-type'), 'image/png');
+      assert.equal(sample.headers.get('x-content-type-options'), 'nosniff');
+      assert.ok((await sample.arrayBuffer()).byteLength > 0);
+
+      const missingSample = await fetch(base + '/samples/does-not-exist.png');
+      assert.equal(missingSample.status, 404);
+
+      const traversal = await fetch(base + '/samples/..%2Fpackage.json');
+      assert.equal(traversal.status, 404);
+    },
+    {
+      landingHtml: LANDING,
+      samplesDir: new URL('../sample', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'),
+    },
+  ));
 
 test('answers unmatched routes with 404', () =>
   withServer(async (base) => {

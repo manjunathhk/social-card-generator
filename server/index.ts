@@ -1,25 +1,32 @@
+import { readFile } from 'node:fs/promises';
 import { createServer, type RequestListener, type ServerResponse } from 'node:http';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { brandingFromEnv } from '../src/branding.js';
 import { PROM_CONTENT_TYPE, recordRequest, renderMetrics } from './metrics.js';
 
 /**
- * Serves the sandbox at `/` (never as a `.html` path) plus a small JSON API
- * for branding, health, and metrics. The server never launches a browser,
- * parses a card, or renders or stores anything itself — every card a
- * visitor exports lives only in that visitor's own browser storage, so
- * there is nothing here for one visitor to read that another created.
+ * Serves the landing page at `/`, the sandbox at `/studio`, and sample card
+ * PNGs at `/samples/<name>.png`, plus a small JSON API for branding, health,
+ * and metrics. The server never launches a browser, parses a card, or renders
+ * or stores anything itself — every card a visitor exports lives only in that
+ * visitor's own browser storage.
  */
 
 export type ServerOptions = {
   html: string;
+  landingHtml?: string;
+  samplesDir?: string;
 };
 
-export function createRequestListener({ html }: ServerOptions): RequestListener {
+const SAMPLE_ROUTE = /^\/samples\/([a-z0-9-]+\.png)$/;
+
+export function createRequestListener({ html, landingHtml, samplesDir }: ServerOptions): RequestListener {
   // Read once at server start: the container's branding env vars (set when it was
   // created, e.g. via `docker run -e CARD_AUTHOR=...` or compose's `environment:`)
   // become the sandbox's default branding fields for every visitor.
   const branding = brandingFromEnv(process.env);
+  const rootHtml = landingHtml ?? html;
 
   return async (req, res) => {
     let route = 'unmatched';
@@ -35,7 +42,25 @@ export function createRequestListener({ html }: ServerOptions): RequestListener 
 
       if (req.method === 'GET' && pathname === '/') {
         route = '/';
+        return sendHtml(res, rootHtml);
+      }
+      if (req.method === 'GET' && (pathname === '/studio' || pathname === '/studio/')) {
+        route = '/studio';
         return sendHtml(res, html);
+      }
+      const sampleMatch = samplesDir && req.method === 'GET' ? SAMPLE_ROUTE.exec(pathname) : null;
+      if (sampleMatch && samplesDir) {
+        route = '/samples/:file';
+        try {
+          const data = await readFile(resolve(samplesDir, sampleMatch[1]));
+          return sendPng(res, data);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            route = 'not_found';
+            return sendJson(res, 404, { error: 'Not found.' });
+          }
+          throw error;
+        }
       }
       if (req.method === 'GET' && pathname === '/api/health') {
         route = '/api/health';
@@ -88,15 +113,25 @@ function sendHtml(res: ServerResponse, html: string): void {
   res.end(html);
 }
 
+function sendPng(res: ServerResponse, body: Buffer): void {
+  res.writeHead(200, {
+    'Content-Type': 'image/png',
+    'Content-Length': body.byteLength,
+    'Cache-Control': 'public, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(body);
+}
+
 /* c8 ignore start -- exercised by running the server, not by unit tests */
 async function main() {
-  const { readFile } = await import('node:fs/promises');
-  const { resolve } = await import('node:path');
   const port = Number(process.env.PORT) || 8787;
   const htmlPath = resolve(process.env.SANDBOX_HTML_PATH || './out/sandbox.html');
-  const html = await readFile(htmlPath, 'utf8');
+  const landingPath = resolve(process.env.LANDING_HTML_PATH || './out/landing.html');
+  const samplesDir = resolve(process.env.SAMPLES_DIR || './sample');
+  const [html, landingHtml] = await Promise.all([readFile(htmlPath, 'utf8'), readFile(landingPath, 'utf8')]);
 
-  const server = createServer(createRequestListener({ html }));
+  const server = createServer(createRequestListener({ html, landingHtml, samplesDir }));
   let shuttingDown = false;
   const shutdown = () => {
     if (shuttingDown) return;

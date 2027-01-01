@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.6.0] - 2027-01-02
+
+### Added
+
+- Responsive Social Card Studio landing page built from `@manjunathhk/design-tokens` with self-hosted MK Display, MK Sans, and MK Mono fonts, light/dark theme toggle (without modifying card settings), hero Markdown-to-card preview, copy CLI command with selectable fallback, and browse-only filterable Example cards gallery with preview lightbox. (#135)
+- `npm run landing` builds `out/landing.html`, served at `/` by default alongside Studio at `/studio` and allowlisted sample PNGs at `/samples/:file`. Updated `Dockerfile`, `deploy/compose.yml` Traefik rules, and GitHub Pages staging in `.github/workflows/ci.yml`. (#135)
+- Spark Studio Card brand icon (and updated v2 design-token favicon), centered `1440px` framing matching `/` and `/studio`, header icon links on both pages, and a back-to-home link from Studio. (#135)
+
+### Changed
+
+- Removed the version tag from Studio's header and mobile Help sheet now that it displays in the landing page footer. (#135)
+
 ## [5.5.0] - 2027-01-02
 
 ### Added

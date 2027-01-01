@@ -1,22 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <!--
-    The sandbox favicon: a 4:5 card (the 1080 × 1350 shape) with three
-    indented code lines. scripts/build-sandbox.ts inlines it as a data: URI.
-    Colours are @manjunathhk/design-tokens values; the media query follows
-    the browser's colour scheme, which is what the tab strip is drawn in.
-    Light: card = color.accent, lines = color.on-accent.
-    Dark:  card = color.accent, lines = color.on-accent (dark values).
+    The Social Card Studio mark: a tilted back card behind a 4:5 front card
+    with a 4-point studio spark and caption bar. Inlined as a data: URI by
+    scripts/build-sandbox.ts and scripts/build-landing.ts.
+    Colours are @manjunathhk/design-tokens v2 values; the media query follows
+    the browser's colour scheme for the tab strip.
   -->
   <style>
-    .card { fill: #B45309; }
-    .line { fill: #FFFFFF; }
+    .card-back { fill: #A93E16; fill-opacity: 0.28; }
+    .card { fill: #A93E16; }
+    .spark { fill: #FFFFFF; }
+    .bar { fill: #FFFFFF; fill-opacity: 0.72; }
     @media (prefers-color-scheme: dark) {
-      .card { fill: #FBBF24; }
-      .line { fill: #1C1917; }
+      .card-back { fill: #C9A45A; fill-opacity: 0.28; }
+      .card { fill: #C9A45A; }
+      .spark { fill: #0C0A08; }
+      .bar { fill: #0C0A08; fill-opacity: 0.72; }
     }
   </style>
-  <rect class="card" x="6" y="3.5" width="20" height="25" rx="3"/>
-  <rect class="line" x="10" y="10" width="12" height="2.6" rx="1.3"/>
-  <rect class="line" x="13" y="15" width="9" height="2.6" rx="1.3"/>
-  <rect class="line" x="10" y="20" width="7" height="2.6" rx="1.3"/>
+  <rect class="card-back" x="4" y="6" width="17" height="21" rx="3.5" transform="rotate(-9 4 6)"/>
+  <rect class="card" x="10" y="4" width="18" height="23" rx="3.5"/>
+  <path class="spark" d="M19 9.5C19 13 20.5 14.5 24 14.5C20.5 14.5 19 16 19 19.5C19 16 17.5 14.5 14 14.5C17.5 14.5 19 13 19 9.5Z"/>
+  <circle class="bar" cx="23.5" cy="21" r="1.4"/>
+  <rect class="bar" x="13.5" y="20" width="7.2" height="2" rx="1"/>
 </svg>

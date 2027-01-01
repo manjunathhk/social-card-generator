@@ -133,7 +133,6 @@ function browserPlugin(fonts: string, examples: Record<string, SandboxExample>):
 
 checkShikiThemes();
 const [fonts, examples] = await Promise.all([fontCss(), exampleSources()]);
-const { version } = JSON.parse(await readFile(resolve(ROOT, 'package.json'), 'utf8')) as { version: string };
 const result = await build({
   entryPoints: [resolve(WEB, 'entry.ts')],
   bundle: true,
@@ -183,8 +182,7 @@ const page = template
   .replace('/*__CONTROLS__*/', () => controls)
   .replace('/*__DESIGN_TOKENS__*/', () => designTokens)
   .replace('/*__STUDIO__*/', () => studio.outputFiles[0].text)
-  .replace('/*__BUNDLE__*/', () => bundle)
-  .replace('/*__VERSION__*/', `v${version}`);
+  .replace('/*__BUNDLE__*/', () => bundle);
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, page);
 console.log(`Built ${OUT} (${(page.length / 1024).toFixed(0)} KB). Open it in a browser.`);

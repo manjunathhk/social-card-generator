@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Social Card Studio — From Markdown to social cards</title>
+    <meta
+      name="description"
+      content="Turn Markdown or JSON into 1080 × 1350 PNG cards and PDF carousels with Shiki syntax highlighting and Playwright."
+    />
+    <link rel="icon" type="image/svg+xml" href="/*__FAVICON__*/" />
+    <script>
+      /*__CONTROLS__*/
+    </script>
+    <style>
+      /*__FONTS__*/
+    </style>
+    <style>
+      /*__DESIGN_TOKENS__*/
+    </style>
+    <style>
+      /*__LANDING_CSS__*/
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href="./">
+          <svg class="wordmark-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect class="icon-card-back" x="4" y="6" width="17" height="21" rx="3.5" transform="rotate(-9 4 6)" />
+            <rect class="icon-card" x="10" y="4" width="18" height="23" rx="3.5" />
+            <path
+              class="icon-spark"
+              d="M19 9.5C19 13 20.5 14.5 24 14.5C20.5 14.5 19 16 19 19.5C19 16 17.5 14.5 14 14.5C17.5 14.5 19 13 19 9.5Z"
+            />
+            <circle class="icon-accent-dot" cx="23.5" cy="21" r="1.4" />
+            <rect class="icon-bar" x="13.5" y="20" width="7.2" height="2" rx="1" />
+          </svg>
+          <span>Social Card <span class="accent">Studio</span></span>
+        </a>
+
+        <nav class="header-nav" aria-label="Primary">
+          <a class="nav-link nav-icon-link" href="#examples" aria-label="Examples" title="Examples">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span class="nav-label">Examples</span>
+          </a>
+          <a
+            class="nav-link nav-icon-link"
+            href="https://github.com/manjunathhk/social-card-generator#readme"
+            target="_blank"
+            rel="noopener"
+            aria-label="Docs"
+            title="Docs"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22V5.5Z"
+              />
+            </svg>
+            <span class="nav-label">Docs</span>
+          </a>
+          <a
+            class="nav-link nav-icon-link"
+            href="https://github.com/manjunathhk/social-card-generator"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub"
+            title="GitHub"
+          >
+            <svg class="fill-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+              />
+            </svg>
+            <span class="nav-label">GitHub</span>
+          </a>
+          <span class="theme-switch" role="group" aria-label="Color theme">
+            <button type="button" data-mk-theme-choice="system" aria-label="Use system theme" title="System theme">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" />
+              </svg>
+            </button>
+            <button type="button" data-mk-theme-choice="light" aria-label="Use light theme" title="Light theme">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                />
+              </svg>
+            </button>
+            <button type="button" data-mk-theme-choice="dark" aria-label="Use dark theme" title="Dark theme">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </span>
+          <a class="btn btn-primary btn-sm" href="./studio">Open studio</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">From Markdown to <span class="accent">social cards.</span></h1>
+            <p class="hero-lead">Turn Markdown or JSON into 1080 × 1350 PNG cards and PDF carousels.</p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="./studio">Open studio</a>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="copy-cli"
+                data-command="/*__CLI_COMMAND__*/"
+                aria-describedby="copy-cli-status"
+              >
+                Copy CLI command
+              </button>
+            </div>
+
+            <div class="cli-fallback" id="cli-fallback" hidden>
+              <label for="cli-command-input">Copy this command manually</label>
+              <input id="cli-command-input" type="text" readonly value="/*__CLI_COMMAND__*/" aria-label="CLI command" />
+            </div>
+
+            <p class="cli-status" id="copy-cli-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="hero-visual" aria-label="Source Markdown transformed into a rendered 4:5 social card">
+            <figure class="editor-window">
+              <div class="editor-chrome" aria-hidden="true">
+                <span class="editor-dots"><i></i><i></i><i></i></span>
+                <span class="editor-filename">rabbitmq-idempotency.md</span>
+                <span class="editor-lang">Markdown</span>
+              </div>
+              <div class="editor-code" tabindex="0" aria-label="Source Markdown for rabbitmq-idempotency.md">
+                /*__HERO_CODE__*/
+              </div>
+            </figure>
+
+            <svg class="flow-arrow flow-arrow-desktop" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+              <path d="M10 14C34 10 62 18 82 48" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path
+                d="M72 48L83 50L84 39"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <svg class="flow-arrow flow-arrow-mobile" viewBox="0 0 48 40" fill="none" aria-hidden="true">
+              <path d="M24 4C20 14 28 22 24 34" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path
+                d="M17 28L24 35L31 28"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <figure class="card-preview">
+              <img
+                src="./samples/rabbitmq-idempotency.png"
+                alt="Rendered 4:5 light-theme social card titled RabbitMQ redelivery in .NET: Dedupe before you process., generated from rabbitmq-idempotency.md"
+                width="1080"
+                height="1350"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <section class="gallery-section" id="examples" aria-labelledby="gallery-title">
+        <div class="container">
+          <div class="gallery-header">
+            <div>
+              <h2 id="gallery-title">Example cards</h2>
+              <p class="gallery-subtitle">
+                Generated directly from repository sources. Browse any sample without touching your drafts.
+              </p>
+            </div>
+            <div class="gallery-filters" role="group" aria-label="Filter example cards">
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-btn" data-filter="code" aria-pressed="false">Code</button>
+              <button type="button" class="filter-btn" data-filter="diagram" aria-pressed="false">Diagram</button>
+              <button type="button" class="filter-btn" data-filter="light" aria-pressed="false">Light</button>
+              <button type="button" class="filter-btn" data-filter="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+
+          <p class="sr-only" id="gallery-status" role="status" aria-live="polite"></p>
+
+          <div class="gallery-grid" id="gallery-grid">/*__GALLERY_CARDS__*/</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-brand">Social Card Studio <span class="footer-version">/*__VERSION__*/</span></span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="./studio">Open studio</a>
+          <a href="https://github.com/manjunathhk/social-card-generator#readme" target="_blank" rel="noopener">Docs</a>
+          <a href="https://github.com/manjunathhk/social-card-generator" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+
+    <dialog class="sample-dialog" id="sample-dialog" aria-labelledby="sample-dialog-title">
+      <div class="sample-dialog-inner">
+        <div class="sample-dialog-head">
+          <div>
+            <h3 id="sample-dialog-title"></h3>
+            <p class="sample-dialog-meta" id="sample-dialog-meta"></p>
+          </div>
+          <button type="button" class="dialog-close" id="dialog-close" aria-label="Close preview">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M6 18L18 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sample-dialog-media">
+          <img id="sample-dialog-img" alt="" />
+        </div>
+
+        <div class="sample-dialog-foot">
+          <button type="button" class="btn btn-secondary btn-sm" id="dialog-prev" aria-label="Previous sample">
+            Previous
+          </button>
+          <span class="sample-dialog-count" id="sample-dialog-count"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="dialog-next" aria-label="Next sample">Next</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      /*__LANDING_JS__*/
+    </script>
+  </body>
+</html>
