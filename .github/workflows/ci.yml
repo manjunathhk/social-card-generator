@@ -71,8 +71,8 @@ jobs:
       - run: npm run test:render
       - name: Render the sample gallery with the compiled CLI
         run: npm run samples -- --built
-      - name: Build the browser sandbox
-        run: npm run sandbox && cp out/sandbox.html sample/sandbox.html
+      - name: Build the browser sandbox and landing page
+        run: npm run sandbox && npm run landing && cp out/sandbox.html sample/sandbox.html
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: rendered-cards
@@ -101,6 +101,8 @@ jobs:
           curl -sf http://localhost:8787/api/health
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/)" = "200"
           curl -sf http://localhost:8787/ | grep -q '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/studio)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/samples/rabbitmq-idempotency.png)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/sandbox.html)" = "404"
           curl -sf http://localhost:8787/api/branding | grep -q '"author":"CI Author"'
           test "$(docker exec sandbox id -un)" = "node"
@@ -221,10 +223,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run sandbox
+      - run: npm run landing
       - name: Stage the site
         run: |
-          mkdir _site
-          cp out/sandbox.html _site/index.html
+          mkdir -p _site/studio _site/samples
+          cp out/landing.html _site/index.html
+          cp out/sandbox.html _site/studio/index.html
+          cp sample/*.png _site/samples/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:

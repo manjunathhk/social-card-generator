@@ -1,6 +1,6 @@
 {
   "name": "@manjunathhk/social-card-generator",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "description": "Render technical social cards (1080 × 1350 PNG or multi-page PDF carousels) from Markdown or JSON with Shiki syntax highlighting and Playwright.",
   "keywords": [
     "social-card",
@@ -47,6 +47,7 @@
     "test:render": "tsx --test src/render/*.test.ts",
     "samples": "tsx scripts/samples.ts",
     "sandbox": "tsx scripts/build-sandbox.ts",
+    "landing": "tsx scripts/build-landing.ts",
     "schema": "tsx scripts/build-schema.ts",
     "serve": "tsx server/index.ts",
     "browser:install": "playwright install chromium",

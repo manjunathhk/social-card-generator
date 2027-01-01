@@ -148,10 +148,6 @@ export function setupNavigation({
         report.textContent = 'Report an issue';
         panel.append(report);
         moveControl($('help'));
-        const version = document.createElement('p');
-        version.className = 'hint';
-        version.textContent = 'Social Card Studio ' + $('version-tag').textContent;
-        panel.append(version);
       } else if (name === 'Settings') {
         panel.append('App appearance');
         moveControl(document.querySelector('.theme-switch'));
