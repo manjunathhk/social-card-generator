@@ -4,6 +4,7 @@ import {
   DIAGRAM_COLUMNS,
   DIAGRAM_LIMITS,
   DIAGRAM_TEXT_LIMITS,
+  ILLUSTRATION_LIMITS,
   LABEL_SIDES,
   SIDES,
   TONES,
@@ -40,7 +41,7 @@ export function buildCardSchema(): JsonSchema {
     $id: SCHEMA_URL,
     title: 'Social card source',
     description:
-      'A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card ("kind": "diagram", JSON only) has a diagram. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges) are checked by the renderer, not here.',
+      'A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card ("kind": "diagram", JSON only) has a diagram; an illustration card ("kind": "illustration", JSON only) has a theme-aware SVG illustration. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges, SVG allowlist safety) are checked by the renderer, not here.',
     type: 'object',
     required: ['title', 'subtitle'],
     additionalProperties: false,
@@ -50,7 +51,8 @@ export function buildCardSchema(): JsonSchema {
         description: 'Optional URL of this schema, for editor autocomplete. Ignored by the renderer.',
       },
       kind: {
-        description: 'What the card body is: "code" panels, or a "diagram" of nodes and edges (JSON only).',
+        description:
+          'What the card body is: "code" panels, a "diagram" of nodes and edges (JSON only), or an "illustration" SVG (JSON only).',
         enum: [...CARD_KINDS],
         default: 'code',
       },
@@ -86,10 +88,12 @@ export function buildCardSchema(): JsonSchema {
         items: { $ref: '#/$defs/panel' },
       },
       diagram: { $ref: '#/$defs/diagram' },
+      illustration: { $ref: '#/$defs/illustration' },
     },
-    allOf: [kindCondition(), ...LAYOUTS.map(layoutCondition)],
+    allOf: [...kindConditions(), ...LAYOUTS.map(layoutCondition)],
     $defs: {
       ...diagramDefs(),
+      ...illustrationDefs(),
       panel: {
         type: 'object',
         required: ['language', 'code'],
@@ -179,12 +183,61 @@ function layoutCondition(layout: Layout): JsonSchema {
   };
 }
 
-/** A diagram card needs `diagram` and has no layout or panels; any other card needs `panels`. */
-function kindCondition(): JsonSchema {
+/** Each card kind requires its own body field and forbids the other kinds' fields. */
+function kindConditions(): JsonSchema[] {
+  return [
+    {
+      if: { required: ['kind'], properties: { kind: { const: 'diagram' } } },
+      then: {
+        required: ['diagram'],
+        not: { anyOf: [{ required: ['layout'] }, { required: ['panels'] }, { required: ['illustration'] }] },
+      },
+    },
+    {
+      if: { required: ['kind'], properties: { kind: { const: 'illustration' } } },
+      then: {
+        required: ['illustration'],
+        not: { anyOf: [{ required: ['layout'] }, { required: ['panels'] }, { required: ['diagram'] }] },
+      },
+    },
+    {
+      if: {
+        not: {
+          required: ['kind'],
+          properties: { kind: { enum: ['diagram', 'illustration'] } },
+        },
+      },
+      then: {
+        required: ['panels'],
+        not: { anyOf: [{ required: ['diagram'] }, { required: ['illustration'] }] },
+      },
+    },
+  ];
+}
+
+function illustrationDefs(): Record<string, JsonSchema> {
   return {
-    if: { required: ['kind'], properties: { kind: { const: 'diagram' } } },
-    then: { required: ['diagram'], not: { anyOf: [{ required: ['layout'] }, { required: ['panels'] }] } },
-    else: { required: ['panels'], not: { required: ['diagram'] } },
+    illustration: {
+      type: 'object',
+      description: 'Illustration cards only. Theme-aware SVG markup validated against an explicit allowlist.',
+      required: ['viewBox', 'svg'],
+      additionalProperties: false,
+      properties: {
+        viewBox: {
+          type: 'string',
+          description: `SVG viewBox: "minX minY width height". At most ${ILLUSTRATION_LIMITS.viewBox} characters.`,
+          pattern:
+            '^\\s*-?\\d+(?:\\.\\d+)?[\\s,]+-?\\d+(?:\\.\\d+)?[\\s,]+\\d+(?:\\.\\d+)?[\\s,]+\\d+(?:\\.\\d+)?\\s*$',
+          maxLength: ILLUSTRATION_LIMITS.viewBox,
+        },
+        svg: {
+          type: 'string',
+          description: `Inner SVG markup (without the outer <svg> tag). At most ${ILLUSTRATION_LIMITS.svg} characters.`,
+          pattern: NOT_BLANK,
+          maxLength: ILLUSTRATION_LIMITS.svg,
+        },
+      },
+    },
   };
 }
 

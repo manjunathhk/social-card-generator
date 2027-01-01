@@ -1,5 +1,6 @@
 import { bundledLanguagesInfo } from 'shiki';
 import { readDiagram } from './diagram.js';
+import { readIllustration } from './illustration.js';
 import {
   CARD_KINDS,
   DEFAULT_LAYOUT,
@@ -32,6 +33,7 @@ export function validateCard(raw: unknown, warnings: string[] = []): Card {
     [
       'kind',
       'diagram',
+      'illustration',
       'title',
       'highlight',
       'subtitle',
@@ -72,17 +74,30 @@ export function validateCard(raw: unknown, warnings: string[] = []): Card {
   };
 
   if (kind === 'diagram') {
-    const codeOnly = ['layout', 'panels'].filter((key) => key in value);
-    if (codeOnly.length) {
+    const other = ['layout', 'panels', 'illustration'].filter((key) => key in value);
+    if (other.length) {
       throw new Error(
-        `${codeOnly.map((k) => `"${k}"`).join(' and ')} apply to code cards only; a diagram card describes its body in "diagram".`,
+        `${other.map((k) => `"${k}"`).join(' and ')} cannot be used on a diagram card; a diagram card describes its body in "diagram".`,
       );
     }
     return { kind, ...base, diagram: readDiagram(value.diagram) };
   }
 
+  if (kind === 'illustration') {
+    const other = ['layout', 'panels', 'diagram'].filter((key) => key in value);
+    if (other.length) {
+      throw new Error(
+        `${other.map((k) => `"${k}"`).join(' and ')} cannot be used on an illustration card; an illustration card describes its body in "illustration".`,
+      );
+    }
+    return { kind, ...base, illustration: readIllustration(value.illustration) };
+  }
+
   if ('diagram' in value) {
     throw new Error('"diagram" needs "kind": "diagram" on the card.');
+  }
+  if ('illustration' in value) {
+    throw new Error('"illustration" needs "kind": "illustration" on the card.');
   }
   const layout = readLayout(value.layout);
   return { kind, ...base, layout, panels: readPanels(value.panels, layout) };

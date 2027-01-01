@@ -153,7 +153,7 @@ export function setupGallery(options: Options) {
         meta = document.createElement('span');
       title.textContent = item.name;
       meta.className = 'template-meta';
-      meta.textContent = (item.card.kind === 'diagram' ? 'diagram' : item.card.layout) + ' · ' + item.card.theme;
+      meta.textContent = (item.card.kind === 'code' ? item.card.layout : item.card.kind) + ' · ' + item.card.theme;
       thumbnail(open, item);
       open.append(title, meta);
       const star = document.createElement('button');
@@ -185,7 +185,7 @@ export function setupGallery(options: Options) {
     let count = 0;
     items.forEach((item, index) => {
       const card = item.card;
-      const categoryLayout = card.kind === 'diagram' ? 'diagram' : card.layout;
+      const categoryLayout = card.kind === 'code' ? card.layout : card.kind;
       const text = [
         item.name,
         card.title,

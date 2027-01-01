@@ -149,6 +149,17 @@ pre.shiki code { font: inherit; }
 .dg-key svg { width: 34px; height: 8px; }
 .dg-key line { stroke: var(--tone); stroke-width: 2.5; }
 
+/* Illustration cards (kind: illustration). Theme-aware SVG scaled to fit the body. */
+.illustration {
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  padding: 12px 0; overflow: hidden;
+}
+.illustration-svg {
+  width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+  display: block; color: var(--fg); font-family: var(--font-sans);
+}
+.illustration-svg text { font-family: var(--font-sans); }
+
 /* Insight */
 .insight { padding: var(--insight-y) 0 calc(var(--insight-y) - 2px); }
 .insight-label { font: 500 18px var(--font-mono); letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }

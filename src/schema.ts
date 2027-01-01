@@ -27,7 +27,7 @@ export type Panel = {
   notes: string[];
 };
 
-export const CARD_KINDS = ['code', 'diagram'] as const;
+export const CARD_KINDS = ['code', 'diagram', 'illustration'] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 
 /** Fields every card kind shares: the chrome around the body. */
@@ -53,7 +53,23 @@ export type DiagramCard = CardBase & {
   diagram: Diagram;
 };
 
-export type Card = CodeCard | DiagramCard;
+/**
+ * Illustration cards: free-form theme-aware vector markup validated against an
+ * explicit SVG allowlist, rendered inside a responsive SVG canvas.
+ */
+export type Illustration = {
+  /** Four space- or comma-separated numbers: `minX minY width height`. */
+  viewBox: string;
+  /** Sanitized inner SVG markup (elements placed inside `<svg viewBox="...">`). */
+  svg: string;
+};
+
+export type IllustrationCard = CardBase & {
+  kind: 'illustration';
+  illustration: Illustration;
+};
+
+export type Card = CodeCard | DiagramCard | IllustrationCard;
 
 /**
  * Diagram cards: nodes on a fixed column grid, orthogonal edges between
@@ -271,8 +287,18 @@ export const LAYOUT_RULES: Record<Layout, LayoutRule> = {
   },
 };
 
+export const ILLUSTRATION_LIMITS = {
+  /** Maximum character length of `illustration.svg`. */
+  svg: 20_000,
+  /** Maximum character length of `illustration.viewBox`. */
+  viewBox: 64,
+} as const;
+
 /** Diagram cards use the one-panel chrome sizes; the diagram fills the space panels would. */
 export const DIAGRAM_TOKENS: LayoutTokens = ONE_PANEL;
+
+/** Illustration cards use the one-panel chrome sizes; the SVG fills the space panels would. */
+export const ILLUSTRATION_TOKENS: LayoutTokens = ONE_PANEL;
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;

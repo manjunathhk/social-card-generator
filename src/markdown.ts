@@ -54,6 +54,9 @@ export function parseMarkdown(text: string, warnings: string[] = []): Record<str
   if ((metadata as Record<string, unknown>).kind === 'diagram') {
     throw new Error('Diagram cards are JSON only: write this card as a .json file with a "diagram" object.');
   }
+  if ((metadata as Record<string, unknown>).kind === 'illustration') {
+    throw new Error('Illustration cards are JSON only: write this card as a .json file with an "illustration" object.');
+  }
   if (Object.prototype.hasOwnProperty.call(metadata, 'panels'))
     warnings.push('Front-matter panels is ignored; panels come from the body.');
   const bodyStartLine = match[1].split('\n').length + 3;

@@ -263,3 +263,42 @@ test('fan-out buses leave room for visible arrowheads at zero and small offsets'
     }
   });
 });
+
+test('illustration cards render cleanly in light and dark themes and export to PNG and PDF', async () => {
+  const names = ['git-rebase.json', 'rate-limiting.json', 'sql-joins.json', 'webhooks.json'];
+  const cards = await Promise.all(names.map(loadExample));
+  await withBrowser(browserOptions, async (browser) => {
+    const page = await openPage(browser, 1);
+    for (const card of cards) {
+      assert.equal(card.kind, 'illustration');
+      const [fit] = await layoutDocument(page, await renderDocument([card], branding));
+      assert.ok(fit.ok, `${card.title}: ${fit.reason}`);
+      assert.deepEqual(pngSize(await capturePng(page)), { width: 1080, height: 1350 });
+      const box = await page.evaluate(() => {
+        const svg = document.querySelector('.illustration-svg');
+        const container = document.querySelector('.illustration');
+        if (!svg || !container) return null;
+        const s = svg.getBoundingClientRect();
+        const c = container.getBoundingClientRect();
+        return {
+          width: s.width,
+          height: s.height,
+          clipped: s.right > c.right + 1 || s.bottom > c.bottom + 1,
+        };
+      });
+      assert.ok(
+        box && box.width > 0 && box.height > 0 && !box.clipped,
+        `${card.title} SVG should fit without clipping`,
+      );
+
+      const altTheme = card.theme === 'light' ? 'dark' : 'light';
+      const [altFit] = await layoutDocument(page, await renderDocument([{ ...card, theme: altTheme }], branding));
+      assert.ok(altFit.ok, `${card.title} (${altTheme}): ${altFit.reason}`);
+    }
+    const pdfFits = await layoutDocument(page, await renderDocument(cards, branding));
+    assert.ok(pdfFits.every((fit) => fit.ok));
+    const pdf = await capturePdf(page);
+    assert.equal(pdf.toString('ascii', 0, 5), '%PDF-');
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)?.length, cards.length);
+  });
+});

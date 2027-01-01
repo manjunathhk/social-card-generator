@@ -5,12 +5,14 @@ import { highlightPanel } from './highlight.js';
 import { escapeHtml as e } from './html.js';
 import {
   DIAGRAM_TOKENS,
+  ILLUSTRATION_TOKENS,
   LAYOUT_RULES,
   type Card,
   type Diagram,
   type DiagramCard,
   type DiagramGroup,
   type DiagramNode,
+  type IllustrationCard,
   type LayoutTokens,
   type Panel,
 } from './schema.js';
@@ -50,6 +52,7 @@ ${bodies.join('\n')}
 
 export async function renderCard(card: Card, branding: Branding, theme = getTheme(card.theme)): Promise<string> {
   if (card.kind === 'diagram') return renderDiagramCard(card, branding);
+  if (card.kind === 'illustration') return renderIllustrationCard(card, branding);
   const rule = LAYOUT_RULES[card.layout];
   const panels = await Promise.all(card.panels.map((panel) => renderPanel(panel, theme.shikiTheme)));
   const classes = ['card', `layout-${card.layout}`, `theme-${card.theme}`, `panels-${card.panels.length}`];
@@ -83,6 +86,21 @@ function renderDiagramCard(card: DiagramCard, branding: Branding): string {
 ${renderMasthead(card, branding)}
 ${renderIntro(card)}
 ${renderDiagram(card.diagram)}
+${renderInsight(card)}
+${renderFooter(branding)}
+</main>`;
+}
+
+function renderIllustrationCard(card: IllustrationCard, branding: Branding): string {
+  const classes = ['card', 'kind-illustration', `theme-${card.theme}`];
+  return `<main class="${classes.join(' ')}" style="${inlineTokens(ILLUSTRATION_TOKENS)}" data-kind="illustration">
+${renderMasthead(card, branding)}
+${renderIntro(card)}
+<section class="illustration">
+  <svg class="illustration-svg" viewBox="${e(card.illustration.viewBox)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${e(card.title)}">
+    ${card.illustration.svg}
+  </svg>
+</section>
 ${renderInsight(card)}
 ${renderFooter(branding)}
 </main>`;

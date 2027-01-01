@@ -560,7 +560,7 @@ async function render() {
   const warnings = [];
   try {
     const raw = loadRaw(text, format, warnings);
-    if (layoutSel.value && raw.kind !== 'diagram') raw.layout = layoutSel.value;
+    if (layoutSel.value && raw.kind !== 'diagram' && raw.kind !== 'illustration') raw.layout = layoutSel.value;
     if (themeSel.value) raw.theme = themeSel.value;
     card = SC.validateCard(raw, warnings);
   } catch (e) {
@@ -583,7 +583,8 @@ async function render() {
   errorBox.hidden = true;
   $('preview-error').hidden = true;
   const diagram = card.kind === 'diagram';
-  const layout = diagram ? 'diagram' : card.layout;
+  const illustration = card.kind === 'illustration';
+  const layout = diagram ? 'diagram' : illustration ? 'illustration' : card.layout;
   $('card-look').textContent = layout + ' · ' + card.theme;
   if (sheet.open && $('sheet-feedback')) $('sheet-feedback').textContent = '';
   lastCard = card;
@@ -598,9 +599,9 @@ async function render() {
   }
   $('s-layout').textContent = layout;
   $('s-theme').textContent = card.theme;
-  $('s-count-label').textContent = diagram ? 'Nodes' : 'Panels';
-  $('s-panels').textContent = diagram ? card.diagram.nodes.length : card.panels.length;
-  $('s-font').textContent = diagram ? '—' : fit.fontSize + 'px';
+  $('s-count-label').textContent = diagram ? 'Nodes' : illustration ? 'Body' : 'Panels';
+  $('s-panels').textContent = diagram ? card.diagram.nodes.length : illustration ? 'SVG' : card.panels.length;
+  $('s-font').textContent = diagram || illustration ? '—' : fit.fontSize + 'px';
   $('s-warnings').textContent = warnings.join(' · ');
   const fitEl = $('s-fit');
   if (fit.ok) {

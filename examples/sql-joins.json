@@ -1,0 +1,15 @@
+{
+  "$schema": "../schema/card.schema.json",
+  "sandboxLabel": "SQL joins (illustration)",
+  "kind": "illustration",
+  "theme": "light",
+  "tags": ["SQL", "03"],
+  "title": "SQL joins",
+  "highlight": "combine rows across tables.",
+  "subtitle": "Match rows on a shared key. The join type decides whether unmatched rows from either table are kept or dropped.",
+  "insight": "Start with INNER JOIN when you only need matches. Reach for LEFT JOIN when missing related rows are part of the answer.",
+  "illustration": {
+    "viewBox": "0 0 920 560",
+    "svg": "<defs><pattern id=\"sql-hatch\" width=\"12\" height=\"12\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"12\" stroke=\"var(--accent)\" stroke-width=\"4\"/></pattern><clipPath id=\"clip-left\"><circle cx=\"356\" cy=\"265\" r=\"165\"/></clipPath></defs><circle cx=\"356\" cy=\"265\" r=\"165\" fill=\"var(--panel)\" stroke=\"var(--info)\" stroke-width=\"4\"/><circle cx=\"564\" cy=\"265\" r=\"165\" fill=\"var(--panel)\" stroke=\"var(--muted)\" stroke-width=\"4\"/><g clip-path=\"url(#clip-left)\"><circle cx=\"564\" cy=\"265\" r=\"165\" fill=\"url(#sql-hatch)\" opacity=\"0.85\"/></g><circle cx=\"356\" cy=\"265\" r=\"165\" fill=\"none\" stroke=\"var(--info)\" stroke-width=\"4\"/><circle cx=\"564\" cy=\"265\" r=\"165\" fill=\"none\" stroke=\"var(--fg)\" stroke-width=\"4\"/><text x=\"288\" y=\"245\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"var(--fg)\">users</text><text x=\"288\" y=\"278\" text-anchor=\"middle\" font-size=\"17\" fill=\"var(--muted)\">id, name</text><text x=\"632\" y=\"245\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"var(--fg)\">orders</text><text x=\"632\" y=\"278\" text-anchor=\"middle\" font-size=\"17\" fill=\"var(--muted)\">id, user_id</text><rect x=\"388\" y=\"242\" width=\"144\" height=\"46\" rx=\"10\" fill=\"var(--bg)\" stroke=\"var(--accent)\" stroke-width=\"2.5\"/><text x=\"460\" y=\"271\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"var(--accent)\">INNER JOIN</text><text x=\"460\" y=\"482\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"600\" fill=\"var(--fg)\">SELECT * FROM users u INNER JOIN orders o ON o.user_id = u.id</text><text x=\"460\" y=\"518\" text-anchor=\"middle\" font-size=\"17\" fill=\"var(--muted)\">Only rows where users.id matches orders.user_id</text>"
+  }
+}

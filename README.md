@@ -19,6 +19,7 @@ Posting code on LinkedIn or X means screenshots, and screenshots from an editor 
 
 - **Three layouts.** `stack` (one or two panels), `columns` (side-by-side comparison), `grid` (up to four panels).
 - **Diagram cards.** `"kind": "diagram"` swaps the code for nodes on a three-column grid, orthogonal edges between named anchors, bus edges for fan-out, dashed group frames, and a legend the card declares. JSON only.
+- **Illustration cards.** `"kind": "illustration"` swaps the code for a theme-aware SVG (`viewBox` + allowlisted inner SVG elements) that scales cleanly to fit the card with zero network requests. JSON only.
 - **Two themes.** `light` and `dark`, the palette and type from [`@manjunathhk/design-tokens`](https://github.com/manjunathhk/design-tokens). A theme owns its palette, typefaces and shape through a documented token contract, so you can add your own.
 - **Panel decorations.** Line highlights, token underlines, ✓ / ✕ verdict badges, and short bullet notes per panel.
 - **Carousel PDF.** Several cards in one command become a multi-page PDF, the format LinkedIn uses for swipeable posts.
@@ -39,8 +40,12 @@ Posting code on LinkedIn or X means screenshots, and screenshots from an editor 
 | [![](sample/background-workers.png)](examples/background-workers.json)   | [![](sample/cache-aside.png)](examples/cache-aside.json)               |                                                                            |
 | `diagram` · parallel CI pipeline                                         | `diagram` · order state machine                                        | `diagram` · retry decision tree                                            |
 | [![](sample/ci-pipeline.png)](examples/ci-pipeline.json)                 | [![](sample/order-states.png)](examples/order-states.json)             | [![](sample/retry-decision.png)](examples/retry-decision.json)             |
+| `illustration` · light, git rebase                                       | `illustration` · dark, rate limiting                                   | `illustration` · light, SQL joins                                          |
+| [![](sample/git-rebase.png)](examples/git-rebase.json)                   | [![](sample/rate-limiting.png)](examples/rate-limiting.json)           | [![](sample/sql-joins.png)](examples/sql-joins.json)                       |
+| `illustration` · dark, webhooks                                          |                                                                        |                                                                            |
+| [![](sample/webhooks.png)](examples/webhooks.json)                       |                                                                        |                                                                            |
 
-All thirteen, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf). Regenerate everything with `npm run samples`.
+All seventeen, in order, as one carousel: [sample/carousel.pdf](sample/carousel.pdf). Regenerate everything with `npm run samples`.
 
 ## Quick start
 

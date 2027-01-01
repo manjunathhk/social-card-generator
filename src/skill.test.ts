@@ -9,6 +9,7 @@ import {
   DIAGRAM_COLUMNS,
   DIAGRAM_LIMITS,
   DIAGRAM_TEXT_LIMITS,
+  ILLUSTRATION_LIMITS,
   LAYOUTS,
   LAYOUT_RULES,
   MAX_NOTES,
@@ -60,7 +61,20 @@ test('SKILL.md card fields table matches src/schema.ts', () => {
   const limit = (field: string) => numbers(rows.get(field)?.[2] ?? '');
   assert.deepEqual(
     [...rows.keys()],
-    ['kind', 'title', 'highlight', 'subtitle', 'tags', 'insight', 'issue', 'layout', 'theme', 'panels', 'diagram'],
+    [
+      'kind',
+      'title',
+      'highlight',
+      'subtitle',
+      'tags',
+      'insight',
+      'issue',
+      'layout',
+      'theme',
+      'panels',
+      'diagram',
+      'illustration',
+    ],
   );
   assert.deepEqual(codeNames(rows.get('kind')![2]), [...CARD_KINDS]);
   for (const field of ['title', 'highlight', 'subtitle', 'insight', 'issue'] as const) {
@@ -123,11 +137,22 @@ test('SKILL.md themes and sandbox languages match the registries', () => {
   assert.deepEqual(codeNames(list), SANDBOX_LANGUAGES);
 });
 
+test('SKILL.md illustration fields table matches src/schema.ts', () => {
+  const rows = table('### Illustration fields');
+  const limit = (field: string) => numbers(rows.get(field)?.[1] ?? '');
+  assert.deepEqual(limit('illustration.viewBox'), [ILLUSTRATION_LIMITS.viewBox]);
+  assert.deepEqual(limit('illustration.svg'), [ILLUSTRATION_LIMITS.svg]);
+});
+
 test('SKILL.md examples are valid cards', () => {
   const markdown = skill.match(/````markdown\n([\s\S]*?)\n````/)?.[1];
-  const [json, diagram] = [...skill.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => match[1]);
-  assert.ok(markdown && json && diagram, 'SKILL.md needs a Markdown, a JSON and a diagram example');
+  const [json, diagram, illustration] = [...skill.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+  assert.ok(
+    markdown && json && diagram && illustration,
+    'SKILL.md needs a Markdown, JSON, diagram and illustration example',
+  );
   assert.equal(parseContent(diagram, 'json').kind, 'diagram');
+  assert.equal(parseContent(illustration, 'json').kind, 'illustration');
   assert.equal((parseContent(markdown, 'markdown') as CodeCard).panels.length, 2);
   assert.equal((parseContent(json, 'json') as CodeCard).panels.length, 1);
 });
