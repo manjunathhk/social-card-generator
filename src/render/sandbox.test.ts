@@ -370,3 +370,89 @@ test('Studio only exports fitting previews and preserves the draft captured at e
     await browser.close();
   }
 });
+
+test('Studio keeps the phone shell across portrait and landscape without affecting tablet or desktop', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CARD_BROWSER_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route(/^https?:/, (route) => route.abort());
+    await page.goto(sandboxUrl.href);
+    await page.locator('#stagebox').waitFor();
+
+    const noHorizontalOverflow = async (label: string) => {
+      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      assert.ok(scrollWidth <= innerWidth, `${label}: scrollWidth ${scrollWidth} > innerWidth ${innerWidth}`);
+    };
+
+    const assertPhoneShell = async (label: string) => {
+      assert.equal(await page.locator('#mobile-dock').isVisible(), true, `${label}: mobile dock visible`);
+      assert.equal(await page.locator('#stagebox').isVisible(), true, `${label}: preview visible`);
+      assert.equal(await page.locator('#studio-links').isVisible(), false, `${label}: desktop links hidden`);
+      assert.equal(await page.locator('#card-options').isVisible(), false, `${label}: desktop options hidden`);
+      await noHorizontalOverflow(label);
+      const shortButtons = await page.evaluate(() =>
+        [...document.querySelectorAll('#mobile-dock button, .phone-actions button')]
+          .filter((e) => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 43.5)
+          .map((e) => e.id || e.textContent?.trim()),
+      );
+      assert.deepEqual(shortButtons, [], `${label}: touch targets >= 44px`);
+    };
+
+    const assertDesktopShell = async (label: string) => {
+      assert.equal(await page.locator('#mobile-dock').isVisible(), false, `${label}: mobile dock hidden`);
+      assert.equal(await page.locator('#studio-links').isVisible(), true, `${label}: desktop links visible`);
+      assert.equal(await page.locator('#card-options').isVisible(), true, `${label}: desktop options visible`);
+      assert.equal(await page.locator('#phone-sheet').isVisible(), false, `${label}: phone sheet hidden`);
+      await noHorizontalOverflow(label);
+    };
+
+    // Portrait phone (light theme default).
+    await assertPhoneShell('portrait light');
+
+    // Open Settings sheet, rotate to landscape, verify sheet stays open and shell stays mobile.
+    await page.locator('[data-sheet="Settings"]').click();
+    await page.getByRole('dialog', { name: 'Settings' }).waitFor();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'visible' });
+    await noHorizontalOverflow('landscape settings sheet');
+
+    // Toggle dark theme in Settings and check both landscape and portrait.
+    await page
+      .locator('#phone-sheet .theme-switch button[aria-label="Dark"], #phone-sheet .theme-switch button')
+      .last()
+      .click();
+    await page.keyboard.press('Escape');
+    await page.locator('#phone-sheet').waitFor({ state: 'hidden' });
+    await assertPhoneShell('landscape dark');
+
+    // Verify Help and Content sheets open cleanly in landscape.
+    await page.locator('[data-sheet="Help"]').click();
+    await page.getByRole('dialog', { name: 'Help' }).waitFor();
+    await page.keyboard.press('Escape');
+
+    await page.locator('[data-sheet="Content"]').click();
+    await page.getByRole('dialog', { name: 'Content' }).waitFor();
+    await noHorizontalOverflow('landscape content sheet');
+    await page.keyboard.press('Escape');
+
+    // Rotate back to portrait in dark theme.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertPhoneShell('portrait dark');
+
+    // Wide phone landscape (> 900px) should also stay in phone shell.
+    await page.setViewportSize({ width: 932, height: 430 });
+    await assertPhoneShell('wide landscape dark');
+
+    // Tablet and desktop must keep the non-phone layout.
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await assertDesktopShell('tablet');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await assertDesktopShell('desktop');
+  } finally {
+    await browser.close();
+  }
+});

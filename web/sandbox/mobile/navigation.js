@@ -13,10 +13,10 @@ export function setupNavigation({
   canExport,
 }) {
   const gutter = $('gutter');
+  const phone = matchMedia('(max-width: 600px), (max-width: 960px) and (max-height: 500px)');
   (() => {
     const editor = document.getElementById('editor');
     const focus = document.getElementById('focus-editor');
-    const mobile = matchMedia('(max-width: 600px)');
     function setFocusMode(active) {
       editor.classList.toggle('focused', active);
       focus.setAttribute('aria-pressed', String(active));
@@ -31,7 +31,7 @@ export function setupNavigation({
       else focus.focus();
     }
     focus.addEventListener('click', () => setFocusMode(!editor.classList.contains('focused')));
-    mobile.addEventListener('change', () => {
+    phone.addEventListener('change', () => {
       if (editor.classList.contains('focused')) setFocusMode(false);
     });
     document.addEventListener('keydown', (event) => {
@@ -51,14 +51,14 @@ export function setupNavigation({
     panel.append(node);
     restoreControls.push(() => marker.replaceWith(node));
   }
-  const phone = matchMedia('(max-width: 600px)');
 
   const { fitScale, selectZoom, stagearea } = setupGestures(stage, stagebox, sheet, phone);
   function sizeWorkspace() {
     const height = Math.round(window.visualViewport?.height || innerHeight);
     const root = document.documentElement.style;
     root.setProperty('--screen-height', height + 'px');
-    root.setProperty('--edit-height', Math.min(height - 94, Math.max(280, Math.round(height * 0.56))) + 'px');
+    const minEditHeight = height <= 500 ? 220 : 280;
+    root.setProperty('--edit-height', Math.min(height - 94, Math.max(minEditHeight, Math.round(height * 0.56))) + 'px');
     sheet.style.bottom = Math.max(0, innerHeight - height - (window.visualViewport?.offsetTop || 0)) + 'px';
   }
   window.visualViewport?.addEventListener('resize', sizeWorkspace);
@@ -99,7 +99,7 @@ export function setupNavigation({
   sheet.addEventListener('click', (event) => {
     if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) dismissSheet();
   });
-  matchMedia('(max-width: 600px)').addEventListener('change', dismissSheet);
+  phone.addEventListener('change', dismissSheet);
   const prefs = document.createElement('div');
   prefs.innerHTML =
     '<label class="pref">Wrap long lines<input type="checkbox"></label>' +

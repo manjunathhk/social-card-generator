@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.6.1] - 2027-01-02
+
+### Fixed
+
+- Kept Studio's phone app shell, bottom tool dock, and Help/Settings/Content sheets active in phone landscape orientation (`(max-width: 960px) and (max-height: 500px)`) with a compact horizontal dock, fitted preview height, single-column layout on wide phones (`> 900px`), and properly styled `.nav-icon-link` icons in the mobile Help sheet, without affecting tablet or desktop layouts. (#139)
+
 ## [5.6.0] - 2027-01-02
 
 ### Added
