@@ -1,3 +1,4 @@
+import { isImageDataUrl } from './avatar.js';
 import type { Branding } from './branding.js';
 import { fontFaceCss } from './fonts.js';
 import { highlightPanel } from './highlight.js';
@@ -211,7 +212,12 @@ const CREDIT_URL = 'social-card.apps.manjunathhk.in';
  * only drawn when it has something in it.
  */
 function renderFooter(branding: Branding): string {
-  const author = branding.author ? `<strong class="author">${e(branding.author)}</strong>` : '';
+  const hasAvatar = Boolean(branding.author && branding.avatarUrl && isImageDataUrl(branding.avatarUrl));
+  const author = branding.author
+    ? hasAvatar
+      ? `<div class="footer-author"><img class="author-avatar" src="${e(branding.avatarUrl)}" alt=""><strong class="author">${e(branding.author)}</strong></div>`
+      : `<strong class="author">${e(branding.author)}</strong>`
+    : '';
   const series = branding.series ? [`<span class="series-name">${e(branding.series)}</span>`] : [];
   const links = [
     branding.website ? `<span>${e(branding.website)}</span>` : '',

@@ -158,6 +158,8 @@ pre.shiki code { font: inherit; }
 /* Colophon: author on the left, everything else on the right */
 footer { border-top: 1px solid var(--rule); padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 footer .author { font: 600 26px var(--font-sans); letter-spacing: -.3px; white-space: nowrap; }
+.footer-author { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.author-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: center; flex: none; display: block; }
 .footer-end { display: flex; align-items: center; justify-content: flex-end; gap: 24px; margin-left: auto; min-width: 0; }
 .footer-items { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font: 400 20px/1.2 var(--font-mono); color: var(--muted); }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 28px; }

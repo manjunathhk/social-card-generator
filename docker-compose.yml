@@ -17,6 +17,7 @@ services:
     # All are optional; a blank or unset variable is simply omitted from the card.
     # environment:
     #   CARD_AUTHOR: 'Your Name'
+    #   CARD_AVATAR_URL: 'https://example.com/avatar.png'
     #   CARD_WEBSITE: 'example.com'
     #   CARD_SERIES: 'Field Notes'
     #   CARD_FOOTER_MARK: ''

@@ -5,6 +5,7 @@
  * result on `window.SocialCard` for the page script in index.template.html.
  */
 import { toBlob } from 'html-to-image';
+import { fetchAvatarDataUrl } from '../../src/avatar.js';
 import { brandingFromEnv } from '../../src/branding.js';
 import { FIT_SCRIPT } from '../../src/fit-script.js';
 import { parseMarkdown } from '../../src/markdown.js';
@@ -34,6 +35,7 @@ const api = {
   THEMES,
   FIT_SCRIPT,
   brandingFromEnv,
+  fetchAvatarDataUrl,
   LAYOUTS,
   LAYOUT_RULES,
   FONT_CSS,

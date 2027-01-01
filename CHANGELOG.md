@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.5.0] - 2027-01-02
+
+### Added
+
+- Optional author avatar in the card footer (`CARD_AVATAR_URL` for CLI and self-hosted deployments, plus an **Avatar URL** field below Author in sandbox branding settings). The image is embedded as a data URL before rendering so no network requests happen at render time, rendered as a 64 × 64 px circular center-cropped avatar with a 12px gap before the author name when both are set, and warns while falling back to the existing footer if loading fails. (#137)
+
 ## [5.4.2] - 2026-12-28
 
 ### Changed

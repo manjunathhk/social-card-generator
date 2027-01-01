@@ -8,6 +8,7 @@ import { brandingFromEnv, loadBranding } from './branding.js';
 test('every field is blank when nothing is configured', () => {
   const branding = brandingFromEnv({});
   assert.equal(branding.author, '');
+  assert.equal(branding.avatarUrl, '');
   assert.equal(branding.website, '');
   assert.equal(branding.series, '');
   assert.equal(branding.footerMark, '');
@@ -19,6 +20,7 @@ test('every field is blank when nothing is configured', () => {
 
 test('blank values stay blank', () => {
   assert.equal(brandingFromEnv({ CARD_WEBSITE: ' ' }).website, '');
+  assert.equal(brandingFromEnv({ CARD_AVATAR_URL: ' ' }).avatarUrl, '');
   assert.equal(brandingFromEnv({ CARD_FOOTER_MARK: ' ' }).footerMark, '');
   assert.equal(brandingFromEnv({ CARD_LINKEDIN: ' ' }).linkedin, '');
 });
@@ -66,6 +68,7 @@ test('missing default .env is optional and leaves branding blank', async () => {
   const cwd = process.cwd();
   const keys = [
     'CARD_AUTHOR',
+    'CARD_AVATAR_URL',
     'CARD_WEBSITE',
     'CARD_SERIES',
     'CARD_FOOTER_MARK',

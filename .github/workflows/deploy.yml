@@ -56,6 +56,7 @@ jobs:
           VPS_PORT: ${{ vars.VPS_PORT || '22' }}
           DOMAIN: ${{ vars.DOMAIN }}
           CARD_AUTHOR: ${{ vars.CARD_AUTHOR }}
+          CARD_AVATAR_URL: ${{ vars.CARD_AVATAR_URL }}
           CARD_WEBSITE: ${{ vars.CARD_WEBSITE }}
           CARD_SERIES: ${{ vars.CARD_SERIES }}
           CARD_FOOTER_MARK: ${{ vars.CARD_FOOTER_MARK }}

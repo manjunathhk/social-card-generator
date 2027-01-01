@@ -2,6 +2,7 @@ import { loadEnvFile } from 'node:process';
 
 export type Branding = {
   author: string;
+  avatarUrl: string;
   website: string;
   series: string;
   footerMark: string;
@@ -34,6 +35,7 @@ export function brandingFromEnv(env: NodeJS.ProcessEnv): Branding {
   const read = (key: string) => env[key]?.trim() || '';
   return {
     author: read('CARD_AUTHOR'),
+    avatarUrl: read('CARD_AVATAR_URL'),
     website: read('CARD_WEBSITE'),
     series: read('CARD_SERIES'),
     footerMark: read('CARD_FOOTER_MARK'),

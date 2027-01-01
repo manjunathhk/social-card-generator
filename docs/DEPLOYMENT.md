@@ -13,13 +13,13 @@ CI calls [Deploy to VPS](../.github/workflows/deploy.yml) when the npm job creat
 
 Restrict the `production` environment to the `main` branch. Leave required reviewers off for automatic deployments. CI explicitly forwards the four `VPS_*` repository secrets listed below to the reusable workflow. The manual workflow reads them directly. Same-named secrets in the `production` environment take precedence. Keep Docker publishing credentials at repository scope as described in [CONTRIBUTING](../CONTRIBUTING.md).
 
-| Production setting             | Value                                                                                                                                |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Secrets `VPS_HOST`, `VPS_USER` | SSH hostname or IP and deployment account                                                                                            |
-| Secret `VPS_SSH_KEY`           | Dedicated private key usable without a passphrase                                                                                    |
-| Secret `VPS_KNOWN_HOSTS`       | Verified host key line matching the host and port, using `[host]:port` for nonstandard ports                                         |
-| Variables `DOMAIN`, `VPS_PORT` | Bare hostname `social-card.apps.manjunathhk.in` and SSH port (defaults to 22)                                                        |
-| Optional variables             | `CARD_AUTHOR`, `CARD_WEBSITE`, `CARD_SERIES`, `CARD_FOOTER_MARK`, `CARD_ISSUE_LABEL`, `CARD_LINKEDIN`, `CARD_TWITTER`, `CARD_CREDIT` |
+| Production setting             | Value                                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Secrets `VPS_HOST`, `VPS_USER` | SSH hostname or IP and deployment account                                                                                                               |
+| Secret `VPS_SSH_KEY`           | Dedicated private key usable without a passphrase                                                                                                       |
+| Secret `VPS_KNOWN_HOSTS`       | Verified host key line matching the host and port, using `[host]:port` for nonstandard ports                                                            |
+| Variables `DOMAIN`, `VPS_PORT` | Bare hostname `social-card.apps.manjunathhk.in` and SSH port (defaults to 22)                                                                           |
+| Optional variables             | `CARD_AUTHOR`, `CARD_AVATAR_URL`, `CARD_WEBSITE`, `CARD_SERIES`, `CARD_FOOTER_MARK`, `CARD_ISSUE_LABEL`, `CARD_LINKEDIN`, `CARD_TWITTER`, `CARD_CREDIT` |
 
 Branding values are single-line, public through `/api/branding` and sent in a separate file. The SSH key stays on the runner during deployment. Keep `DOCKERHUB_IMAGE` at repository scope so publishing and deployment agree.
 

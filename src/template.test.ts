@@ -93,6 +93,40 @@ test('light and dark take their palette and MK Sans and MK Mono faces from @manj
   assert.ok(!/https?:\/\//.test(html.replace(/<title>.*<\/title>/, '')), 'no external URLs');
 });
 
+test('footer shows an embedded avatar before the author only when both are set', async () => {
+  const card = validateCard({ title: 'T', subtitle: 'S', panels: [{ language: 'csharp', code: 'x' }] });
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+
+  const both = await renderDocument([card], brandingFromEnv({ CARD_AUTHOR: 'Ada', CARD_AVATAR_URL: dataUrl }));
+  assert.ok(
+    both.includes(
+      `<div class="footer-author"><img class="author-avatar" src="${dataUrl}" alt=""><strong class="author">Ada</strong></div>`,
+    ),
+  );
+  assert.ok(!/https?:\/\//.test(both.replace(/<title>.*<\/title>/, '')), 'no external URLs');
+  assert.match(
+    both,
+    /\.author-avatar\s*\{[^}]*width:\s*64px;\s*height:\s*64px;\s*border-radius:\s*50%;\s*object-fit:\s*cover;\s*object-position:\s*center;/,
+  );
+  assert.match(both, /\.footer-author\s*\{[^}]*display:\s*flex;\s*align-items:\s*center;\s*gap:\s*12px;/);
+
+  const authorOnly = await renderDocument([card], brandingFromEnv({ CARD_AUTHOR: 'Ada' }));
+  assert.ok(!authorOnly.includes('class="author-avatar"'));
+  assert.ok(!authorOnly.includes('class="footer-author"'));
+  assert.ok(authorOnly.includes('<strong class="author">Ada</strong>'));
+
+  const avatarOnly = await renderDocument([card], brandingFromEnv({ CARD_AVATAR_URL: dataUrl }));
+  assert.ok(!avatarOnly.includes('class="author-avatar"'));
+  assert.ok(!avatarOnly.includes('class="footer-author"'));
+
+  const unembedded = await renderDocument(
+    [card],
+    brandingFromEnv({ CARD_AUTHOR: 'Ada', CARD_AVATAR_URL: 'https://example.com/avatar.png' }),
+  );
+  assert.ok(!unembedded.includes('class="author-avatar"'));
+  assert.ok(!unembedded.includes('https://example.com/avatar.png'));
+});
+
 test('footer mark is optional and escaped', async () => {
   const card = validateCard({ title: 'T', subtitle: 'S', panels: [{ language: 'csharp', code: 'x' }] });
   const html = await renderDocument([card], brandingFromEnv({ CARD_FOOTER_MARK: '<MK>' }));

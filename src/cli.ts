@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { resolveAvatar } from './avatar.js';
 import { loadBranding } from './branding.js';
 import { buildCardSchema } from './card-schema.js';
 import { formatFromPath, parseContent } from './content.js';
@@ -91,7 +92,9 @@ export async function main(argv: string[]): Promise<void> {
   const inputs = await expandInputs(positionals);
   const options = readOptions(values, inputs.length);
   if (!options.out && !options.pdfOnly) rejectDuplicateStems(inputs);
-  const branding = loadBranding(options.env);
+  const branding = await resolveAvatar(loadBranding(options.env), (warning) => {
+    console.error(`warning: ${warning}`);
+  });
   const [cards] = await Promise.all([loadCards(inputs), refreshDesignTokenThemes()]);
 
   await withBrowser({ executablePath: process.env.CARD_BROWSER_PATH }, async (browser) => {
