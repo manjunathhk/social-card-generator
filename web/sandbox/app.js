@@ -77,6 +77,7 @@ const stage = $('stage'),
   host = $('card-host');
 const brandIds = {
   author: 'b-author',
+  avatar: 'b-avatar',
   website: 'b-website',
   series: 'b-series',
   footer: 'b-footer',
@@ -87,6 +88,7 @@ const brandIds = {
 };
 const envKeys = {
   author: 'CARD_AUTHOR',
+  avatar: 'CARD_AVATAR_URL',
   website: 'CARD_WEBSITE',
   series: 'CARD_SERIES',
   footer: 'CARD_FOOTER_MARK',
@@ -97,6 +99,7 @@ const envKeys = {
 };
 const brandingFields = {
   author: 'author',
+  avatar: 'avatarUrl',
   website: 'website',
   series: 'series',
   footer: 'footerMark',
@@ -161,6 +164,32 @@ function branding() {
   const env = {};
   for (const k in brandIds) if (values[k].trim()) env[envKeys[k]] = values[k];
   return SC.brandingFromEnv(env);
+}
+let avatarCache = { url: '', dataUrl: '', warning: '' };
+async function resolveBranding() {
+  const base = branding();
+  if (!base.author || !base.avatarUrl) {
+    avatarCache = { url: '', dataUrl: '', warning: '' };
+    return base.avatarUrl ? { ...base, avatarUrl: '' } : base;
+  }
+  if (avatarCache.url !== base.avatarUrl) {
+    const url = base.avatarUrl;
+    let warning = '';
+    const dataUrl = await SC.fetchAvatarDataUrl(url, (message) => {
+      warning = message;
+    });
+    if (brandingValues().avatar.trim() === url) {
+      avatarCache = { url, dataUrl, warning };
+      if (warning) toast(warning);
+    }
+    return { ...base, avatarUrl: dataUrl };
+  }
+  return { ...base, avatarUrl: avatarCache.dataUrl };
+}
+function cachedBranding() {
+  const base = branding();
+  if (!base.author || !base.avatarUrl) return base.avatarUrl ? { ...base, avatarUrl: '' } : base;
+  return { ...base, avatarUrl: avatarCache.url === base.avatarUrl ? avatarCache.dataUrl : '' };
 }
 // When served by server/index.ts, the container's own branding env vars (set when it
 // was created) come back from api/branding. They fill in only the fields the visitor
@@ -540,7 +569,12 @@ async function render() {
   }
   let html;
   try {
-    html = await SC.renderCard(card, branding());
+    const resolved = await resolveBranding();
+    if (token !== renderToken) return;
+    if (avatarCache.warning && !resolved.avatarUrl && branding().author && branding().avatarUrl) {
+      warnings.push(avatarCache.warning);
+    }
+    html = await SC.renderCard(card, resolved);
   } catch (e) {
     renderError(token, e);
     return;
@@ -592,7 +626,7 @@ $('status-toggle').addEventListener('click', () => {
 
 setupGallery({
   css: cardOnlyCss,
-  branding,
+  branding: cachedBranding,
   customTheme,
   current: () =>
     exportReady

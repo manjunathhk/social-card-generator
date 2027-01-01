@@ -9,7 +9,7 @@ printf '%s\n' "$VPS_SSH_KEY" > "$stage/key"
 printf '%s\n' "$VPS_KNOWN_HOSTS" > "$stage/hosts"
 printf 'DEPLOY_IMAGE=%s:%s\nDEPLOY_DOMAIN=%s\n' "$IMAGE" "$VERSION" "$DOMAIN" > "$stage/deploy.env"
 
-for name in CARD_AUTHOR CARD_WEBSITE CARD_SERIES CARD_FOOTER_MARK CARD_ISSUE_LABEL CARD_LINKEDIN CARD_TWITTER CARD_CREDIT; do
+for name in CARD_AUTHOR CARD_AVATAR_URL CARD_WEBSITE CARD_SERIES CARD_FOOTER_MARK CARD_ISSUE_LABEL CARD_LINKEDIN CARD_TWITTER CARD_CREDIT; do
   value=${!name:-}
   if [[ $value == *$'\n'* || $value == *$'\r'* ]]; then
     echo "$name must be a single line" >&2

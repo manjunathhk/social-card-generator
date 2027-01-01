@@ -199,6 +199,44 @@ test('diagram labels flip inward or report explicit placement beyond the top and
   });
 });
 
+test('renders an embedded circular author avatar in the footer without network access', async () => {
+  const card = await loadExample('rabbitmq-idempotency.md');
+  const svgAvatar = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#4f46e5"/></svg>')}`;
+  const withAvatar = brandingFromEnv({ CARD_AUTHOR: 'Test Author', CARD_AVATAR_URL: svgAvatar });
+
+  await withBrowser(browserOptions, async (browser) => {
+    const page = await openPage(browser, 1);
+    const [fit] = await layoutDocument(page, await renderDocument([card], withAvatar));
+    assert.ok(fit.ok, fit.reason);
+    const metrics = await page.evaluate(() => {
+      const img = document.querySelector<HTMLImageElement>('.author-avatar')!;
+      const author = document.querySelector<HTMLElement>('.author')!;
+      const imgRect = img.getBoundingClientRect();
+      const authorRect = author.getBoundingClientRect();
+      const style = getComputedStyle(img);
+      return {
+        complete: img.complete && img.naturalWidth > 0,
+        width: imgRect.width,
+        height: imgRect.height,
+        gap: authorRect.left - imgRect.right,
+        centerDelta: Math.abs(imgRect.top + imgRect.height / 2 - (authorRect.top + authorRect.height / 2)),
+        borderRadius: style.borderRadius,
+        objectFit: style.objectFit,
+        objectPosition: style.objectPosition,
+      };
+    });
+    assert.equal(metrics.complete, true);
+    assert.equal(metrics.width, 64);
+    assert.equal(metrics.height, 64);
+    assert.equal(Math.round(metrics.gap), 12);
+    assert.ok(metrics.centerDelta <= 1, `expected vertical center alignment, got ${metrics.centerDelta}px`);
+    assert.equal(metrics.borderRadius, '50%');
+    assert.equal(metrics.objectFit, 'cover');
+    assert.equal(metrics.objectPosition, '50% 50%');
+    assert.deepEqual(pngSize(await capturePng(page)), { width: 1080, height: 1350 });
+  });
+});
+
 test('fan-out buses leave room for visible arrowheads at zero and small offsets', async () => {
   const card = await loadExample('background-workers.json');
   assert.equal(card.kind, 'diagram');
