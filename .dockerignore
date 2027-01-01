@@ -2,7 +2,8 @@ node_modules
 dist
 dist-server
 out
-sample
+sample/*
+!sample/*.png
 data
 .git
 .github
