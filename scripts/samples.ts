@@ -27,6 +27,10 @@ const SAMPLES = [
   'ci-pipeline.json',
   'order-states.json',
   'retry-decision.json',
+  'git-rebase.json',
+  'rate-limiting.json',
+  'sql-joins.json',
+  'webhooks.json',
 ];
 
 const root = fileURLToPath(new URL('..', import.meta.url));

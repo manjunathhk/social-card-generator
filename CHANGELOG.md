@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.7.0] - 2027-01-02
+
+### Added
+
+- New `kind: "illustration"` card type (JSON only) for free-form, theme-aware vector explanations rendered with `preserveAspectRatio="xMidYMid meet"` inside the standard 1080 × 1350 card chrome. (#136)
+- Strict allowlist SVG validator (`src/illustration.ts`) shared between CLI and browser sandbox. Allows safe SVG primitives, markers, patterns, clipPath, gradients, and text; restricts `url(...)` to local `#id` references; rejects scripts, `<style>`, `<foreignObject>`, `<image>`, `<use>`, `<a>`, outer `<svg>`, `on*` event handlers, inline `style`, and external/executable URLs with field-specific errors. (#136)
+- Four reference illustration examples (`git-rebase`, `rate-limiting`, `sql-joins`, `webhooks`) with generated samples, updated `sample/carousel.pdf` (17 pages), updated JSON Schema (`schema/card.schema.json`), and **Illustration** filters in both Studio's Templates gallery and the landing page Example cards section. (#136)
+- Documented illustration cards (fields, SVG allowlist, theme CSS variables, authoring lessons, and a tested JSON example) in `skills/social-card-source/SKILL.md` and `README.md`. (#136)
+
 ## [5.6.1] - 2027-01-02
 
 ### Fixed

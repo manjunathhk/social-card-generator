@@ -24,14 +24,18 @@ const OUT = resolve(ROOT, 'out/landing.html');
 /** Verified Quick Start CLI command from README.md. */
 const CLI_COMMAND = 'npx @manjunathhk/social-card-generator my-card.md';
 
-/** Alternating light/dark showcase order (code + diagram cards). */
+/** Alternating light/dark showcase order (code + diagram + illustration cards). */
 const GALLERY_SOURCES = [
   'rabbitmq-idempotency.md',
   'nginx-rate-limit.md',
   'cache-aside.json',
   'background-workers.json',
+  'git-rebase.json',
+  'rate-limiting.json',
   'compose-healthchecks.json',
   'ef-core-n-plus-one.json',
+  'sql-joins.json',
+  'webhooks.json',
   'ci-pipeline.json',
   'order-states.json',
   'semantic-tokens.md',
@@ -43,7 +47,7 @@ const GALLERY_SOURCES = [
 type GalleryItem = {
   slug: string;
   title: string;
-  kind: 'code' | 'diagram';
+  kind: 'code' | 'diagram' | 'illustration';
   layout: string;
   theme: string;
   meta: string;
@@ -68,8 +72,8 @@ async function loadGalleryItem(fileName: string): Promise<GalleryItem> {
   const raw = fileName.endsWith('.md') ? parseMarkdown(source) : JSON.parse(source);
   const card = validateCard(raw);
 
-  const kind = card.kind === 'diagram' ? 'diagram' : 'code';
-  const layout = card.kind === 'diagram' ? 'diagram' : card.layout;
+  const kind = card.kind;
+  const layout = card.kind === 'code' ? card.layout : card.kind;
   const theme = card.theme;
   const meta = `${layout} · ${theme}`;
   const headline = card.highlight ? `${card.title}: ${card.highlight}` : card.title;

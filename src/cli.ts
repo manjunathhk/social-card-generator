@@ -111,7 +111,7 @@ export async function main(argv: string[]): Promise<void> {
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, png);
         if (options.html) await writeFile(target.replace(/\.png$/i, '.html'), html);
-        const detail = loaded.card.kind === 'diagram' ? 'diagram' : `code ${fit.fontSize}px`;
+        const detail = loaded.card.kind === 'code' ? `code ${fit.fontSize}px` : loaded.card.kind;
         console.log(`Rendered ${target} (${detail}, scale ${options.scale}x)`);
       }
     }
@@ -199,6 +199,9 @@ function describeCard(card: Card): string {
   if (card.kind === 'diagram') {
     const { nodes, edges } = card.diagram;
     return `diagram, ${nodes.length} node${nodes.length === 1 ? '' : 's'}, ${edges.length} edge${edges.length === 1 ? '' : 's'}`;
+  }
+  if (card.kind === 'illustration') {
+    return `illustration, viewBox ${card.illustration.viewBox}`;
   }
   return `${card.layout}, ${card.panels.length} panel${card.panels.length === 1 ? '' : 's'}`;
 }

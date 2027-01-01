@@ -1,11 +1,11 @@
 ---
 name: social-card-source
-description: Write valid Markdown or JSON source for Social Card Studio (github.com/manjunathhk/social-card-generator), which renders 1080 x 1350 technical social cards and LinkedIn carousel PDFs from code snippets or architecture diagrams. Use when asked to write, fix or shorten a social card, code card, diagram card, LinkedIn card or carousel page, or a .md/.json file for social-card.apps.manjunathhk.in.
+description: Write valid Markdown or JSON source for Social Card Studio (github.com/manjunathhk/social-card-generator), which renders 1080 x 1350 technical social cards and LinkedIn carousel PDFs from code snippets, architecture diagrams, or theme-aware SVG illustrations. Use when asked to write, fix or shorten a social card, code card, diagram card, illustration card, LinkedIn card or carousel page, or a .md/.json file for social-card.apps.manjunathhk.in.
 ---
 
 # Social card source
 
-A card is one source file: YAML front matter plus fenced code blocks (`.md`), or one JSON object (`.json`). A card's body is either code panels (the default) or, with `"kind": "diagram"` in JSON, an architecture diagram (see [Diagram cards](#diagram-cards-json-only)). The generator validates it, highlights the code with Shiki and renders it in Chromium. It refuses to emit a card that would clip, so the limits below are hard limits, not style advice.
+A card is one source file: YAML front matter plus fenced code blocks (`.md`), or one JSON object (`.json`). A card's body is either code panels (the default), `"kind": "diagram"` in JSON for an architecture diagram (see [Diagram cards](#diagram-cards-json-only)), or `"kind": "illustration"` in JSON for a theme-aware SVG illustration (see [Illustration cards](#illustration-cards-json-only)). The generator validates it, highlights the code with Shiki and renders it in Chromium. It refuses to emit a card that would clip, so the limits below are hard limits, not style advice.
 
 ## Markdown format
 
@@ -84,21 +84,22 @@ JSON exposes every field, including `underline`. `$schema` is optional and gives
 
 ### Card fields
 
-| Field       | Required | Default | Limit                                 |
-| ----------- | -------- | ------- | ------------------------------------- |
-| `kind`      | no       | `code`  | `code`, `diagram`                     |
-| `title`     | yes      |         | 70 characters                         |
-| `highlight` | no       | empty   | 70 characters                         |
-| `subtitle`  | yes      |         | 150 characters                        |
-| `tags`      | no       | `[]`    | up to 3 tags, 22 characters each      |
-| `insight`   | no       | empty   | 220 characters                        |
-| `issue`     | no       | empty   | 12 characters; blank shows no number  |
-| `layout`    | no       | `stack` | `stack`, `columns`, `grid`            |
-| `theme`     | no       | `light` | `light`, `dark`                       |
-| `panels`    | code     |         | count and lines per layout, see below |
-| `diagram`   | diagram  |         | nodes, edges and legend, see below    |
+| Field          | Required     | Default | Limit                                 |
+| -------------- | ------------ | ------- | ------------------------------------- |
+| `kind`         | no           | `code`  | `code`, `diagram`, `illustration`     |
+| `title`        | yes          |         | 70 characters                         |
+| `highlight`    | no           | empty   | 70 characters                         |
+| `subtitle`     | yes          |         | 150 characters                        |
+| `tags`         | no           | `[]`    | up to 3 tags, 22 characters each      |
+| `insight`      | no           | empty   | 220 characters                        |
+| `issue`        | no           | empty   | 12 characters; blank shows no number  |
+| `layout`       | no           | `stack` | `stack`, `columns`, `grid`            |
+| `theme`        | no           | `light` | `light`, `dark`                       |
+| `panels`       | code         |         | count and lines per layout, see below |
+| `diagram`      | diagram      |         | nodes, edges and legend, see below    |
+| `illustration` | illustration |         | `viewBox` and sanitized inner SVG     |
 
-`highlight` is a second title line in the accent colour. `insight` is the design note under the panels. A code card needs `panels`; a diagram card needs `diagram` and may not have `layout` or `panels`.
+`highlight` is a second title line in the accent colour. `insight` is the design note under the panels. A code card needs `panels`; a diagram card needs `diagram` and may not have `layout` or `panels`; an illustration card needs `illustration` and may not have `layout`, `panels` or `diagram`.
 
 ### Panel fields
 
@@ -212,6 +213,44 @@ A diagram card swaps the code panels for nodes on a 3-column grid, edges routed 
 - A bus (`"to": ["w1.top", "w2.top", "w3.top"]`) is the clearest way to show competing consumers. Frame the workers in a group; its caption sits on the frame's bottom edge, where edges rarely enter.
 - Four rows with two lines per node is about the most a card holds. The renderer fails with "diagram overflows by N px" rather than clipping.
 
+## Illustration cards (JSON only)
+
+An illustration card swaps the code panels for custom vector markup validated against an explicit SVG allowlist. Use it for visual concepts that do not fit a 3-column grid (commit graphs, Venn diagrams, token buckets, custom icons). Markdown cannot declare one.
+
+```json
+{
+  "kind": "illustration",
+  "title": "SQL joins",
+  "highlight": "combine rows across tables.",
+  "subtitle": "Match rows on a shared key. The join type decides whether unmatched rows are kept.",
+  "tags": ["SQL", "03"],
+  "theme": "light",
+  "illustration": {
+    "viewBox": "0 0 920 560",
+    "svg": "<defs><pattern id=\"hatch\" width=\"12\" height=\"12\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"12\" stroke=\"var(--accent)\" stroke-width=\"4\"/></pattern><clipPath id=\"left\"><circle cx=\"356\" cy=\"265\" r=\"165\"/></clipPath></defs><circle cx=\"356\" cy=\"265\" r=\"165\" fill=\"var(--panel)\" stroke=\"var(--info)\" stroke-width=\"4\"/><circle cx=\"564\" cy=\"265\" r=\"165\" fill=\"var(--panel)\" stroke=\"var(--fg)\" stroke-width=\"4\"/><g clip-path=\"url(#left)\"><circle cx=\"564\" cy=\"265\" r=\"165\" fill=\"url(#hatch)\"/></g>"
+  }
+}
+```
+
+### Illustration fields
+
+| Field                  | Required | Limit                                                           |
+| ---------------------- | -------- | --------------------------------------------------------------- |
+| `illustration.viewBox` | yes      | 64 characters; four numbers `minX minY width height` (positive) |
+| `illustration.svg`     | yes      | 20000 characters; inner SVG elements only (no outer `<svg>`)    |
+
+- **Allowed elements:** `g`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `path`, `text`, `tspan`, `defs`, `marker`, `pattern`, `clipPath`, `linearGradient`, `radialGradient`, `stop`, `title`, `desc`.
+- **Disallowed markup:** `<script>`, `<style>`, `<foreignObject>`, `<image>`, `<use>`, `<a>`, outer `<svg>`, `<!DOCTYPE>`, processing instructions, `on*` event handlers, inline `style` attributes, `href`/`xlink:href`, and any external or executable URL (`http:`, `https:`, `data:`, `javascript:`, `//`). Any disallowed tag or attribute fails validation with a field-specific error.
+- **Local references only:** `url(...)` is allowed only on `fill`, `stroke`, `clip-path`, `marker-start`, `marker-mid` and `marker-end`, and must target a local `#id` (for example `url(#arrow)` or `url(#hatch)`).
+- **Theme-aware colors:** Use theme CSS variables directly in presentation attributes so cards adapt to both `light` and `dark`: `var(--bg)`, `var(--fg)`, `var(--muted)`, `var(--muted-2)`, `var(--accent)`, `var(--info)`, `var(--good)`, `var(--bad)`, `var(--badge-fg)`, `var(--panel)`, `var(--panel-border)`, `var(--panel-header-bg)`, `var(--line-highlight)`, `var(--rule)`. Avoid hardcoded hex colors.
+
+### Illustration lessons
+
+- Keep the `viewBox` aspect ratio close to the card body (about `920 x 560`). The SVG scales automatically with `preserveAspectRatio="xMidYMid meet"`.
+- Draw connectors or curved dashed arrows after panel `<rect>` backgrounds so arrowheads are not covered.
+- Use an opaque `fill="var(--bg)"` backing shape behind translucent fills such as `var(--line-highlight)` when shapes sit on top of lines.
+- Check labels inside circles and boxes with enough padding so text never touches strokes.
+
 ## Themes
 
 | Theme   | Look                                       |
@@ -245,6 +284,8 @@ For a **diagram**, open **Templates** and choose **Diagram** in the **Layouts** 
 
 Select **Use template** and edit the JSON in **Source**. To rename a box, change its `title` and keep its `id` so existing edges still connect. **Layout** only arranges code panels. Move diagram nodes with `col` and `row`, then check the preview for arrows crossing boxes or labels. Confirm **Fits** before exporting.
 
+For an **illustration**, open **Templates** and choose **Illustration** in the **Layouts** filter to start from a working example (`git-rebase`, `rate-limiting`, `sql-joins`, `webhooks`). Edit `illustration.viewBox` and `illustration.svg` in **Source**, stick to theme CSS variables, and confirm **Fits** before exporting.
+
 ## Verify before handing over
 
 With a shell, validate text limits, panel counts and line counts without launching a browser:
@@ -255,7 +296,7 @@ npx @manjunathhk/social-card-generator --check card.md
 
 `--check` needs no browser. A full render does: run `npx -p @manjunathhk/social-card-generator playwright install chromium` once (a bare `npx playwright` may fetch a Playwright whose Chromium build does not match), or set `CARD_BROWSER_PATH` to an existing Chromium. `--check` exits non-zero and names the failing field, such as `panels[1].notes[0]` or `diagram.edges[3].to`. It cannot tell whether the code fits at the minimum font size, or a diagram fits its space; only a real render (the same command without `--check`) measures that.
 
-Without a shell, paste the card into **Source** in Studio and check the live preview for errors. The sandbox bundles these languages only: `csharp`, `typescript`, `javascript`, `json`, `jsonc`, `yaml`, `sql`, `shellscript`, `powershell`, `python`, `go`, `java`, `html`, `css`, `xml`, `docker`, `nginx`. Any other language needs the CLI. Diagram cards need no language and work in the sandbox.
+Without a shell, paste the card into **Source** in Studio and check the live preview for errors. The sandbox bundles these languages only: `csharp`, `typescript`, `javascript`, `json`, `jsonc`, `yaml`, `sql`, `shellscript`, `powershell`, `python`, `go`, `java`, `html`, `css`, `xml`, `docker`, `nginx`. Any other language needs the CLI. Diagram and illustration cards need no language and work in the sandbox.
 
 ## Authoritative limits
 

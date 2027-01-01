@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/manjunathhk/social-card-generator/main/schema/card.schema.json",
   "title": "Social card source",
-  "description": "A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card (\"kind\": \"diagram\", JSON only) has a diagram. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges) are checked by the renderer, not here.",
+  "description": "A JSON card, or the YAML front matter plus panels of a Markdown card. A code card (the default) has panels; a diagram card (\"kind\": \"diagram\", JSON only) has a diagram; an illustration card (\"kind\": \"illustration\", JSON only) has a theme-aware SVG illustration. Character and count limits are enforced here; per-panel line limits are listed as x-maxLines per layout. A card that passes this schema can still fail to fit (code at the minimum font size, a diagram taller than its space), which only a real render detects. Rules that span fields (anchors naming real nodes, edge types naming legend ids, nodes not sharing a cell, 8-character labels on left/right edges, SVG allowlist safety) are checked by the renderer, not here.",
   "type": "object",
   "required": ["title", "subtitle"],
   "additionalProperties": false,
@@ -12,8 +12,8 @@
       "description": "Optional URL of this schema, for editor autocomplete. Ignored by the renderer."
     },
     "kind": {
-      "description": "What the card body is: \"code\" panels, or a \"diagram\" of nodes and edges (JSON only).",
-      "enum": ["code", "diagram"],
+      "description": "What the card body is: \"code\" panels, a \"diagram\" of nodes and edges (JSON only), or an \"illustration\" SVG (JSON only).",
+      "enum": ["code", "diagram", "illustration"],
       "default": "code"
     },
     "sandboxLabel": { "type": "string", "description": "Optional example picker label; ignored by the renderer." },
@@ -62,13 +62,30 @@
       "description": "Code panels, in order. How many depends on the layout. Code cards only.",
       "items": { "$ref": "#/$defs/panel" }
     },
-    "diagram": { "$ref": "#/$defs/diagram" }
+    "diagram": { "$ref": "#/$defs/diagram" },
+    "illustration": { "$ref": "#/$defs/illustration" }
   },
   "allOf": [
     {
       "if": { "required": ["kind"], "properties": { "kind": { "const": "diagram" } } },
-      "then": { "required": ["diagram"], "not": { "anyOf": [{ "required": ["layout"] }, { "required": ["panels"] }] } },
-      "else": { "required": ["panels"], "not": { "required": ["diagram"] } }
+      "then": {
+        "required": ["diagram"],
+        "not": { "anyOf": [{ "required": ["layout"] }, { "required": ["panels"] }, { "required": ["illustration"] }] }
+      }
+    },
+    {
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "illustration" } } },
+      "then": {
+        "required": ["illustration"],
+        "not": { "anyOf": [{ "required": ["layout"] }, { "required": ["panels"] }, { "required": ["diagram"] }] }
+      }
+    },
+    {
+      "if": { "not": { "required": ["kind"], "properties": { "kind": { "enum": ["diagram", "illustration"] } } } },
+      "then": {
+        "required": ["panels"],
+        "not": { "anyOf": [{ "required": ["diagram"] }, { "required": ["illustration"] }] }
+      }
     },
     {
       "if": { "properties": { "layout": { "const": "stack" } } },
@@ -244,6 +261,26 @@
           "minimum": 0,
           "maximum": 160,
           "description": "Bus edges only: px from the many-ended side to the bus line."
+        }
+      }
+    },
+    "illustration": {
+      "type": "object",
+      "description": "Illustration cards only. Theme-aware SVG markup validated against an explicit allowlist.",
+      "required": ["viewBox", "svg"],
+      "additionalProperties": false,
+      "properties": {
+        "viewBox": {
+          "type": "string",
+          "description": "SVG viewBox: \"minX minY width height\". At most 64 characters.",
+          "pattern": "^\\s*-?\\d+(?:\\.\\d+)?[\\s,]+-?\\d+(?:\\.\\d+)?[\\s,]+\\d+(?:\\.\\d+)?[\\s,]+\\d+(?:\\.\\d+)?\\s*$",
+          "maxLength": 64
+        },
+        "svg": {
+          "type": "string",
+          "description": "Inner SVG markup (without the outer <svg> tag). At most 20000 characters.",
+          "pattern": "\\S",
+          "maxLength": 20000
         }
       }
     },

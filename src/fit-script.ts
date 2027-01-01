@@ -53,6 +53,16 @@ export const FIT_SCRIPT = /* js */ `(() => {
       results.push({ ok: !reason, fontSize: 0, reason });
       continue;
     }
+    if (card.dataset.kind === 'illustration') {
+      const box = card.querySelector('.illustration');
+      const svg = box?.querySelector('svg');
+      let reason = cardReason(card);
+      if (!reason && (!box || !svg || box.clientWidth <= 0 || box.clientHeight <= 0)) {
+        reason = 'illustration has no room left on the card; shorten the prose';
+      }
+      results.push({ ok: !reason, fontSize: 0, reason });
+      continue;
+    }
     const max = Number(card.dataset.fontMax);
     const min = Number(card.dataset.fontMin);
     const pres = [...card.querySelectorAll('pre.shiki')];

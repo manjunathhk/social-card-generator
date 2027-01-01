@@ -73,8 +73,8 @@ test('a diagram card normalizes anchors, defaults and derived rows', () => {
 test('kind defaults to code and rejects unknown kinds and mixed fields', () => {
   assert.equal(validateCard({ title: 'T', subtitle: 'S', panels: [{ language: 'ts', code: 'x' }] }).kind, 'code');
   assert.throws(() => validateCard({ ...minimal(), kind: 'chart' }), /"kind" must be one of: code, diagram/);
-  assert.throws(() => validateCard({ ...minimal(), layout: 'stack' }), /"layout" apply to code cards only/);
-  assert.throws(() => validateCard({ ...minimal(), panels: [] }), /"panels" apply to code cards only/);
+  assert.throws(() => validateCard({ ...minimal(), layout: 'stack' }), /"layout" cannot be used on a diagram card/);
+  assert.throws(() => validateCard({ ...minimal(), panels: [] }), /"panels" cannot be used on a diagram card/);
   const { kind: _kind, ...withoutKind } = minimal();
   assert.throws(() => validateCard({ ...withoutKind, panels: [] }), /"diagram" needs "kind": "diagram"/);
 });
